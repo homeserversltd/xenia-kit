@@ -49,6 +49,30 @@ button.ui-device-tile__face:focus-visible { outline: 2px solid var(--text); outl
 .ui-device-tile[data-pinned="false"] .ui-device-tile__line { padding-inline-end: 5rem; }
 .ui-device-tile__pin { position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; color: var(--error); pointer-events: none; }
 .ui-device-tile__claim { position: absolute; right: 8px; bottom: 8px; min-height: 44px; display: flex; align-items: center; }
+/* Keep the kit's secondary small control still and give its button the hit area. */
+.ui-device-tile .ui-device-tile__claim .ui-button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--border-radius, 6px);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+}
+.ui-device-tile .ui-device-tile__claim .ui-button:hover:not(:disabled) { background: color-mix(in srgb, var(--primaryHover) 50%, var(--background)); }
+.ui-device-tile .ui-device-tile__claim .ui-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-device-tile .ui-device-tile__claim .ui-button:disabled { opacity: .6; cursor: not-allowed; }
 .ui-device-tile__pin[hidden] { display: none; }
 .ui-device-tile__claim[hidden] { display: none; }
 .ui-device-tile__claim .ui-button[hidden] { display: none; }
