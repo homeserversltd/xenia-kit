@@ -14,6 +14,7 @@ the theme catalog, author-face names, and the shared theme switcher script
 as `THEME_SCRIPT`. The shared library sheets include `library/_exhibit.css`
 for guides and exhibits, `library/_health-board.css` for health boards,
 `library/_status-tile.css` for status tiles, `library/_device-tile.css` for device tiles,
+`library/_utility-rows.css` for utility rows,
 `library/_secret-tile.css`
 for write-only secret tiles, and `library/_segmented.css` for segmented choices.
 A guest cartridge still ships no stylesheet beyond a declared `pack.css`
@@ -121,6 +122,8 @@ children can contain requesting slots.
 - `composite::StatusTiles` arranges status tiles in a labelled grid with an optional wider column minimum.
 - `composite::DeviceTile` shows a device's name, number and state; `DeviceTileSeats` binds its parts.
 - `composite::DeviceTiles` arranges devices in a labelled grid.
+- `composite::UtilityRow` shows a label, state and optional actions and body; `UtilityRowSeats` binds its parts.
+- `composite::UtilityRows` groups utility rows in a labelled section.
 - `composite::Switch` renders a labelled immediate on/off control.
 - `composite::Choice` and `ChoiceOption` render an explained radio dropdown.
 - `composite::Segmented` and `composite::SegmentedOption` render a segmented native-radio choice.

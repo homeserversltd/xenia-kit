@@ -685,6 +685,61 @@ impl Render for DeviceTiles {
     }
 }
 
+/// Delegated seats on a utility row and its parts.
+#[derive(Clone, Default)]
+pub struct UtilityRowSeats {
+    pub row: Vec<DataSeat>, pub label: Vec<DataSeat>, pub state: Vec<DataSeat>,
+    pub sub: Vec<DataSeat>, pub note: Vec<DataSeat>, pub actions: Vec<DataSeat>,
+    pub body: Vec<DataSeat>,
+}
+
+/// A utility's label, state and optional actions and body.
+#[derive(Clone, Default)]
+pub struct UtilityRow {
+    pub label: String,
+    pub state: String,
+    pub sub: Option<String>,
+    pub note: Option<String>,
+    pub actions: Option<Markup>,
+    pub body: Option<Markup>,
+    pub seats: UtilityRowSeats,
+}
+
+impl Render for UtilityRow {
+    fn render(&self) -> Markup {
+        seat(html! {
+            div class="ui-utility-row" {
+                (seat(html! { span class="ui-utility-row__label" { (&self.label) } }, &self.seats.label))
+                div class="ui-utility-row__state" {
+                    (seat(html! { span class="ui-utility-row__text" { (&self.state) } }, &self.seats.state))
+                    @if self.sub.is_some() || !self.seats.sub.is_empty() {
+                        (seat(html! { p class="ui-utility-row__sub" { (self.sub.as_deref().unwrap_or("")) } }, &self.seats.sub))
+                    }
+                    @if self.note.is_some() || !self.seats.note.is_empty() {
+                        (seat(html! { p class="ui-utility-row__note" role="status" aria-live="polite" { (self.note.as_deref().unwrap_or("")) } }, &self.seats.note))
+                    }
+                }
+                @if self.actions.is_some() || !self.seats.actions.is_empty() {
+                    (seat(html! { div class="ui-utility-row__actions" { @if let Some(actions) = &self.actions { (actions) } } }, &self.seats.actions))
+                }
+                @if self.body.is_some() || !self.seats.body.is_empty() {
+                    (seat(html! { div class="ui-utility-row__body" { @if let Some(body) = &self.body { (body) } } }, &self.seats.body))
+                }
+            }
+        }, &self.seats.row)
+    }
+}
+
+/// A labelled collection of utility rows.
+#[derive(Clone, Default)]
+pub struct UtilityRows { pub label: String, pub rows: Vec<UtilityRow> }
+
+impl Render for UtilityRows {
+    fn render(&self) -> Markup {
+        html! { section class="ui-utility-rows" aria-label=(&self.label) { @for row in &self.rows { (row) } } }
+    }
+}
+
 /// A labelled on/off row that applies at once, with the control on the right.
 #[derive(Clone, Default)]
 pub struct Switch {

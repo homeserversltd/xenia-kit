@@ -6,12 +6,12 @@ use crate::{
     composite::{
         Band, DeviceTile, DeviceTiles, EmptyState, MarkTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
-        Switch, UpdateCard, UpdateCards, UsageBar, UsageBarState, UsageBars,
+        Switch, UpdateCard, UpdateCards, UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
     fragment::DataSeat,
     layout::{ShowcaseGrid, ShowcaseItem},
     present::Paragraph,
-    ux::{Button, ButtonTone},
+    ux::{Button, ButtonTone, Size},
     Markup, Render,
 };
 
@@ -121,6 +121,42 @@ fn device_tiles() -> Markup {
             DeviceTile { line: "samplelaptop.home.arpa".into(), label: "Sample laptop, 192.168.123.34, not here, pinned".into(), tone: MarkTone::Idle, ..DeviceTile::new("Sample laptop", ".34") },
             DeviceTile { line: "no name yet".into(), label: "Sample phone, 192.168.123.101, on a lease, not pinned yet".into(), tone: MarkTone::Moving, pinned: false, claim: Some("Claim".into()), ..DeviceTile::new("Sample phone", ".101") },
             DeviceTile { line: "sample-device-with-a-long-name.home.arpa".into(), label: "Sample device with a long name, 192.168.123.240, here now, pinned".into(), tone: MarkTone::Good, ..DeviceTile::new("Sample device with a deliberately long name that extends past the available tile space", ".240") },
+        ],
+    }.render()
+}
+
+fn utility_rows() -> Markup {
+    let button = |text: &str, tone| Button {
+        text: text.into(), tone: Some(tone), size: Some(Size::Small), button_type: true,
+        ..Button::default()
+    };
+    let secondary = ButtonTone::Secondary;
+    UtilityRows {
+        label: "Sample utilities".into(),
+        rows: vec![
+            UtilityRow {
+                label: "Name".into(), state: "sample-laptop.home.arpa".into(),
+                sub: Some("Other devices reach it by this name.".into()),
+                actions: Some(maud::html! { (button("Add name", secondary)) (button("Remove", secondary)) }),
+                ..UtilityRow::default()
+            },
+            UtilityRow {
+                label: "Number".into(), state: ".34 · pinned".into(),
+                sub: Some("Always gets this number.".into()),
+                note: Some("Held by Internet access: set it to Open to change its number.".into()),
+                actions: Some(maud::html! { (button("Change number…", secondary)) (button("Unpin", ButtonTone::Danger)) }),
+                ..UtilityRow::default()
+            },
+            UtilityRow {
+                label: "Wake".into(), state: "Last heard 6 min ago.".into(),
+                actions: Some(button("Wake", secondary).render()),
+                ..UtilityRow::default()
+            },
+            UtilityRow {
+                label: "Health".into(), state: "Sample readings".into(),
+                body: Some(StatusMark::new(MarkTone::Good, "Answered").render()),
+                ..UtilityRow::default()
+            },
         ],
     }.render()
 }
@@ -356,6 +392,7 @@ pub fn section(id: &str) -> Option<Markup> {
         "stat-tiles" => stat_tiles(),
         "status-tiles" => status_tiles(),
         "device-tiles" => device_tiles(),
+        "utility-rows" => utility_rows(),
         "segmented" => segmented(),
         "switches" => switches(),
         "empty-states" => empty_states(),

@@ -159,6 +159,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_device-tile.css"),
     },
     Sheet {
+        path: "library/_utility-rows.css",
+        css: include_str!("../style/library/_utility-rows.css"),
+    },
+    Sheet {
         path: "library/_sub-tabs.css",
         css: include_str!("../style/library/_sub-tabs.css"),
     },
