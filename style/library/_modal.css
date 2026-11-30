@@ -122,8 +122,12 @@
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.2);
 }
 
-.modal input.invalid,
-.modal input:invalid {
+.modal input.invalid {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1px rgba(var(--error-rgb), 0.2);
+}
+
+.modal input:user-invalid {
   border-color: var(--error);
   box-shadow: 0 0 0 1px rgba(var(--error-rgb), 0.2);
 }
