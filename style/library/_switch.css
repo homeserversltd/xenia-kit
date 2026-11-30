@@ -1,14 +1,16 @@
 /* LIBRARY band: switch row, TEST-TRANCH-09 (pali:workflow-coronatio-test-tab-indra-ux-bedrock-tablet).
  * A labelled on/off row that applies at once: text on the left, the switch on the right. */
-.ui-switch.ui-switch {
-  display: flex;
+.ui-switch {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   min-height: 44px;
-  margin-bottom: 0;
   cursor: pointer;
   user-select: none;
+}
+.ui-switch.ui-switch {
+  display: flex;
+  margin-bottom: 0;
 }
 .ui-switch--disabled { cursor: not-allowed; opacity: .6; }
 .ui-switch__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
