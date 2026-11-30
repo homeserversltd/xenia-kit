@@ -140,7 +140,7 @@ pub fn test_tab() -> Markup {
             "On the Stats tab it turns beside the words Loading network activity... for as long as that panel has no list to show. In Admin Mode it turns on the DHCP tab, beside Loading device identities…, until the device list has been read.".into(),
             "You will meet it on the Stats tab, and in Admin Mode on the DHCP tab.".into(),
         ]})
-        (Exhibit { name:"Notification tile".into(), admin:true, piece:NotificationTiles {
+        (Exhibit { name:"Notification tile".into(), admin:true, piece:html! { (NotificationTiles {
             label:"Notification tiles".into(), tiles:vec![
                 NotificationTile { tone:NoticeTone::Blue, tag:"homeserver".into(), title:"Update available".into(), body:Some("3 modules behind".into()), ..NotificationTile::default() },
                 NotificationTile { tone:NoticeTone::Blue, tag:"homesi".into(), title:"Connect homesi to your house".into(), fields:Some(Input { label:Some("Portal name".into()), name:Some("names".into()), value:Some("si.home.arpa".into()), ..Input::default() }.render()), act:Some("Accept".into()), ..NotificationTile::default() },
@@ -148,10 +148,15 @@ pub fn test_tab() -> Markup {
                 NotificationTile { tone:NoticeTone::Amber, tag:"hometv".into(), title:"Certificate bundle is stale".into(), body:Some("Install the household certificate again".into()), ..NotificationTile::default() },
                 NotificationTile { tone:NoticeTone::Blue, tag:"homeserver".into(), title:"Update available".into(), body:Some("3 modules behind".into()), hidden:true, ..NotificationTile::default() },
             ],
-        }.render(), words:vec![
+        }.render()) (NotificationTiles {
+            label:"Notification tile without a button".into(), tiles:vec![
+                NotificationTile { tone:NoticeTone::Blue, tag:"homeserver".into(), title:"Update available".into(), body:Some("3 modules behind".into()), ..NotificationTile::default() },
+            ],
+        }.render_display_only()) }, words:vec![
             "A notification tile is one message from your house, shown on the bell for as long as it is still true. At the top it names the box it is about and, when the message has a colour, a dot and a word for how much it matters: red for an Alert, amber for a Warning, blue for Info. The tiles shown here are examples, for looking at: their buttons do nothing.".into(),
-            "Some tiles carry a button for the one thing you can do about them. A request from a new box to join your house has an Accept button, with the names it will answer to ready to change. On the bell these buttons appear in Admin Mode, and this exhibit shows them as they look there; without Admin Mode you see the tile and Hide, and a line saying the owner can act on it in Admin Mode.".into(),
-            "Hide puts a tile away without deleting it, and anyone can press it. Hidden tiles are not counted on the bell. Press Hidden at the foot of the window to see them, set aside and drawn flat, and press Unhide to bring one back.".into(),
+            "Some tiles carry a button for the one thing you can do about them. A request from a new box to join your house has an Accept button, with the names it will answer to ready to change. On the bell these buttons appear in Admin Mode, and this exhibit shows them as they look there.".into(),
+            "In Admin Mode a tile also has a Hide button, which puts it away without deleting it. Hidden tiles are not counted on the bell. Press Hidden at the foot of the window to see them, set aside and drawn flat, and press Unhide to bring one back.".into(),
+            "A tile can also be drawn with no button at all, for a bell that only shows what is happening: it says what it says and offers nothing to press. The tile here without a button is drawn that way.".into(),
             "You will meet it in the window the bell opens at the top of the page, on the HomeServer and on HomeSI.".into(),
         ] })
         (Exhibit { name:"Result line".into(), admin:true, piece:html! { div class="ui-exhibit__variants" {

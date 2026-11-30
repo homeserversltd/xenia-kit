@@ -114,8 +114,8 @@ children can contain requesting slots.
 - `composite::DetailGroup` groups `DetailFact` values; `DetailStatus` supplies a state mark and optional action.
 - `composite::NoticeTone` selects red, amber, blue or no notification colour.
 - `composite::NotificationTileSeats` binds the tile and its parts to delegated data.
-- `composite::NotificationTile` renders one notification with optional inputs and action.
-- `composite::NotificationTiles` groups notifications in a labelled list.
+- `composite::NotificationTile` renders one notification with optional inputs and action; `render_display_only` draws it with no button.
+- `composite::NotificationTiles` groups notifications in a labelled list; `render_display_only` draws each tile with no button.
 - `composite::StatusTile` shows a title, optional state mark and reading, and detail lines; it becomes a button when given a guest `DialogId` to open.
 - `composite::StatusTiles` arranges status tiles in a labelled grid with an optional wider column minimum.
 - `composite::Switch` renders a labelled immediate on/off control.

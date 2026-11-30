@@ -384,10 +384,13 @@ impl NotificationTile {
         let context = [title, tag].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(", ");
         Some(format!("{word}: {context}"))
     }
-}
 
-impl Render for NotificationTile {
-    fn render(&self) -> Markup {
+    /// Render a notification without its action, hide control, or feedback.
+    pub fn render_display_only(&self) -> Markup {
+        self.render_with_foot(false)
+    }
+
+    fn render_with_foot(&self, show_foot: bool) -> Markup {
         let tile = html! {
             article class="ui-notification-tile" data-tone=(self.tone.as_str()) data-state=(if self.hidden { "hidden" } else { "shown" }) {
                 div class="ui-notification-tile__head" {
@@ -408,6 +411,7 @@ impl Render for NotificationTile {
                 @if self.fields.is_some() || !self.seats.fields.is_empty() {
                     (seat(html! { div class="ui-notification-tile__fields" { @if let Some(fields) = &self.fields { (fields) } } }, &self.seats.fields))
                 }
+                @if show_foot {
                 (seat(html! { div class="ui-notification-tile__foot" {
                     @if self.act.is_some() || !self.seats.act.is_empty() {
                         (seat(Button { text: self.act.clone().unwrap_or_default(), tone: Some(ButtonTone::Primary), size: Some(Size::Small), button_type: true, aria_label: Self::button_name(self.act.as_deref().unwrap_or(""), &self.title, &self.tag), ..Button::default() }.render(), &self.seats.act))
@@ -415,9 +419,16 @@ impl Render for NotificationTile {
                     (seat(Button { text: if self.hidden { "Unhide" } else { "Hide" }.into(), tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, aria_label: Self::button_name(if self.hidden { "Unhide" } else { "Hide" }, &self.title, &self.tag), ..Button::default() }.render(), &self.seats.hide))
                 } }, &self.seats.foot))
                 (seat(html! { p class="ui-notification-tile__feedback" role="status" aria-live="polite" {} }, &self.seats.feedback))
+                }
             }
         };
         seat(tile, &self.seats.tile)
+    }
+}
+
+impl Render for NotificationTile {
+    fn render(&self) -> Markup {
+        self.render_with_foot(true)
     }
 }
 
@@ -425,13 +436,24 @@ impl Render for NotificationTile {
 #[derive(Clone, Default)]
 pub struct NotificationTiles { pub label: String, pub tiles: Vec<NotificationTile> }
 
-impl Render for NotificationTiles {
-    fn render(&self) -> Markup {
+impl NotificationTiles {
+    /// Render each notification without its action, hide control, or feedback.
+    pub fn render_display_only(&self) -> Markup {
+        self.render_with_foot(false)
+    }
+
+    fn render_with_foot(&self, show_foot: bool) -> Markup {
         html! { section class="ui-notification-tiles" aria-label=(&self.label) {
             ul class="ui-notification-tiles__list" {
-                @for tile in &self.tiles { li class="ui-notification-tiles__item" { (tile) } }
+                @for tile in &self.tiles { li class="ui-notification-tiles__item" { @if show_foot { (tile) } @else { (tile.render_display_only()) } } }
             }
         } }
+    }
+}
+
+impl Render for NotificationTiles {
+    fn render(&self) -> Markup {
+        self.render_with_foot(true)
     }
 }
 
