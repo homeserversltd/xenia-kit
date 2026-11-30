@@ -4,7 +4,7 @@
 use crate::composite::{SecretTile, SecretTileField, SecretTileFieldKind, SecretTileSeats, SecretTiles};
 use crate::{
     composite::{
-        Band, EmptyState, MarkTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
+        Band, DeviceTile, DeviceTiles, EmptyState, MarkTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UsageBar, UsageBarState, UsageBars,
     },
@@ -110,6 +110,19 @@ fn status_tiles() -> Markup {
         ],
     }
     .render()
+}
+
+fn device_tiles() -> Markup {
+    DeviceTiles {
+        label: "Sample devices".into(),
+        tiles: vec![
+            DeviceTile { line: "samplecamera.home.arpa".into(), label: "Sample camera, 192.168.123.7, not answering, pinned".into(), tone: MarkTone::Stopped, ..DeviceTile::new("Sample camera", ".7") },
+            DeviceTile { line: "sampletv.home.arpa".into(), label: "Sample TV, 192.168.123.12, here now, pinned".into(), tone: MarkTone::Good, ..DeviceTile::new("Sample TV", ".12") },
+            DeviceTile { line: "samplelaptop.home.arpa".into(), label: "Sample laptop, 192.168.123.34, not here, pinned".into(), tone: MarkTone::Idle, ..DeviceTile::new("Sample laptop", ".34") },
+            DeviceTile { line: "no name yet".into(), label: "Sample phone, 192.168.123.101, on a lease, not pinned yet".into(), tone: MarkTone::Moving, pinned: false, claim: Some("Claim".into()), ..DeviceTile::new("Sample phone", ".101") },
+            DeviceTile { line: "sample-device-with-a-long-name.home.arpa".into(), label: "Sample device with a long name, 192.168.123.240, here now, pinned".into(), tone: MarkTone::Good, ..DeviceTile::new("Sample device with a deliberately long name that extends past the available tile space", ".240") },
+        ],
+    }.render()
 }
 
 fn segmented() -> Markup {
@@ -342,6 +355,7 @@ pub fn section(id: &str) -> Option<Markup> {
     Some(match id {
         "stat-tiles" => stat_tiles(),
         "status-tiles" => status_tiles(),
+        "device-tiles" => device_tiles(),
         "segmented" => segmented(),
         "switches" => switches(),
         "empty-states" => empty_states(),

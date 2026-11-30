@@ -620,6 +620,71 @@ impl Render for StatusTiles {
     }
 }
 
+/// Delegated seats on a device tile and its parts.
+#[derive(Clone, Default)]
+pub struct DeviceTileSeats {
+    pub tile: Vec<DataSeat>, pub face: Vec<DataSeat>, pub dot: Vec<DataSeat>,
+    pub name: Vec<DataSeat>, pub number: Vec<DataSeat>, pub line: Vec<DataSeat>,
+    pub pin: Vec<DataSeat>, pub claim: Vec<DataSeat>,
+}
+
+/// A device's name, number and state, with an optional claim control.
+#[derive(Clone)]
+pub struct DeviceTile {
+    pub name: String,
+    pub number: String,
+    pub line: String,
+    pub label: String,
+    pub tone: MarkTone,
+    pub pinned: bool,
+    pub claim: Option<String>,
+    pub seats: DeviceTileSeats,
+}
+
+impl DeviceTile {
+    pub fn new(name: impl Into<String>, number: impl Into<String>) -> Self {
+        Self { name: name.into(), number: number.into(), line: String::new(), label: String::new(),
+            tone: MarkTone::Idle, pinned: true, claim: None, seats: DeviceTileSeats::default() }
+    }
+}
+
+impl Render for DeviceTile {
+    fn render(&self) -> Markup {
+        seat(html! {
+            li class="ui-device-tile" data-tone=(self.tone.as_str()) data-pinned=(self.pinned.to_string()) {
+                (seat(html! { button class="ui-device-tile__face" type="button" aria-label=(&self.label) {
+                    span class="ui-device-tile__head" {
+                        (seat(html! { span class="ui-device-tile__dot" aria-hidden="true" {} }, &self.seats.dot))
+                        (seat(html! { span class="ui-device-tile__name" { (&self.name) } }, &self.seats.name))
+                    }
+                    (seat(html! { span class="ui-device-tile__number" { (&self.number) } }, &self.seats.number))
+                    (seat(html! { span class="ui-device-tile__line" { (&self.line) } }, &self.seats.line))
+                } }, &self.seats.face))
+                @if self.pinned || !self.seats.pin.is_empty() {
+                    (seat(html! { svg class="ui-device-tile__pin" viewBox="0 0 24 24" aria-hidden="true" {
+                        path fill="currentColor" d="M15.5 3.5l5 5-1.8.9-3.1 3.1.6 4.3-1.6 1.6-3.7-3.7-4.9 4.9-1-1 4.9-4.9-3.7-3.7 1.6-1.6 4.3.6 3.1-3.1.8-1.4z" {}
+                    } }, &self.seats.pin))
+                }
+                @if self.claim.is_some() || !self.seats.claim.is_empty() {
+                    span class="ui-device-tile__claim" {
+                        (seat(Button { text: self.claim.clone().unwrap_or_default(), tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, ..Button::default() }.render(), &self.seats.claim))
+                    }
+                }
+            }
+        }, &self.seats.tile)
+    }
+}
+
+/// A labelled, wrapping grid of devices.
+#[derive(Clone, Default)]
+pub struct DeviceTiles { pub label: String, pub tiles: Vec<DeviceTile> }
+
+impl Render for DeviceTiles {
+    fn render(&self) -> Markup {
+        html! { ul class="ui-device-tiles" aria-label=(&self.label) { @for tile in &self.tiles { (tile) } } }
+    }
+}
+
 /// A labelled on/off row that applies at once, with the control on the right.
 #[derive(Clone, Default)]
 pub struct Switch {

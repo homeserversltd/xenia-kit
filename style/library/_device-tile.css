@@ -1,0 +1,58 @@
+/* LIBRARY band: device tiles. The face's label carries the state in words; the dot only agrees. (pali:xenia-kit-device-tile-piece-tablet-20261130) */
+ul.ui-device-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+li.ui-device-tile { position: relative; min-width: 0; }
+button.ui-device-tile__face {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  align-content: start;
+  row-gap: 2px;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 55%, var(--background));
+  color: var(--text);
+}
+.ui-device-tile button.ui-device-tile__face:hover { border-color: var(--accent); }
+button.ui-device-tile__face:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.ui-device-tile__head { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline-end: 22px; }
+.ui-device-tile__dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--secondary);
+  border-radius: 50%;
+  background: transparent;
+}
+.ui-device-tile[data-tone="good"] .ui-device-tile__dot { border-color: var(--status-up); background: var(--status-up); }
+.ui-device-tile[data-tone="moving"] .ui-device-tile__dot { border-color: var(--status-partial); background: var(--status-partial); }
+.ui-device-tile[data-tone="stopped"] .ui-device-tile__dot { border-color: var(--status-down); background: var(--status-down); }
+.ui-device-tile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 20px; }
+.ui-device-tile__number { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; font-weight: 600; line-height: 30px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ui-device-tile__line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--secondary); }
+.ui-device-tile[data-pinned="false"] .ui-device-tile__face { border: 1.5px dashed var(--secondary); background: var(--background); }
+.ui-device-tile[data-pinned="false"] .ui-device-tile__line { padding-inline-end: 5rem; }
+.ui-device-tile__pin { position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; color: var(--error); pointer-events: none; }
+.ui-device-tile__claim { position: absolute; right: 8px; bottom: 8px; min-height: 44px; display: flex; align-items: center; }
+.ui-device-tile__pin[hidden] { display: none; }
+.ui-device-tile__claim[hidden] { display: none; }
+.ui-device-tile__claim .ui-button[hidden] { display: none; }
+@media (max-width: 480px) {
+  ul.ui-device-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  button.ui-device-tile__face { padding: 10px; min-height: 96px; }
+}

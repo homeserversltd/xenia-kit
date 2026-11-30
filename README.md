@@ -13,7 +13,8 @@ supplies the operator skin.
 the theme catalog, author-face names, and the shared theme switcher script
 as `THEME_SCRIPT`. The shared library sheets include `library/_exhibit.css`
 for guides and exhibits, `library/_health-board.css` for health boards,
-`library/_status-tile.css` for status tiles, `library/_secret-tile.css`
+`library/_status-tile.css` for status tiles, `library/_device-tile.css` for device tiles,
+`library/_secret-tile.css`
 for write-only secret tiles, and `library/_segmented.css` for segmented choices.
 A guest cartridge still ships no stylesheet beyond a declared `pack.css`
 and no JavaScript of its own.
@@ -118,6 +119,8 @@ children can contain requesting slots.
 - `composite::NotificationTiles` groups notifications in a labelled list; `render_display_only` draws each tile with no button.
 - `composite::StatusTile` shows a title, optional state mark and reading, and detail lines; it becomes a button when given a guest `DialogId` to open.
 - `composite::StatusTiles` arranges status tiles in a labelled grid with an optional wider column minimum.
+- `composite::DeviceTile` shows a device's name, number and state; `DeviceTileSeats` binds its parts.
+- `composite::DeviceTiles` arranges devices in a labelled grid.
 - `composite::Switch` renders a labelled immediate on/off control.
 - `composite::Choice` and `ChoiceOption` render an explained radio dropdown.
 - `composite::Segmented` and `composite::SegmentedOption` render a segmented native-radio choice.
