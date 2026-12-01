@@ -22,12 +22,25 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
     const explainDisclosureSelector = '[data-explain-disclosure]';
     const explainTriggerSelector = 'button[type="button"][data-explain-dot][data-explain-trigger]';
     const explainWords = window.CrownExplainWords;
-    const explainRules = explainWords && typeof explainWords === 'object' && Array.isArray(explainWords.rules) ? explainWords : null;
+    const explainRules = explainWords && typeof explainWords === 'object' && Array.isArray(explainWords.rules) && explainWords.limits && typeof explainWords.limits === 'object' && !Array.isArray(explainWords.limits) ? explainWords : null;
     function explainNormalize(text) {
       return text.toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
     }
-    function explainLint(text) {
-      if (!explainRules) return null;
+    function explainLint(kind, text) {
+      try {
+      if (!explainRules || typeof text !== 'string') return null;
+      const limits = explainRules.limits;
+      let characters, sentenceLimit;
+      if (['dot', 'line', 'refusal', 'empty'].includes(kind)) {
+        const limit = limits[kind];
+        if (!limit || typeof limit !== 'object') return null;
+        characters = limit.characters; sentenceLimit = limit.sentences;
+      } else if (kind === 'tile-title' || kind === 'tile-body') {
+        if (!limits.tile || typeof limits.tile !== 'object') return null;
+        characters = kind === 'tile-title' ? limits.tile.title_characters : limits.tile.body_characters;
+        sentenceLimit = limits.tile.body_sentences;
+      } else return null;
+      if (typeof characters !== 'number' || (kind !== 'tile-title' && typeof sentenceLimit !== 'number')) return null;
       const normalized = ` ${explainNormalize(text)} `;
       const tokens = text.split(/\s+/u).map(token => token.replace(/^[.,;:()"']+|[.,;:()"']+$/g, ''));
       for (const rule of explainRules.rules) {
@@ -43,8 +56,9 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
           return !/\p{Lu}/u.test(token) && parts.length >= rule.minimum_segments && parts.every(Boolean) && rule.signal_endings.includes(parts[parts.length - 1]);
         })) return rule.rule;
       }
-      if (!/[.?…]$/u.test(text)) return 'unterminated';
-      if (Array.from(text).length > explainRules.limits.dot.characters) return 'too-long';
+      if (kind !== 'tile-title' && !/[.?…]$/u.test(text)) return 'unterminated';
+      if (Array.from(text).length > characters) return 'too-long';
+      if (kind === 'tile-title') return null;
       let sentences = 0;
       for (let i = 0; i < text.length; i++) {
         const char = text[i];
@@ -53,15 +67,17 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
         if (char === '.' && /(?:e\.g|i\.e)\.$/i.test(text.slice(0, i + 1))) continue;
         sentences++;
       }
-      return sentences > explainRules.limits.dot.sentences ? 'too-many-sentences' : null;
+      return sentences > sentenceLimit ? 'too-many-sentences' : null;
+      } catch (_) { return null; }
     }
+    window.CrownExplainLint = explainLint;
     function explainCheck(root) {
       if (!explainRules) return;
       const disclosures = [];
       if (root instanceof Element && root.matches(explainDisclosureSelector)) disclosures.push(root);
       root.querySelectorAll?.(explainDisclosureSelector).forEach(item => disclosures.push(item));
       disclosures.forEach(item => {
-        const rule = explainLint(item.querySelector('[data-explain-words]')?.textContent || '');
+        const rule = explainLint('dot', item.querySelector('[data-explain-words]')?.textContent || '');
         if (rule) { item.remove(); console.warn(`explain: withheld disclosure (${rule})`); }
       });
       const dots = [];
@@ -69,8 +85,16 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       root.querySelectorAll?.(explainDotSelector).forEach(dot => dots.push(dot));
       dots.forEach(dot => {
         if (!dot.isConnected) return;
-        const rule = explainLint(dot.getAttribute('data-explain-hint'));
+        const rule = explainLint('dot', dot.getAttribute('data-explain-hint'));
         if (rule) { dot.remove(); console.warn(`explain: withheld dot (${rule})`); }
+      });
+      const hints = [];
+      if (root instanceof Element && root.matches('[data-explain-hint]')) hints.push(root);
+      root.querySelectorAll?.('[data-explain-hint]').forEach(hint => hints.push(hint));
+      hints.forEach(hint => {
+        if (!hint.isConnected || hint.matches(explainDotSelector)) return;
+        const rule = explainLint('dot', hint.getAttribute('data-explain-hint'));
+        if (rule) { hint.removeAttribute('data-explain-hint'); console.warn(`explain: withheld hint (${rule})`); }
       });
     }
     explainCheck(document);
