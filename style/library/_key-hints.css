@@ -5,3 +5,6 @@
 .ui-key-hints .ui-button { min-width: 0; color: var(--text); transform: none; transition: none; }
 .ui-key-hints .ui-button kbd { margin-right: .35rem; }
 .ui-key-hints .ui-button:hover, .ui-key-hints .ui-button:active { transform: none; }
+@media (hover: none) and (pointer: coarse) {
+  .ui-key-hints kbd, .ui-key-hints__hint, .ui-key-hints [data-key-hints-keyboard-only] { display: none; }
+}
