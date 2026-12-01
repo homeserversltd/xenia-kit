@@ -759,4 +759,6 @@
   position: relative;
   & button[data-explain-dot] { position: static; }
   & button[data-explain-dot]::after { left: 0; right: 0; width: auto; max-width: none; }
+  & [data-explain-disclosure] { position: static; }
+  & [data-explain-disclosure] [data-explain-panel] { left: 0; right: 0; width: auto; max-width: none; }
 }
