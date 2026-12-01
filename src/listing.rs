@@ -72,7 +72,6 @@ pub struct PathLine {
     pub label: String,
     pub trail: Vec<Crumb>,
     pub pocket: Vec<PocketItem>,
-    pub drop_key: String,
     pub seats: PathLineSeats,
 }
 impl Render for PathLine {
@@ -104,7 +103,6 @@ impl Render for PathLine {
                     }
                 } }, &self.seats.nav))
                 (CollapsibleBubble { title:"Pocket".into(), line:self.pocket.len().to_string(), open:false, seats:self.seats.pocket.clone(), body })
-                span class="ui-path-line__drop" { "drop here: " kbd { (&self.drop_key) } }
             }
         }, &self.seats.line)
     }

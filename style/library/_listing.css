@@ -10,9 +10,8 @@
 .ui-path-line { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; color: var(--text); min-width: 0; }
 .ui-path-line__trail { min-width: 0; overflow-wrap: anywhere; }
 .ui-path-line__crumb { background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; text-decoration: underline; }
-.ui-path-line__here, .ui-path-line__sep, .ui-path-line__drop, .ui-path-line kbd, .ui-path-line .ui-collapsible__title, .ui-path-line .ui-collapsible__content { color: var(--text); }
+.ui-path-line__here, .ui-path-line__sep, .ui-path-line .ui-collapsible__title, .ui-path-line .ui-collapsible__content { color: var(--text); }
 .ui-path-line .ui-collapsible__line { color: var(--text-muted); }
-.ui-path-line__drop { margin-left: auto; white-space: nowrap; }
 .ui-path-line__items { list-style: none; margin: 0; padding: 0; }
 .ui-path-line__items li { display: flex; align-items: center; gap: .5rem; }
 .ui-path-line__items li span { min-width: 0; overflow-wrap: anywhere; }
@@ -21,3 +20,6 @@
 .ui-path-line .ui-icon-button--ghost { color: var(--text); }
 .ui-path-line .ui-collapsible__header { transform: none; transition: none; }
 .ui-path-line .ui-collapsible__header:hover { transform: none; transition: none; }
+@media (hover: none) and (pointer: coarse) {
+  .ui-listing-row { box-sizing: border-box; min-height: 44px; }
+}

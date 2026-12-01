@@ -7,4 +7,5 @@
 .ui-key-hints .ui-button:hover, .ui-key-hints .ui-button:active { transform: none; }
 @media (hover: none) and (pointer: coarse) {
   .ui-key-hints kbd, .ui-key-hints__hint, .ui-key-hints [data-key-hints-keyboard-only] { display: none; }
+  .ui-key-hints button { box-sizing: border-box; min-height: 44px; }
 }

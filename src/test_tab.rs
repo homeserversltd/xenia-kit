@@ -247,8 +247,8 @@ pub fn test_tab() -> Markup {
             "You will meet it in Admin Mode on the Linker tab.".into(),
         ] })
         (Exhibit { name:"Path line".into(), admin:true, piece:html! {
-            (crate::listing::PathLine { label:"Where you are".into(), trail:[("nas",false),("torrents",false),("complete",true)].into_iter().map(|(text,current)|crate::listing::Crumb{text:text.into(),current,seats:vec![]}).collect(), pocket:["/mnt/nas/torrents/complete/Show S01","/mnt/nas/torrents/complete/movie.mkv"].into_iter().map(|path|crate::listing::PocketItem{path:path.into(),seats:vec![]}).collect(), drop_key:"d".into(), seats:Default::default() })
-            (crate::listing::PathLine { label:"Where you are".into(), trail:vec![crate::listing::Crumb{text:"nas".into(),current:true,seats:vec![]}], pocket:vec![], drop_key:"d".into(), seats:Default::default() })
+            (crate::listing::PathLine { label:"Where you are".into(), trail:[("nas",false),("torrents",false),("complete",true)].into_iter().map(|(text,current)|crate::listing::Crumb{text:text.into(),current,seats:vec![]}).collect(), pocket:["/mnt/nas/torrents/complete/Show S01","/mnt/nas/torrents/complete/movie.mkv"].into_iter().map(|path|crate::listing::PocketItem{path:path.into(),seats:vec![]}).collect(), seats:Default::default() })
+            (crate::listing::PathLine { label:"Where you are".into(), trail:vec![crate::listing::Crumb{text:"nas".into(),current:true,seats:vec![]}], pocket:vec![], seats:Default::default() })
         }, words:vec![
             "A path line says where you stand, and holds the pocket. The one shown here is for looking at; on the Linker tab, pressing a folder in it goes back there.".into(),
             "The pocket holds what you have gathered, from any folder. Open it to see each item; × takes one out, and Empty pocket takes them all out. Press d to drop links to everything in the pocket into the folder you are standing in. A link is the same file under a second name, so a dropped file takes no extra space. Its × is the icon button from the Buttons & switches room.".into(),
