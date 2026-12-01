@@ -29,7 +29,7 @@ maud = { version = "0.27", optional = true }
 tokio = { version = "1", features = ["net", "fs", "time", "sync", "rt-multi-thread", "macros"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = "1"
-xenia-kit-explain-macros = { path = "explain-macros", optional = true }
+xenia-kit-explain-macros = { path = "explain-macros", version = "0.1.0", optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"], optional = true }
 regex = { version = "1", optional = true }
 cssparser = { version = "0.35", optional = true }

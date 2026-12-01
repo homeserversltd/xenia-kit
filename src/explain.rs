@@ -153,6 +153,7 @@ pub struct Dot {
     label: String,
     parts: Vec<(Part, String)>,
     pointer: Option<OwnedPointer>,
+    align_end: bool,
 }
 
 #[cfg(feature = "markup")]
@@ -174,7 +175,14 @@ impl Dot {
                 (second.part(), second.text().to_owned()),
             ],
             pointer: None,
+            align_end: false,
         }
+    }
+
+    /// Align the hint or disclosure panel to the end of its trigger.
+    pub fn align_end(mut self) -> Self {
+        self.align_end = true;
+        self
     }
 
     pub fn and(mut self, second: Second<'_>) -> Self {
@@ -817,17 +825,18 @@ fn report(violation: &Violation) {
 
 #[cfg(feature = "markup")]
 fn default_sink(violation: &Violation) {
-    eprintln!("{violation}");
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr().lock(), "{violation}");
 }
 
 #[cfg(feature = "markup")]
 use maud::{html, Markup, Render};
 
 #[cfg(feature = "markup")]
-fn plain_dot(label: &str, hint: &str) -> Markup {
+fn plain_dot(label: &str, hint: &str, align_end: bool) -> Markup {
     let aria_label = format!("About {label}");
     html! {
-        button type="button" data-explain-dot data-explain-hint=(hint)
+        button type="button" data-explain-dot data-explain-hint-align=[align_end.then_some("end")] data-explain-hint=(hint)
             aria-label=(aria_label) aria-expanded="false" { "ⓘ" }
     }
 }
@@ -841,7 +850,7 @@ impl Render for Dot {
         }
         let hint = self.hint();
         let Some(pointer) = &self.pointer else {
-            return plain_dot(&self.label, &hint);
+            return plain_dot(&self.label, &hint, self.align_end);
         };
         if !valid_page(&pointer.page) {
             report(&Violation::new(
@@ -859,14 +868,14 @@ impl Render for Dot {
                 "pointer-unplaced",
                 pointer.page.clone(),
             ));
-            return plain_dot(&self.label, &hint);
+            return plain_dot(&self.label, &hint, self.align_end);
         };
 
         let panel_id = format!("explain-{}", pointer.id.as_str());
         let opener_label = format!("About {}", self.label);
         let link_label = format!("See more here: {} (opens in a new tab)", pointer.about);
         html! {
-            span data-explain-disclosure {
+            span data-explain-disclosure data-explain-align=[self.align_end.then_some("end")] {
                 button type="button" data-explain-dot data-explain-trigger
                     aria-label=(opener_label) aria-expanded="false" aria-controls=(panel_id) {
                     "ⓘ"
