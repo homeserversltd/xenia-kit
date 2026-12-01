@@ -79,8 +79,10 @@ button[data-explain-dot] {
 [data-explain-panel] [data-explain-pointer] {
   display: block;
   min-height: 44px;
-  color: var(--primary);
+  color: var(--text);
+  font-weight: 600;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
-[data-explain-panel] [data-explain-pointer]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+[data-explain-panel] [data-explain-pointer]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 [data-explain-panel][hidden] { display: none !important; }

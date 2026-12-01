@@ -103,6 +103,7 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       if (node instanceof Element) { explainCheck(node); explainInitialize(node); }
     }))).observe(document.documentElement, {childList: true, subtree: true});
     function explainCloseDisclosures(except = null, restoreFocus = false) {
+      let closed = 0;
       document.querySelectorAll(explainDisclosureSelector).forEach(wrapper => {
         if (wrapper === except) return;
         const trigger = wrapper.querySelector(explainTriggerSelector);
@@ -110,16 +111,21 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
         if (!trigger || !panel || panel.hidden) return;
         const hadFocus = wrapper.contains(document.activeElement);
         panel.hidden = true;
+        closed++;
         trigger.setAttribute('aria-expanded', 'false');
         if (restoreFocus && hadFocus) trigger.focus();
       });
+      return closed;
     }
     function explainCloseDots(state = '[data-explain-open="true"]') {
+      let closed = 0;
       document.querySelectorAll(`${explainDotSelector}${state}`).forEach(dot => {
         delete dot.dataset.explainOpen;
         dot.setAttribute('aria-expanded', 'false');
         dot.setAttribute('data-explain-dismissed', '');
+        closed++;
       });
+      return closed;
     }
     document.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
@@ -155,8 +161,9 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
-        explainCloseDots(':is([data-explain-open="true"], :hover, :focus-visible)');
-        explainCloseDisclosures(null, true);
+        const dots = explainCloseDots(':is([data-explain-open="true"], :hover, :focus-visible):not([data-explain-dismissed])');
+        const disclosures = explainCloseDisclosures(null, true);
+        if (dots + disclosures > 0) event.stopPropagation();
       }
     }, true);
     function explainPreviewAgain(event) {

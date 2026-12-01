@@ -759,6 +759,9 @@
   position: relative;
   & button[data-explain-dot] { position: static; }
   & button[data-explain-dot]::after { left: 0; right: 0; width: auto; max-width: none; }
-  & [data-explain-disclosure] { position: static; }
-  & [data-explain-disclosure] [data-explain-panel] { left: 0; right: 0; width: auto; max-width: none; }
 }
+
+.portal-form :has(> [data-portal-kind-dot]) { display: flex; flex-wrap: wrap; align-items: baseline; }
+.portal-form [data-portal-kind-dot], .portal-form [data-portal-kind-dot] [data-explain-disclosure] { display: contents; }
+.portal-form [data-portal-kind-dot] [data-explain-panel] { position: static; display: block; flex: 0 0 100%; width: auto; max-width: none; margin: 0 0 .5rem; }
+.portal-form [data-portal-kind-dot] [data-explain-panel][hidden] { display: none !important; }
