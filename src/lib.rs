@@ -1,4 +1,8 @@
 //! Household cartridges compose the crown's markup and load public seats at startup.
+extern crate self as xenia_kit;
+pub mod explain;
+#[cfg(feature = "markup")]
+pub use xenia_kit_explain_macros::{explain_dot, explain_empty, explain_line, explain_refusal};
 #[cfg(feature = "markup")]
 pub mod composite;
 #[cfg(feature = "builders")]

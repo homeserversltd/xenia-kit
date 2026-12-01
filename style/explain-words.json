@@ -1,0 +1,26 @@
+{
+  "schema": "xenia-kit.explain-words.v1",
+  "limits": {
+    "dot": {"sentences": 3, "characters": 240},
+    "line": {"sentences": 2, "characters": 160},
+    "refusal": {"sentences": 3, "characters": 200},
+    "empty": {"sentences": 2, "characters": 160},
+    "tile": {"title_characters": 60, "body_characters": 160, "body_sentences": 3},
+    "about": {"characters": 60}
+  },
+  "stopwords": ["a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "at", "by", "is", "are", "it", "its", "this", "that", "your", "you", "with", "as", "be"],
+  "rules": [
+    {"rule": "pointer", "reads": "normalized", "entries": ["click for more", "click to find out more", "tap for more", "tap to find out more", "find out more", "learn more", "read more", "more info", "more information", "more details", "click here", "tap here", "see below", "see above", "open the list", "says what it means", "tap a tile for what"], "source": "Utgard 2026-12-01 sources 1, 2, 4: a generic pointer is not information. The last four entries are lines found in the estate on 2026-12-01 (the Kind dot, a table cell, the Wukong Staff tab)."},
+    {"rule": "click", "reads": "normalized", "entries": ["click", "clicks", "clicking", "clicked"], "source": "Utgard source 5 (GOV.UK: not every screen has a click)."},
+    {"rule": "minimizer", "reads": "normalized", "entries": ["simply", "it's easy", "it is easy", "it's that simple", "it is that simple", "that simple", "easily", "quickly", "only takes"], "source": "Utgard source 22 (Google developer style guide, Tone); the guide's rule for 'quickly' is for a procedure."},
+    {"rule": "assumed", "reads": "normalized", "entries": ["obviously", "of course", "everyone knows that", "as everyone knows", "as you know", "needless to say"], "source": "Utgard source 24 for 'obviously' and 'everyone knows' (alex); the phrases are narrowed so that 'so everyone knows what it is for' stands; 'of course', 'as you know' and 'needless to say' are the Dove's draft, no page states a rule (Utgard section 7)."},
+    {"rule": "filler", "reads": "normalized", "entries": ["please note", "at this time", "please", "sorry"], "source": "Utgard sources 22, 25, 27."},
+    {"rule": "cheer", "reads": "normalized", "entries": ["don't worry", "no worries", "relax", "congrats", "congratulations", "awesome", "oops", "whoops", "uh oh"], "source": "The Dove's draft, no page states a rule (Utgard section 7); sources 27 and 17 give the principle."},
+    {"rule": "careful", "reads": "normalized", "entries": ["careful", "carefully"], "source": "Utgard source 23 (Google word list, read in part)."},
+    {"rule": "exclamation", "reads": "raw", "entries": ["!"], "source": "Utgard source 22."},
+    {"rule": "blame", "reads": "normalized", "entries": ["you forgot", "you should have", "you must have", "your fault", "you failed to"], "source": "The Dove's draft from the principle of Utgard source 17 (do not blame the user)."},
+    {"rule": "house", "reads": "normalized", "entries": ["kether", "azoth", "caduceus", "harmonia", "ruyi", "circlet", "exousia", "xenia", "xenos", "cartridge", "hyalos", "agathodaimon", "coronatio", "noesis", "the crown", "ledger", "seat", "sbin", "unio", "cibation", "paligenesis", "blob", "bind"], "source": "The house's own names, found in customer lines on 2026-12-01 (Utgard source 17: hide obscure codes and abbreviations)."},
+    {"rule": "path", "reads": "raw", "file_suffixes": [".json", ".py", ".rs", ".sh", ".conf", ".toml", ".yaml", ".yml", ".service", ".log", ".sqlite3"], "directory_prefixes": ["/etc/", "/var/", "/usr/", "/opt/", "/run/", "~/"], "source": "The Dove's draft (Utgard source 17)."},
+    {"rule": "slug", "reads": "raw", "minimum_segments": 3, "signal_endings": ["unknown", "missing", "invalid", "unavailable", "required", "failed", "refused", "absent", "wrong", "desync", "unreadable", "denied", "busy"], "source": "The Dove's draft (Utgard source 17); the line found was ssh-password-authentication-readback-unknown."}
+  ]
+}

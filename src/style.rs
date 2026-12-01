@@ -239,7 +239,12 @@ pub fn sheet(path: &str) -> Option<&'static str> {
 pub const THEME_CATALOG: &str = include_str!("../style/theme/catalog.json");
 pub const AUTHOR_FACE: &str = include_str!("../style/author-face.json");
 pub const THEME_SCRIPT: &str = include_str!("../style/theme.js");
-pub const EXPLAIN_SCRIPT: &str = include_str!("../style/explain.js");
+pub const EXPLAIN_SCRIPT: &str = concat!(
+    "window.CrownExplainWords=",
+    include_str!("../style/explain-words.json"),
+    ";\n",
+    include_str!("../style/explain.js"),
+);
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 
 /// The catalog-derived theme properties for pages that paint before it loads.
