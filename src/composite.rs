@@ -629,6 +629,15 @@ pub struct DeviceTileSeats {
     pub tile: Vec<DataSeat>, pub face: Vec<DataSeat>, pub dot: Vec<DataSeat>,
     pub name: Vec<DataSeat>, pub number: Vec<DataSeat>, pub line: Vec<DataSeat>,
     pub pin: Vec<DataSeat>, pub claim: Vec<DataSeat>,
+    pub gauge: Vec<DataSeat>, pub gauge_label: Vec<DataSeat>,
+}
+
+/// A decorative eight-block reading; the tile's accessible label describes it.
+#[derive(Clone, Default)]
+pub struct DeviceTileGauge {
+    pub label: String,
+    pub level: u8,
+    pub band: Option<Band>,
 }
 
 /// A device's name, number and state, with an optional claim control.
@@ -641,13 +650,14 @@ pub struct DeviceTile {
     pub tone: MarkTone,
     pub pinned: bool,
     pub claim: Option<String>,
+    pub gauge: Option<DeviceTileGauge>,
     pub seats: DeviceTileSeats,
 }
 
 impl DeviceTile {
     pub fn new(name: impl Into<String>, number: impl Into<String>) -> Self {
         Self { name: name.into(), number: number.into(), line: String::new(), label: String::new(),
-            tone: MarkTone::Idle, pinned: true, claim: None, seats: DeviceTileSeats::default() }
+            tone: MarkTone::Idle, pinned: true, claim: None, gauge: None, seats: DeviceTileSeats::default() }
     }
 }
 
@@ -661,6 +671,15 @@ impl Render for DeviceTile {
                         (seat(html! { span class="ui-device-tile__name" { (&self.name) } }, &self.seats.name))
                     }
                     (seat(html! { span class="ui-device-tile__number" { (&self.number) } }, &self.seats.number))
+                    @if self.gauge.is_some() || !self.seats.gauge.is_empty() || !self.seats.gauge_label.is_empty() {
+                        @let gauge = self.gauge.clone().unwrap_or_default();
+                        (seat(html! { span class="ui-device-tile__gauge" aria-hidden="true" data-level=(gauge.level.min(8)) data-band=[gauge.band.map(Band::as_str)] {
+                            (seat(html! { span class="ui-device-tile__gauge-label" { (&gauge.label) } }, &self.seats.gauge_label))
+                            span class="ui-device-tile__gauge-blocks" {
+                                @for _ in 0..8 { span class="ui-device-tile__gauge-block" {} }
+                            }
+                        } }, &self.seats.gauge))
+                    }
                     (seat(html! { span class="ui-device-tile__line" { (&self.line) } }, &self.seats.line))
                 } }, &self.seats.face))
                 @if self.pinned || !self.seats.pin.is_empty() {
