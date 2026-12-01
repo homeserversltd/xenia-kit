@@ -42,6 +42,7 @@ fn system_tiles() -> StatTiles {
             tile("Temperature", "47.6 °C", None, None),
             tile("Uptime", "1d 14h 42m", None, None),
         ],
+        ..StatTiles::default()
     }
 }
 
@@ -54,6 +55,7 @@ fn stat_tiles() -> Markup {
             tile("Full", "100%", Some(100), Some("the fill reaches the end")),
             tile("Unavailable", "—", None, Some("no reading yet")),
         ],
+        ..StatTiles::default()
     };
     let raised = |label, glyph: &str, reading, percent, unit: Option<&str>, band| StatTile {
         raised: true,
@@ -73,11 +75,36 @@ fn stat_tiles() -> Markup {
             raised("Network", "⇅", "553.6", None, Some("KiB/s"), None),
             raised("Temperature", "℃", "47.6", None, Some("°C"), None),
         ],
+        ..StatTiles::default()
+    };
+    let row_tile = |label, reading, percent, unit: Option<&str>| StatTile {
+        raised: true,
+        percent,
+        unit: unit.map(Into::into),
+        ..StatTile::new(label, reading)
+    };
+    let readings_in_a_row = StatTiles {
+        label: "Readings in a row".into(),
+        row: true,
+        tiles: vec![
+            row_tile("Load · 1 min", "0.6", None, None),
+            row_tile("Memory", "11", Some(11), Some("%")),
+            row_tile("Root /", "92", Some(92), Some("%")),
+            StatTile {
+                seats: crate::composite::StatTileSeats {
+                    unit: vec![DataSeat::new("data-unit", None).expect("valid seat")],
+                    ..Default::default()
+                },
+                ..row_tile("Network", "42.0", None, Some("KiB/s"))
+            },
+            row_tile("CPU °C", "46.0", None, None),
+        ],
     };
     grid([
         item("System readings", system_tiles().render()),
         item("States", states.render()),
         item("Raised readings", raised_readings.render()),
+        item("Readings in a row", readings_in_a_row.render()),
     ])
 }
 

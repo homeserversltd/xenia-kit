@@ -133,3 +133,11 @@
 .ui-stat-tile--raised .ui-stat-tile__meter::-moz-meter-bar { background: currentColor; }
 .ui-stat-tile--raised .ui-stat-tile__meter:-moz-meter-sub-optimum::-moz-meter-bar,
 .ui-stat-tile--raised .ui-stat-tile__meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: currentColor; }
+
+.ui-stat-tiles--row {
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 12px 8px;
+}
+.ui-stat-tiles--row .ui-stat-tile { padding: 10px 12px; }
+.ui-stat-tiles--row .ui-stat-tile__reading { font-size: 22px; line-height: 28px; }
+.ui-stat-tiles--row .ui-stat-tile__unit { font-size: 12px; }

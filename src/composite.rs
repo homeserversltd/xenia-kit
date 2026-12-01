@@ -193,6 +193,7 @@ pub struct StatTile {
 pub struct StatTileSeats {
     pub tile: Vec<DataSeat>,
     pub reading: Vec<DataSeat>,
+    pub unit: Vec<DataSeat>,
     pub meter: Vec<DataSeat>,
     pub detail: Vec<DataSeat>,
 }
@@ -250,10 +251,10 @@ impl Render for StatTile {
                     }
                     span class="ui-stat-tile__flag" { (flag) }
                 }
-                @if let Some(unit) = &self.unit {
+                @if self.unit.is_some() || !self.seats.unit.is_empty() {
                     span class="ui-stat-tile__value" {
                         (reading)
-                        span class="ui-stat-tile__unit" { (unit) }
+                        (seat(html! {span class="ui-stat-tile__unit" { (self.unit.as_deref().unwrap_or("")) }}, &self.seats.unit))
                     }
                 } @else {
                     (reading)
@@ -273,12 +274,14 @@ impl Render for StatTile {
 pub struct StatTiles {
     pub label: String,
     pub tiles: Vec<StatTile>,
+    /// Opt in to compact equal-width columns.
+    pub row: bool,
 }
 
 impl Render for StatTiles {
     fn render(&self) -> Markup {
         html! {
-            div class="ui-stat-tiles" role="group" aria-label=(&self.label) {
+            div class=(if self.row { "ui-stat-tiles ui-stat-tiles--row" } else { "ui-stat-tiles" }) role="group" aria-label=(&self.label) {
                 @for tile in &self.tiles { (tile) }
             }
         }
