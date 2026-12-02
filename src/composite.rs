@@ -1294,6 +1294,7 @@ impl Render for ScaleStrip {
                         @let position = format!("--scale-first:{};--scale-last:{}", band.first, band.last);
                         (seat(html! {
                             div class="ui-scale-strip__band" data-scale-band=(&band.id) data-tone=[band.tone.map(ScaleTone::as_str)] style=(position) {
+                                span class="ui-scale-strip__band-name" { (&band.name) }
                                 @if band.inside.is_some() || !band.seats.inside.is_empty() {
                                     (seat(html! { span class="ui-scale-strip__inside" { (band.inside.as_deref().unwrap_or("")) } }, &band.seats.inside))
                                 }

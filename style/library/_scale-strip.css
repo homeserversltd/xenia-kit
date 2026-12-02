@@ -10,6 +10,7 @@
 .ui-scale-strip__band[data-tone="error"] { background: var(--error); }
 .ui-scale-strip__band[data-tone="info"] { background: var(--info); }
 .ui-scale-strip__band[data-tone="muted"] { background: var(--text-muted); }
+.ui-scale-strip__band-name { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-scale-strip__inside { flex: 0 0 auto; white-space: nowrap; font-size: 12px; line-height: 28px; }
 .ui-scale-strip__marks { position: absolute; inset: 0; pointer-events: none; }
 .ui-scale-strip__mark { position: absolute; left: calc((var(--scale-unit) - var(--scale-origin) + .5) / var(--scale-size) * 100%); top: 0; width: 2px; height: 8px; background: var(--text); }
