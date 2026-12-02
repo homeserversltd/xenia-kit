@@ -342,6 +342,24 @@ renderer!(Button, s, {
     }}
 });
 
+/// A backing-out action followed by its confirming action.
+#[derive(Clone)]
+pub struct ActionRow {
+    pub back: Button,
+    pub confirm: Button,
+    pub hx: Hx,
+}
+
+impl ActionRow {
+    pub fn new(back: Button, confirm: Button) -> Self {
+        Self { back, confirm, hx: Hx::default() }
+    }
+}
+
+renderer!(ActionRow, s, {
+    html! { div class="ui-action-row" { (&s.back) (&s.confirm) } }
+});
+
 /// A non-empty ASCII token shared by a guest dialog and its opener.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DialogId(String);
@@ -385,6 +403,12 @@ pub struct Dialog {
 impl Dialog {
     pub fn new(id: DialogId, title: impl Into<String>, size: DialogSize, body: Markup) -> Self {
         Self { id, title: title.into(), size, body, actions: None, close_label: "Close".into() }
+    }
+
+    /// Use the kit's ordered backing-out and confirming actions.
+    pub fn with_action_row(mut self, row: ActionRow) -> Self {
+        self.actions = Some(row.render());
+        self
     }
 }
 

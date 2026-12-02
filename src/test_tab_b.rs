@@ -14,7 +14,7 @@ use crate::{
         UploadProgressList, UploadProgressPlacement, UploadStatus,
     },
     ux::{
-        Button, FileInput, Hx, ProgressBar, ProgressKind, ScaffoldSlot,
+        ActionRow, Button, FileInput, Hx, ProgressBar, ProgressKind, ScaffoldSlot,
         Size, Skeleton, SkeletonChild, SkeletonLine, Slider, SlotLifecycle, TextBox,
         TextBoxKind,
     },
@@ -440,7 +440,8 @@ fn modals() -> Markup {
     ]
     .into_iter()
     .map(|button| button.render());
-    html!{(ShowcaseRow{content:flow(buttons),modal_controls:true})(showcase::modal())}
+    let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
+    html!{(ShowcaseRow{content:flow(buttons),modal_controls:true})(showcase::modal())(item("Action row", actions.render()))}
 }
 
 /// Return the content for one category-B showcase row.

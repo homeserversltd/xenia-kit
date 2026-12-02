@@ -358,9 +358,12 @@ dialog.crown-dialog[data-size="full"] { width: calc(100vw - 2rem); height: calc(
 .crown-dialog__close { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; border: 0; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
 .crown-dialog__body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
 .crown-dialog__actions { flex: none; display: flex; justify-content: flex-end; gap: .75rem; padding-top: 1rem; }
+.ui-action-row { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .75rem; }
 body.crown-dialog-open { overflow: hidden; }
 @media (max-width: 640px) {
   dialog.crown-dialog[data-size] { width: 100vw; height: 100svh; max-height: 100svh; margin: 0; border-radius: 0; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
   .crown-dialog__actions { flex-direction: column; }
   .crown-dialog__actions button { width: 100%; }
+  .ui-action-row { flex-direction: column; }
+  .ui-action-row > button { width: 100%; }
 }

@@ -65,7 +65,7 @@ and closes the dialog; this requires a crown that carries the guest dialog opene
 The body keeps its id across an inner swap, so a button can refresh just that body:
 
 ```rust
-use xenia_kit::{html, ux::{Button, Dialog, DialogId, DialogSize, Hx, Swap}};
+use xenia_kit::{html, ux::{ActionRow, Button, Dialog, DialogId, DialogSize, Hx, Swap}};
 
 let id = DialogId::new("choices")?;
 let opener = Button {
@@ -82,11 +82,15 @@ let refresh = Button {
     },
     ..Button::new("Load choices")
 };
-let mut dialog = Dialog::new(id, "Choices", DialogSize::Medium, html! { (refresh) });
-dialog.actions = Some(html! { (Button::dismiss("Cancel")) });
+let dialog = Dialog::new(id, "Choices", DialogSize::Medium, html! { (refresh) })
+    .with_action_row(ActionRow::new(Button::dismiss("Cancel"), Button::new("Choose")));
 let content = html! { (opener) (dialog) };
 # Ok::<(), String>(())
 ```
+
+`ActionRow` takes the backing-out button and the confirming button; the kit
+orders them, with the confirming action below on a phone. Keep `actions` for
+other kinds of dialog content.
 
 ## The showcase
 
