@@ -8,7 +8,7 @@ dialog[data-explain-cards]::backdrop { background:color-mix(in srgb, black 45%, 
 [data-explain-card] a { color:var(--text); text-decoration:underline; font-weight:600; }
 .explain-card__number, .explain-card__marker { display:inline-grid; place-items:center; min-width:1.5rem; height:1.5rem; padding:0 .25rem; border-radius:999px; background:var(--accent); color:color-mix(in srgb, black 85%, var(--accent)); font-weight:700; }
 .explain-card__number { margin-right:.5rem; }
-.explain-card__marker { position:fixed; z-index:1; pointer-events:none; }
+.explain-card__marker { position:fixed; z-index:4; pointer-events:none; }
 @media (max-width:47.999rem) {
   [data-explain-cards-list] { position:fixed; z-index:2; inset:auto 0 0; max-height:45dvh; overflow:auto; padding:.5rem; background:var(--background); border:1px solid var(--border); border-radius:var(--border-radius) var(--border-radius) 0 0; }
   [data-explain-card] { position:static; width:auto; max-height:none; margin:.5rem 0; box-shadow:none; }
