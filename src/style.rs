@@ -103,6 +103,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_modal.css"),
     },
     Sheet {
+        path: "library/_explain-cards.css",
+        css: include_str!("../style/library/_explain-cards.css"),
+    },
+    Sheet {
         path: "library/_nested-button.css",
         css: include_str!("../style/library/_nested-button.css"),
     },

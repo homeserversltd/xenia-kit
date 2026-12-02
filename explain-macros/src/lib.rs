@@ -100,6 +100,45 @@ fn refusal_or_empty(input: TokenStream, refusal: bool) -> TokenStream {
     } else { quote! { ::xenia_kit::explain::Empty::new(#a, #b) }.into() }
 }
 
+struct CardParts { part: LitStr, content: Parts }
+impl Parse for CardParts {
+    fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
+        let part = input.parse()?;
+        input.parse::<Token![,]>()?;
+        Ok(Self { part, content: input.parse()? })
+    }
+}
+
+#[proc_macro]
+pub fn explain_card(input: TokenStream) -> TokenStream {
+    let CardParts { part, content: p } = parse_macro_input!(input as CardParts);
+    let label = p.label.value();
+    let what = p.what.value();
+    let strings: Vec<String> = p.seconds.iter().map(|(_, text)| text.value()).collect();
+    let mut parts = vec![(explain::Part::What, what.as_str())];
+    for ((name, _), text) in p.seconds.iter().zip(strings.iter()) {
+        let kind = match name.to_string().as_str() {
+            "Does" => explain::Part::Does,
+            "Put" => explain::Part::Put,
+            "Limit" => explain::Part::Limit,
+            _ => return syn::Error::new(name.span(), "expected Does, Put or Limit").into_compile_error().into(),
+        };
+        parts.push((kind, text));
+    }
+    if let Err(v) = explain::lint_parts(explain::Kind::Card, Some(&label), &parts) {
+        return syn::Error::new(p.what.span(), v.to_string()).into_compile_error().into();
+    }
+    if part.value().trim().is_empty() {
+        return syn::Error::new(part.span(), "explain card part must not be empty").into_compile_error().into();
+    }
+    let title = p.label;
+    let what = p.what;
+    let mut seconds = p.seconds.iter();
+    let (first_kind, first_text) = seconds.next().unwrap();
+    let rest = seconds.map(|(kind, text)| quote! { .and(::xenia_kit::explain::Second::#kind(#text)) });
+    quote! { ::xenia_kit::explain::Card::new(#part, #title, #what, ::xenia_kit::explain::Second::#first_kind(#first_text)) #(#rest)* }.into()
+}
+
 #[proc_macro] pub fn explain_dot(input: TokenStream) -> TokenStream { dot_or_line(input, true) }
 #[proc_macro] pub fn explain_line(input: TokenStream) -> TokenStream { dot_or_line(input, false) }
 #[proc_macro] pub fn explain_refusal(input: TokenStream) -> TokenStream { refusal_or_empty(input, true) }

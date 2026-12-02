@@ -31,7 +31,7 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       if (!explainRules || typeof text !== 'string') return null;
       const limits = explainRules.limits;
       let characters, sentenceLimit;
-      if (['dot', 'line', 'refusal', 'empty'].includes(kind)) {
+      if (['dot', 'card', 'line', 'refusal', 'empty'].includes(kind)) {
         const limit = limits[kind];
         if (!limit || typeof limit !== 'object') return null;
         characters = limit.characters; sentenceLimit = limit.sentences;
@@ -127,8 +127,77 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       });
       return closed;
     }
+    let cardsState = null;
+    function cardsPosition() {
+      if (!cardsState || !cardsState.dialog.open) return;
+      const {dialog, scope} = cardsState;
+      dialog.querySelectorAll('.explain-card__marker').forEach(marker => marker.remove());
+      const width = document.documentElement.clientWidth, height = window.innerHeight;
+      let untied = 0;
+      const placed = [];
+      dialog.querySelectorAll('[data-explain-card]').forEach((card, index) => {
+        const part = Array.from(scope.querySelectorAll('[data-explain-part]')).find(node => node.dataset.explainPart === card.dataset.explainCard && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
+        card.style.removeProperty('left'); card.style.removeProperty('top');
+        const rect = part?.getBoundingClientRect();
+        const visible = rect && rect.right > 0 && rect.bottom > 0 && rect.left < width && rect.top < height;
+        if (visible) {
+          const mark = document.createElement('span');
+          mark.className = 'explain-card__marker'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = card.querySelector('.explain-card__number')?.textContent || String(index + 1);
+          mark.style.left = `${Math.max(0, Math.min(width - 24, rect.left))}px`;
+          mark.style.top = `${Math.max(0, Math.min(height - 24, rect.top))}px`;
+          dialog.append(mark);
+        }
+        if (width < 768) return;
+        const box = card.getBoundingClientRect(), w = box.width, h = box.height, gap = 8;
+        const clamp = (value, max) => Math.max(0, Math.min(Math.max(0, max), value));
+        let candidates;
+        if (visible) candidates = [
+          [rect.right + gap, rect.top], [rect.left - w - gap, rect.top],
+          [rect.left, rect.bottom + gap], [rect.left, rect.top - h - gap]
+        ];
+        else { candidates = [[width - w - gap, 56 + untied * (h + gap)]]; untied++; }
+        const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+        const target = visible ? {x:rect.left,y:rect.top,w:rect.width,h:rect.height} : null;
+        const choices = candidates.map(([x,y]) => ({x:clamp(x,width-w), y:clamp(y,height-h), w, h}));
+        choices.sort((a,b) => {
+          const score = p => (target ? overlap(p,target) * 100 : 0) + placed.reduce((sum, other) => sum + overlap(p,other),0);
+          return score(a)-score(b);
+        });
+        const pos = choices[0]; placed.push(pos);
+        card.style.left = `${pos.x}px`; card.style.top = `${pos.y}px`;
+      });
+    }
+    function cardsClose() {
+      if (!cardsState) return;
+      const {dialog, opener} = cardsState;
+      cardsState = null;
+      dialog.querySelectorAll('.explain-card__marker').forEach(marker => marker.remove());
+      if (dialog.open) dialog.close();
+      if (opener.isConnected) opener.focus();
+    }
+    window.addEventListener('resize', cardsPosition);
+    window.addEventListener('scroll', cardsPosition, true);
     document.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
+      if (cardsState?.dialog.open) {
+        if (target?.closest('[data-explain-card] a[href]')) return;
+        event.preventDefault(); event.stopPropagation(); cardsClose(); return;
+      }
+      const cardsOpener = target?.closest('button[data-explain-cards-open]');
+      if (cardsOpener) {
+        if (!event.isTrusted) return;
+        const scope = cardsOpener.closest('[data-tab-panel], [role="tabpanel"], [data-pane-panel]') || document;
+        const dialog = Array.from(scope.querySelectorAll('dialog[data-explain-cards]')).find(item => item.dataset.explainCards === cardsOpener.dataset.explainCardsOpen);
+        if (!dialog || dialog.open) return;
+        dialog.querySelectorAll('[data-explain-card]').forEach(card => {
+          const rule = explainLint('card', card.querySelector('p')?.textContent || '');
+          if (rule) { card.remove(); console.warn(`explain: withheld card (${rule})`); }
+        });
+        cardsState = {dialog, scope, opener:cardsOpener};
+        dialog.addEventListener('cancel', event => { event.preventDefault(); cardsClose(); }, {once:true});
+        dialog.showModal(); cardsPosition();
+        event.preventDefault(); return;
+      }
       const dot = target?.closest(explainDotSelector);
       const trigger = target?.closest(explainTriggerSelector);
       const wrapper = target?.closest(explainDisclosureSelector);

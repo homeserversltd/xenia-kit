@@ -151,6 +151,7 @@ children can contain requesting slots.
 - `composite::UpdateCardSeats` binds an update card and its path, sentence, diff and feedback.
 - `composite::UpdateCard` renders an interactable file and its diff and actions.
 - `composite::UpdateCards` groups waiting and silenced file cards.
+- `composite::ExplainCards` renders a set of checked `explain::Card` values in a modal. Mark the opener `data-explain-cards-open="set-name"` and each target `data-explain-part="part-name"`; the names must match the set and card. Build literal cards with `explain_card!(part, title, what, Does, second)` (or `Put`/`Limit`); runtime cards use `explain::Card::new` and the same lint. At most one card may carry a manual `Pointer`.
 - `composite::UsageBarState` selects filled, empty or total.
 - `composite::UsageBarSeats` binds a bar and its name, reading, meter and detail.
 - `composite::UsageBar` renders a tagged native meter and optional action.

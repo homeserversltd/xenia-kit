@@ -12,6 +12,7 @@ const WORDS_JSON: &str = include_str!("../style/explain-words.json");
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Dot,
+    Card,
     Line,
     Tile,
     Refusal,
@@ -22,6 +23,7 @@ impl Kind {
     fn name(self) -> &'static str {
         match self {
             Self::Dot => "dot",
+            Self::Card => "card",
             Self::Line => "line",
             Self::Tile => "tile",
             Self::Refusal => "refusal",
@@ -222,6 +224,75 @@ impl Dot {
                 .collect::<Vec<_>>(),
         )
     }
+}
+
+/// Checked explanation for one named part of a view.
+#[cfg(feature = "markup")]
+#[derive(Clone, Debug)]
+pub struct Card {
+    pub(crate) part: String,
+    pub(crate) title: String,
+    parts: Vec<(Part, String)>,
+    pointer: Option<OwnedPointer>,
+}
+
+#[cfg(feature = "markup")]
+impl Card {
+    pub fn new(part: impl Into<String>, title: impl Into<String>, what: impl Into<String>, second: Second<'_>) -> Self {
+        Self { part: part.into(), title: title.into(), parts: vec![(Part::What, what.into()), (second.part(), second.text().to_owned())], pointer: None }
+    }
+
+    pub fn and(mut self, second: Second<'_>) -> Self {
+        self.parts.push((second.part(), second.text().to_owned()));
+        self
+    }
+
+    pub fn pointer(mut self, pointer: Pointer<'_>) -> Self {
+        self.pointer = Some(OwnedPointer { id: pointer.id, page: pointer.page.to_owned(), about: pointer.about.to_owned(), url: pointer.url.map(str::to_owned) });
+        self
+    }
+
+    pub(crate) fn has_pointer(&self) -> bool { self.pointer.is_some() }
+
+    pub(crate) fn render_numbered(&self, number: usize) -> Markup {
+        let mut parts = self.parts.iter().map(|(part, text)| (*part, text.as_str())).collect::<Vec<_>>();
+        if let Some(pointer) = &self.pointer { parts.push((Part::About, pointer.about.as_str())); }
+        if let Err(violation) = lint_parts(Kind::Card, Some(&self.title), &parts) {
+            report(&violation);
+            return html! {};
+        }
+        if self.part.trim().is_empty() {
+            report(&Violation::new(Kind::Card, Part::What, "empty", "part"));
+            return html! {};
+        }
+        let content = self.parts.iter().map(|(part, text)| (*part, text.as_str())).collect::<Vec<_>>();
+        let words = join_parts(&content);
+        let link = self.pointer.as_ref().and_then(|pointer| {
+            if !valid_page(&pointer.page) {
+                report(&Violation::new(Kind::Card, Part::About, "page", "relative-markdown-path"));
+                return None;
+            }
+            let Some(url) = pointer.url.as_deref() else {
+                report(&Violation::new(Kind::Card, Part::About, "pointer-unplaced", pointer.page.clone()));
+                return None;
+            };
+            let label = format!("See more here: {} (opens in a new tab)", pointer.about);
+            Some(html! { a data-explain-pointer href=(url) target="_blank" rel="noopener noreferrer" aria-label=(label) { "See more here" } })
+        });
+        html! {
+            li data-explain-card=(self.part) {
+                span class="explain-card__number" aria-hidden="true" { (number) }
+                strong { (&self.title) }
+                p { (words) }
+                @if let Some(link) = link { (link) }
+            }
+        }
+    }
+}
+
+#[cfg(feature = "markup")]
+pub(crate) fn report_card_set(rule: &str) {
+    report(&Violation::new(Kind::Card, Part::About, rule, "set"));
 }
 
 #[cfg(feature = "markup")]
@@ -477,6 +548,7 @@ struct TextLimit {
 #[derive(Clone, Debug)]
 struct Limits {
     dot: TextLimit,
+    card: TextLimit,
     line: TextLimit,
     refusal: TextLimit,
     empty: TextLimit,
@@ -490,6 +562,7 @@ impl Limits {
     fn for_kind(&self, kind: Kind) -> &TextLimit {
         match kind {
             Kind::Dot => &self.dot,
+            Kind::Card => &self.card,
             Kind::Line => &self.line,
             Kind::Refusal => &self.refusal,
             Kind::Empty => &self.empty,
@@ -546,6 +619,7 @@ fn words() -> &'static ExplainWords {
         ExplainWords {
             limits: Limits {
                 dot: text_limit(&limits["dot"]),
+                card: text_limit(&limits["card"]),
                 line: text_limit(&limits["line"]),
                 refusal: text_limit(&limits["refusal"]),
                 empty: text_limit(&limits["empty"]),

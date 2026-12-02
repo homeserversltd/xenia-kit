@@ -277,7 +277,22 @@ pub fn test_tab() -> Markup {
             words:vec!["A whole drawn to scale, with bands and marks.".into()],
         })
     });
-    let tabs=TabStrip{label:"Test sections".into(),depth:TabDepth::Panel,categories:false,tabs:[("how-it-works","How it works"),("tiles","Tiles"),("buttons-switches","Buttons & switches"),("messages","Messages"),("lists","Lists"),("details","Details"),("animations","Motion"),("showcase","Component Showcase"),("config","Configuration"),("health","Health Status"),("scale-strip","Scale strip")].into_iter().enumerate().map(|(i,(id,label))|TabChoice{id:id.into(),label:label.into(),active:i==0}).collect()};
-    let tablet=Tablet{scope:"test".into(),tabs,panels:html!{(guide)(tiles)(buttons_switches)(messages)(lists)(details)(animations)(showcase)(config)(health)(scale_strip)}};
+    let explain_cards=room("explain-cards",false,html! {
+        button type="button" data-explain-cards-open="explain-cards-demo" { "Explain" }
+        div class="ui-exhibit__variants" {
+            button type="button" data-explain-part="sample-button" { "Save" }
+            label data-explain-part="sample-switch" { input type="checkbox"; "Automatic health checks" }
+            span data-explain-part="sample-spinner" { (LoadingSpinner { size:Size::Medium, label:Some("Loading".into()), inline:true, hidden:false, hx:Default::default() }) }
+            div data-explain-part="sample-toast" { (VisibleToast { kind:ToastKind::Success, message:"Settings saved".into() }.render_inert()) }
+        }
+        (crate::composite::ExplainCards { name:"explain-cards-demo".into(), cards:vec![
+            crate::explain_card!("sample-button", "Button", "A button is for one action, and its label names that action.", Limit, "The ones shown here are for looking at: pressing them does nothing."),
+            crate::explain_card!("sample-switch", "Switch", "A switch shows whether one thing is on or off.", Limit, "The ones shown here flip and change nothing else."),
+            crate::explain_card!("sample-spinner", "Loading spinner", "A spinner is a small turning ring.", Does, "It means the site is fetching or doing something and is not finished yet."),
+            crate::explain_card!("sample-toast", "Toast", "A toast is a short message that appears near the top of the page after something happens.", Does, "It stays a few seconds, longer while the pointer rests on it, and then goes away.")
+        ] })
+    });
+    let tabs=TabStrip{label:"Test sections".into(),depth:TabDepth::Panel,categories:false,tabs:[("how-it-works","How it works"),("tiles","Tiles"),("buttons-switches","Buttons & switches"),("messages","Messages"),("lists","Lists"),("details","Details"),("animations","Motion"),("showcase","Component Showcase"),("config","Configuration"),("health","Health Status"),("scale-strip","Scale strip"),("explain-cards","Explain cards")].into_iter().enumerate().map(|(i,(id,label))|TabChoice{id:id.into(),label:label.into(),active:i==0}).collect()};
+    let tablet=Tablet{scope:"test".into(),tabs,panels:html!{(guide)(tiles)(buttons_switches)(messages)(lists)(details)(animations)(showcase)(config)(health)(scale_strip)(explain_cards)}};
     Fragment::new("test",html!{(tablet)}).render()
 }

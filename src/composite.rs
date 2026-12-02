@@ -1394,3 +1394,28 @@ impl Render for UsageBars {
         html! { ul class="ui-usage-bars" aria-label=(&self.label) { @for bar in &self.bars { (bar) } } }
     }
 }
+
+/// An on-demand set of explanations, opened by data-explain-cards-open.
+/// A view names each target with data-explain-part.
+#[derive(Clone)]
+pub struct ExplainCards {
+    pub name: String,
+    pub cards: Vec<crate::explain::Card>,
+}
+
+impl Render for ExplainCards {
+    fn render(&self) -> Markup {
+        if self.name.trim().is_empty() || self.cards.iter().filter(|card| card.has_pointer()).count() > 1 {
+            crate::explain::report_card_set("invalid-card-set");
+            return html! {};
+        }
+        html! {
+            dialog data-explain-cards=(&self.name) aria-label=(&self.name) {
+                button type="button" data-explain-cards-close { "Close" }
+                ol data-explain-cards-list {
+                    @for (index, card) in self.cards.iter().enumerate() { (card.render_numbered(index + 1)) }
+                }
+            }
+        }
+    }
+}

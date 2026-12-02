@@ -2,6 +2,7 @@
   "schema": "xenia-kit.explain-words.v1",
   "limits": {
     "dot": {"sentences": 3, "characters": 240},
+    "card": {"sentences": 3, "characters": 240},
     "line": {"sentences": 2, "characters": 160},
     "refusal": {"sentences": 3, "characters": 200},
     "empty": {"sentences": 2, "characters": 160},
