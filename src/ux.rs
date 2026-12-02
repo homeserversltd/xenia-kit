@@ -368,9 +368,13 @@ impl ActionRow {
 }
 
 renderer!(ActionRow, s, {
+    let mut confirm = s.confirm.clone();
+    if confirm.tone.is_none() {
+        confirm.tone = Some(ButtonTone::Primary);
+    }
     crate::fragment::seat(html! { div class="ui-action-row" {
         (crate::fragment::seat(s.back.render(), &s.seats.back))
-        (crate::fragment::seat(s.confirm.render(), &s.seats.confirm))
+        (crate::fragment::seat(confirm.render(), &s.seats.confirm))
     } }, &s.seats.row)
 });
 
