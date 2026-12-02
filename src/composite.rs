@@ -1248,6 +1248,8 @@ impl ScaleTone {
 pub struct ScaleBandSeats {
     pub band: Vec<DataSeat>,
     pub inside: Vec<DataSeat>,
+    /// The legend's range text, for a face that writes its own units.
+    pub range: Vec<DataSeat>,
     pub caption: Vec<DataSeat>,
 }
 
@@ -1312,9 +1314,9 @@ impl Render for ScaleStrip {
                 figcaption class="ui-scale-strip__captions" {
                     span class="ui-scale-strip__label" { (&self.label) }
                     @for band in &self.bands {
-                        div class="ui-scale-strip__legend" {
+                        div class="ui-scale-strip__legend" data-tone=[band.tone.map(ScaleTone::as_str)] {
                             span class="ui-scale-strip__name" { (&band.name) }
-                            " " span class="ui-scale-strip__range" { (band.first) "–" (band.last) }
+                            " " (seat(html! { span class="ui-scale-strip__range" { (band.first) "–" (band.last) } }, &band.seats.range))
                             @if band.caption.is_some() || !band.seats.caption.is_empty() {
                                 (seat(html! { span class="ui-scale-strip__caption" { (band.caption.as_deref().unwrap_or("")) } }, &band.seats.caption))
                             }
