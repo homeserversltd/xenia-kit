@@ -22,6 +22,15 @@
     [data-admin-mode="true"] [data-admin-only]:not([data-admin-only="false"]) { display: revert; }
     .pane[data-admin-only]:not(.active) { display: none !important; }
     [data-admin-only]:not([data-admin-only="false"]) { }
+    /* Admin Mode shows on every pop-up window: the theme's accent as its edge, with a soft ring. */
+    :root:has(.app[data-admin-mode="true"]) :is(.modal, .modal-window, .ui-modal, .portal-modal-content, dialog, [role="dialog"]) {
+      border-color: var(--accent);
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 0;
+    }
+    @media (max-width: 640px) {
+      :root:has(.app[data-admin-mode="true"]) dialog.crown-dialog[data-size] { outline-offset: -3px; }
+    }
     @media (max-width: 760px) {
       .top-bar { align-items: stretch; flex-direction: column; padding: .75rem 1rem; }
       .header-top-row { flex-direction: column; align-items: stretch; }
