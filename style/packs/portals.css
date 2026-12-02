@@ -330,11 +330,6 @@
   transition: all 0.2s ease;
 }
 
-.form-group input::placeholder {
-  color: color-mix(in srgb, var(--text) 65%, transparent);
-  opacity: 1;
-}
-
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
