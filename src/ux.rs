@@ -342,22 +342,34 @@ renderer!(Button, s, {
     }}
 });
 
+/// Delegated data attributes for the row and its two actions.
+#[derive(Clone, Default)]
+pub struct ActionRowSeats {
+    pub row: Vec<crate::fragment::DataSeat>,
+    pub back: Vec<crate::fragment::DataSeat>,
+    pub confirm: Vec<crate::fragment::DataSeat>,
+}
+
 /// A backing-out action followed by its confirming action.
 #[derive(Clone)]
 pub struct ActionRow {
     pub back: Button,
     pub confirm: Button,
     pub hx: Hx,
+    pub seats: ActionRowSeats,
 }
 
 impl ActionRow {
     pub fn new(back: Button, confirm: Button) -> Self {
-        Self { back, confirm, hx: Hx::default() }
+        Self { back, confirm, hx: Hx::default(), seats: ActionRowSeats::default() }
     }
 }
 
 renderer!(ActionRow, s, {
-    html! { div class="ui-action-row" { (&s.back) (&s.confirm) } }
+    crate::fragment::seat(html! { div class="ui-action-row" {
+        (crate::fragment::seat(s.back.render(), &s.seats.back))
+        (crate::fragment::seat(s.confirm.render(), &s.seats.confirm))
+    } }, &s.seats.row)
 });
 
 /// A non-empty ASCII token shared by a guest dialog and its opener.
