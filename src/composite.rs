@@ -885,6 +885,8 @@ pub struct SubTabs {
     pub depth: u8,
     pub selected: Option<String>,
     pub tabs: Vec<SubTab>,
+    /// Optional control shared by all sub-views.
+    pub trailing: Option<Markup>,
 }
 
 impl SubTabs {
@@ -900,8 +902,7 @@ impl Render for SubTabs {
     fn render(&self) -> Markup {
         let selected = self.selected_id();
         let scope = &self.scope;
-        html! {
-            div class="ui-sub-tabs" data-tab-scope=(scope) data-tab-depth=(self.depth.max(1)) {
+        let tabs = html! {
                 div class="ui-tab-group" data-tab-depth=(self.depth.max(1)) role="tablist" aria-label=(&self.label) {
                     @for tab in &self.tabs {
                         @let on = selected == Some(tab.id.as_str());
@@ -920,6 +921,17 @@ impl Render for SubTabs {
                             }
                         }
                     }
+                }
+        };
+        html! {
+            div class="ui-sub-tabs" data-tab-scope=(scope) data-tab-depth=(self.depth.max(1)) {
+                @if let Some(trailing) = &self.trailing {
+                    div class="ui-sub-tabs__strip" {
+                        (tabs)
+                        div class="ui-sub-tabs__trailing" { (trailing.clone()) }
+                    }
+                } @else {
+                    (tabs)
                 }
                 @for tab in &self.tabs {
                     @let on = selected == Some(tab.id.as_str());

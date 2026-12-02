@@ -102,6 +102,7 @@ fn category_tabs() -> Markup {
             SubTab { id: "first".into(), label: "Depth 2 — first".into(), content: html! { "First nested panel" }, ..SubTab::default() },
             SubTab { id: "second".into(), label: "Depth 2 — second".into(), content: html! { "Second nested panel" }, ..SubTab::default() },
         ],
+        ..SubTabs::default()
     };
     let nested=ShowcaseBox{content:SubTabs {
         scope: "tabs-depth-outer".into(), label: "Depth 1 sections".into(), depth: 1, selected: None,
@@ -109,6 +110,7 @@ fn category_tabs() -> Markup {
             SubTab { id: "nested".into(), label: "Depth 1 — nested".into(), content: inner.render(), ..SubTab::default() },
             SubTab { id: "other".into(), label: "Depth 1 — other".into(), content: html! { "Other panel" }, ..SubTab::default() },
         ],
+        ..SubTabs::default()
     }.render()};
     let overflow=ShowcaseBox{content:tabs([
         "Upload", "Stats", "backBlaze", "DHCP", "Firewall", "Wake on LAN", "Linker", "Test", "testing",

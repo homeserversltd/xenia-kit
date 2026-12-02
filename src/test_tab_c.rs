@@ -278,6 +278,7 @@ fn sub_tabs() -> Markup {
             SubTab { id: "brain".into(), label: "Brain".into(), content: text("A nested group switches only its own views."), ..SubTab::default() },
             SubTab { id: "ear".into(), label: "Ear".into(), content: text("Its parent group keeps its selection."), ..SubTab::default() },
         ],
+        ..SubTabs::default()
     };
     let outer = SubTabs {
         scope: "sub-tabs-specimen".into(),
@@ -291,8 +292,19 @@ fn sub_tabs() -> Markup {
             SubTab { id: "memory".into(), label: "Memory".into(), content: inner.render(), ..SubTab::default() },
             SubTab { id: "wifi".into(), label: "Wi-Fi".into(), hidden: true, content: text("Hidden on a box with no radio."), ..SubTab::default() },
         ],
+        ..SubTabs::default()
     };
-    grid([item("In-place sub-views", outer.render())])
+    let trailing = SubTabs {
+        scope: "sub-tabs-specimen-trailing".into(),
+        label: "Device sub-views".into(),
+        depth: 1,
+        tabs: ["Devices", "Groups", "History"].into_iter().map(|label| SubTab {
+            id: label.to_lowercase(), label: label.into(), content: text(label), ..SubTab::default()
+        }).collect(),
+        trailing: Some(crate::ux::Toggle { label: Some("Anonymize".into()), ..Default::default() }.render()),
+        ..SubTabs::default()
+    };
+    grid([item("In-place sub-views", outer.render()), item("Shared control", trailing.render())])
 }
 
 fn setting_rows() -> Markup {

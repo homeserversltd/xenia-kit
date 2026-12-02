@@ -9,6 +9,9 @@
   --tab-chip-size: 32px;
 }
 .ui-sub-tabs { display: flex; flex-direction: column; min-width: 0; }
+.ui-sub-tabs__strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: var(--tab-panel-gap); }
+.ui-sub-tabs__strip > .ui-tab-group.ui-tab-group { flex: 0 1 auto; inline-size: auto; min-width: min(100%, max-content); max-width: 100%; margin: 0; }
+.ui-sub-tabs__trailing { margin-inline-start: auto; max-width: 100%; }
 .ui-tab-group.ui-tab-group {
   display: flex;
   flex-direction: row;
@@ -33,11 +36,11 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   margin: 0 0 -2px;
   padding: 0 14px;
-  border: 1px solid var(--theme-outline-variant);
+  border: 1px solid var(--border);
   border-bottom-width: 2px;
   border-bottom-color: transparent;
   border-radius: 6px 6px 0 0;
-  background: var(--theme-surface-1);
+  background: var(--surface);
   background-clip: padding-box;
   color: var(--secondary);
   font-size: 14px;
@@ -73,7 +76,7 @@
   max-height: var(--tab-chip-size);
   margin: 0;
   padding: 0 12px;
-  border: 1px solid var(--theme-outline-variant);
+  border: 1px solid var(--border);
   border-radius: 999px;
 }
 .ui-tab-group.ui-tab-group--chips > .ui-tab.ui-tab--active { background: var(--secondary); color: var(--background); border-color: var(--secondary); }
@@ -84,8 +87,9 @@
   inline-size: calc(100% - var(--tab-nest-gap-inline));
 }
 @media (max-width: 768px) {
+  .ui-sub-tabs__strip > .ui-tab-group.ui-tab-group { flex-basis: 100%; }
   .ui-tab-group.ui-tab-group { flex-direction: column; align-items: stretch; gap: var(--tab-gap-inline); padding-bottom: var(--tab-gap-block); }
-  .ui-tab-group.ui-tab-group > .ui-tab { width: 100%; margin: 0; border: 1px solid var(--theme-outline-variant); border-radius: 6px; }
-  .ui-tab-group.ui-tab-group:not(.ui-tab-group--chips) > .ui-tab.ui-tab--active { background: var(--theme-surface-2); color: var(--text); }
+  .ui-tab-group.ui-tab-group > .ui-tab { width: 100%; margin: 0; border: 1px solid var(--border); border-radius: 6px; }
+  .ui-tab-group.ui-tab-group:not(.ui-tab-group--chips) > .ui-tab.ui-tab--active { background: var(--surface-soft); color: var(--text); }
   .ui-tab-group.ui-tab-group:not(.ui-tab-group--chips) > .ui-tab.ui-tab--active::after { inset-block: -1px; inset-inline: -1px auto; inline-size: 3px; block-size: auto; border-radius: 0; border-start-start-radius: 6px; border-end-start-radius: 6px; }
 }
