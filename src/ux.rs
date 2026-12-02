@@ -225,6 +225,7 @@ impl Render for Toast {
 pub enum ButtonTone {
     Primary,
     Secondary,
+    Accent,
     Success,
     Warning,
     Danger,
@@ -234,6 +235,7 @@ impl ButtonTone {
         match self {
             Self::Primary => "primary",
             Self::Secondary => "secondary",
+            Self::Accent => "accent",
             Self::Success => "success",
             Self::Warning => "warning",
             Self::Danger => "danger",

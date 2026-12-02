@@ -7,3 +7,5 @@
 .ui-button--link:hover:not(:disabled), .ui-button--plain:hover:not(:disabled), .ui-button--link:focus-visible, .ui-button--plain:focus-visible { text-decoration: underline; transform: none; box-shadow: none; background: transparent; }
 .ui-button--link:active:not(:disabled), .ui-button--plain:active:not(:disabled) { transform: none; box-shadow: none; }
 .ui-button--link:disabled, .ui-button--plain:disabled { background: transparent; }
+.ui-button--accent { color: var(--text); border: 1px solid var(--accent); background-color: color-mix(in srgb, var(--accent) 15%, var(--background)); }
+.ui-button--accent[aria-pressed="true"] { background-color: var(--accent); color: color-mix(in srgb, black 85%, var(--accent)); }

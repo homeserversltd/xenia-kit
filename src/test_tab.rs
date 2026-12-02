@@ -90,6 +90,8 @@ pub fn test_tab() -> Markup {
             @for (label,tone,disabled) in [("Save",ButtonTone::Primary,false),("Cancel",ButtonTone::Secondary,false),("Remove",ButtonTone::Danger,false),("Upload Selected Files",ButtonTone::Primary,true)] {
                 (Button{text:label.into(),tone:Some(tone),disabled,button_type:true,..Button::default()})
             }
+            (Button { tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent") })
+            ({ let mut pressed = Button { tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent pressed") }.render(); pressed.0.insert_str(pressed.0.find('>').unwrap(), " aria-pressed=\"true\""); pressed })
         }},words:vec![
             "A button is for one action, and its label names that action. The ones shown here are for looking at: pressing them does nothing.".into(),
             "A filled button is the main action where it stands, such as Save, Apply or Upload Selected Files. An outlined button is a lesser action, such as Cancel, Refresh or Check for updates. Red marks an action to think twice about, such as Remove this name or Unpin. Not every button that removes something is red, so read the label.".into(),
