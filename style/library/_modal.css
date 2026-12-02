@@ -103,6 +103,7 @@
 .modal input[type="password"],
 .modal input[type="number"],
 .modal input[type="email"],
+.modal input[type="url"],
 .modal input:not([type]) {
   width: 100%;
   padding: 0.6rem 0.75rem;
