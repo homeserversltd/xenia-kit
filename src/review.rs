@@ -46,8 +46,8 @@ impl Render for InlineReview {
                 }
             }
             div class="ui-inline-review__actions" {
-                (seat(html! { button type="button" class="ui-button ui-button--danger ui-button--small" aria-label=(&self.confirm) { kbd aria-hidden="true" { (&self.confirm_key) } (&self.confirm) } }, &self.seats.confirm))
                 (seat(html! { button type="button" class="ui-button ui-button--secondary ui-button--small" aria-label=(&self.cancel) { kbd aria-hidden="true" { (&self.cancel_key) } (&self.cancel) } }, &self.seats.cancel))
+                (seat(html! { button type="button" class="ui-button ui-button--danger ui-button--small" aria-label=(&self.confirm) { kbd aria-hidden="true" { (&self.confirm_key) } (&self.confirm) } }, &self.seats.confirm))
             }
         } }, &self.seats.review)
     }
