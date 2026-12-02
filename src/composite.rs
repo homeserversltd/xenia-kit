@@ -1410,7 +1410,7 @@ impl Render for ExplainCards {
             return html! {};
         }
         html! {
-            dialog data-explain-cards=(&self.name) aria-label=(&self.name) {
+            dialog data-explain-cards=(&self.name) aria-label="Explanations of this view" {
                 button type="button" data-explain-cards-close { "Close" }
                 ol data-explain-cards-list {
                     @for (index, card) in self.cards.iter().enumerate() { (card.render_numbered(index + 1)) }
