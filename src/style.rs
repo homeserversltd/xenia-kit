@@ -203,6 +203,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_usage-bar.css"),
     },
     Sheet {
+        path: "library/_scale-strip.css",
+        css: include_str!("../style/library/_scale-strip.css"),
+    },
+    Sheet {
         path: "library/_detail-sheet.css",
         css: include_str!("../style/library/_detail-sheet.css"),
     },

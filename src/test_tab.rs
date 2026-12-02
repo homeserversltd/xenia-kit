@@ -255,7 +255,27 @@ pub fn test_tab() -> Markup {
             "You will meet it in Admin Mode on the Linker tab.".into(),
         ] })
     });
-    let tabs=TabStrip{label:"Test sections".into(),depth:TabDepth::Panel,categories:false,tabs:[("how-it-works","How it works"),("tiles","Tiles"),("buttons-switches","Buttons & switches"),("messages","Messages"),("lists","Lists"),("details","Details"),("animations","Motion"),("showcase","Component Showcase"),("config","Configuration"),("health","Health Status")].into_iter().enumerate().map(|(i,(id,label))|TabChoice{id:id.into(),label:label.into(),active:i==0}).collect()};
-    let tablet=Tablet{scope:"test".into(),tabs,panels:html!{(guide)(tiles)(buttons_switches)(messages)(lists)(details)(animations)(showcase)(config)(health)}};
+    let scale_strip = room("scale-strip",false,html! {
+        (Exhibit {
+            name:"Scale strip".into(), admin:false,
+            piece:crate::composite::ScaleStrip {
+                label:"Sample whole".into(), first:1, last:254,
+                bands:[
+                    ("gateway", "Gateway", 1, 1, crate::composite::ScaleTone::Primary, None, "One unit"),
+                    ("reserved", "Reserved", 2, 27, crate::composite::ScaleTone::Accent, Some("10%"), "26 units"),
+                    ("pool", "Lease pool", 28, 250, crate::composite::ScaleTone::Success, Some("88%"), "223 units"),
+                    ("spare", "Spare", 251, 254, crate::composite::ScaleTone::Muted, None, "4 units"),
+                ].into_iter().map(|(id,name,first,last,tone,inside,caption)| crate::composite::ScaleBand {
+                    id:id.into(), name:name.into(), first, last, tone:Some(tone),
+                    inside:inside.map(Into::into), caption:Some(caption.into()), ..Default::default()
+                }).collect(),
+                marks:[5,12,40].into_iter().map(|unit| crate::composite::ScaleMark { unit, label:format!("Mark {unit}") }).collect(),
+                ..Default::default()
+            }.render(),
+            words:vec!["A whole drawn to scale, with bands and marks.".into()],
+        })
+    });
+    let tabs=TabStrip{label:"Test sections".into(),depth:TabDepth::Panel,categories:false,tabs:[("how-it-works","How it works"),("tiles","Tiles"),("buttons-switches","Buttons & switches"),("messages","Messages"),("lists","Lists"),("details","Details"),("animations","Motion"),("showcase","Component Showcase"),("config","Configuration"),("health","Health Status"),("scale-strip","Scale strip")].into_iter().enumerate().map(|(i,(id,label))|TabChoice{id:id.into(),label:label.into(),active:i==0}).collect()};
+    let tablet=Tablet{scope:"test".into(),tabs,panels:html!{(guide)(tiles)(buttons_switches)(messages)(lists)(details)(animations)(showcase)(config)(health)(scale_strip)}};
     Fragment::new("test",html!{(tablet)}).render()
 }

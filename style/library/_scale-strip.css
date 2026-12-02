@@ -1,0 +1,20 @@
+/* One inclusive whole, with independently movable bands and ticks. */
+.ui-scale-strip { margin: 0; min-width: 0; }
+.ui-scale-strip__track { position: relative; height: 28px; background: var(--surface-soft); overflow: hidden; }
+.ui-scale-strip__band { position: absolute; top: 0; bottom: 0; left: calc((var(--scale-first) - var(--scale-origin)) / var(--scale-size) * 100%); width: calc((var(--scale-last) - var(--scale-first) + 1) / var(--scale-size) * 100%); background: var(--secondary); color: var(--text); display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; overflow: hidden; }
+.ui-scale-strip__band::before { content: ""; flex: 0 0 0px; height: 28px; }
+.ui-scale-strip__band[data-tone="primary"] { background: var(--primary); }
+.ui-scale-strip__band[data-tone="accent"] { background: var(--accent); }
+.ui-scale-strip__band[data-tone="success"] { background: var(--success); }
+.ui-scale-strip__band[data-tone="warning"] { background: var(--warning); }
+.ui-scale-strip__band[data-tone="error"] { background: var(--error); }
+.ui-scale-strip__band[data-tone="info"] { background: var(--info); }
+.ui-scale-strip__band[data-tone="muted"] { background: var(--text-muted); }
+.ui-scale-strip__inside { flex: 0 0 auto; white-space: nowrap; font-size: 12px; line-height: 28px; }
+.ui-scale-strip__marks { position: absolute; inset: 0; pointer-events: none; }
+.ui-scale-strip__mark { position: absolute; left: calc((var(--scale-unit) - var(--scale-origin) + .5) / var(--scale-size) * 100%); top: 0; width: 2px; height: 8px; background: var(--text); }
+.ui-scale-strip__captions { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
+.ui-scale-strip__legend { flex: 1 1 110px; min-width: 0; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.ui-scale-strip__name { color: var(--text); font-weight: 600; }
+.ui-scale-strip__range { font-variant-numeric: tabular-nums; }
+.ui-scale-strip__caption { display: block; }

@@ -1230,6 +1230,102 @@ impl Render for UpdateCards {
     }
 }
 
+/// An author-face colour role for a band of a scale strip.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ScaleTone { Primary, Accent, Success, Warning, Error, Info, Muted }
+
+impl ScaleTone {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Primary => "primary", Self::Accent => "accent", Self::Success => "success",
+            Self::Warning => "warning", Self::Error => "error", Self::Info => "info", Self::Muted => "muted",
+        }
+    }
+}
+
+/// Seats on one band's visible body, optional inside text, and caption.
+#[derive(Clone, Default)]
+pub struct ScaleBandSeats {
+    pub band: Vec<DataSeat>,
+    pub inside: Vec<DataSeat>,
+    pub caption: Vec<DataSeat>,
+}
+
+/// A band occupies inclusive integer units, and may leave a gap to its neighbours.
+#[derive(Clone, Default)]
+pub struct ScaleBand {
+    pub id: String,
+    pub name: String,
+    pub first: i64,
+    pub last: i64,
+    pub tone: Option<ScaleTone>,
+    pub inside: Option<String>,
+    pub caption: Option<String>,
+    pub seats: ScaleBandSeats,
+}
+
+/// A labelled tick at an integer unit of the whole.
+#[derive(Clone, Default)]
+pub struct ScaleMark {
+    pub unit: i64,
+    pub label: String,
+}
+
+/// A whole drawn to scale as bands, with an independent layer of ticks.
+#[derive(Clone, Default)]
+pub struct ScaleStrip {
+    pub label: String,
+    pub first: i64,
+    pub last: i64,
+    pub bands: Vec<ScaleBand>,
+    pub marks: Vec<ScaleMark>,
+    pub seats: Vec<DataSeat>,
+    pub marks_seats: Vec<DataSeat>,
+}
+
+impl Render for ScaleStrip {
+    fn render(&self) -> Markup {
+        let size = (i128::from(self.last) - i128::from(self.first) + 1).max(1);
+        let scale = format!("--scale-origin:{};--scale-size:{}", self.first, size);
+        let figure = html! {
+            figure class="ui-scale-strip" style=(scale) {
+                div class="ui-scale-strip__track" {
+                    @for band in &self.bands {
+                        @let position = format!("--scale-first:{};--scale-last:{}", band.first, band.last);
+                        (seat(html! {
+                            div class="ui-scale-strip__band" data-scale-band=(&band.id) data-tone=[band.tone.map(ScaleTone::as_str)] style=(position) {
+                                @if band.inside.is_some() || !band.seats.inside.is_empty() {
+                                    (seat(html! { span class="ui-scale-strip__inside" { (band.inside.as_deref().unwrap_or("")) } }, &band.seats.inside))
+                                }
+                            }
+                        }, &band.seats.band))
+                    }
+                    (seat(html! {
+                        div class="ui-scale-strip__marks" {
+                            @for mark in &self.marks {
+                                span class="ui-scale-strip__mark" style=(format!("--scale-unit:{}", mark.unit)) role="img" aria-label=(&mark.label) title=(&mark.label) {}
+                            }
+                        }
+                    }, &self.marks_seats))
+                }
+                figcaption class="ui-scale-strip__captions" {
+                    span class="ui-scale-strip__label" { (&self.label) }
+                    @for band in &self.bands {
+                        div class="ui-scale-strip__legend" {
+                            span class="ui-scale-strip__name" { (&band.name) }
+                            " " span class="ui-scale-strip__range" { (band.first) "–" (band.last) }
+                            @if band.caption.is_some() || !band.seats.caption.is_empty() {
+                                (seat(html! { span class="ui-scale-strip__caption" { (band.caption.as_deref().unwrap_or("")) } }, &band.seats.caption))
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        seat(figure, &self.seats)
+    }
+}
+
 /// The presentation state of a usage bar.
 #[derive(Clone, Copy, Default)]
 pub enum UsageBarState { #[default] Filled, Empty, Total }
