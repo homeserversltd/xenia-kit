@@ -10,7 +10,7 @@
 }
 .ui-sub-tabs { display: flex; flex-direction: column; min-width: 0; }
 .ui-sub-tabs__strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: var(--tab-panel-gap); }
-.ui-sub-tabs__strip > .ui-tab-group.ui-tab-group { flex: 0 1 auto; inline-size: auto; min-width: min(100%, max-content); max-width: 100%; margin: 0; }
+.ui-sub-tabs__strip > .ui-tab-group.ui-tab-group { flex: 0 0 auto; inline-size: max-content; min-width: 0; max-width: 100%; margin: 0; }
 .ui-sub-tabs__trailing { margin-inline-start: auto; max-width: 100%; }
 .ui-tab-group.ui-tab-group {
   display: flex;
