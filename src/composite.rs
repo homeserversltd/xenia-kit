@@ -1395,6 +1395,121 @@ impl Render for UsageBars {
     }
 }
 
+/// The visual state of a block gauge cell.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum BlockGaugeState {
+    Held,
+    #[default]
+    Free,
+    Ghost,
+    Released,
+    Over,
+}
+
+impl BlockGaugeState {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Held => "held",
+            Self::Free => "free",
+            Self::Ghost => "ghost",
+            Self::Released => "released",
+            Self::Over => "over",
+        }
+    }
+}
+
+/// One block, or one excess block when appended with state `Over`.
+#[derive(Clone, Default)]
+pub struct BlockGaugeCell {
+    pub tone: Option<ScaleTone>,
+    pub state: BlockGaugeState,
+    /// Reserve an excess cell without showing it until it is needed.
+    pub hidden: bool,
+    pub seats: Vec<DataSeat>,
+    /// When a ghost reuses this block, show its release without adding a grid cell.
+    pub released_tone: Option<ScaleTone>,
+    /// Nonempty seats reserve the release mark even without a `data-tone`.
+    pub release_seats: Vec<DataSeat>,
+}
+
+/// Delegated seats on the gauge and its readings. Cells carry their own seats.
+#[derive(Clone, Default)]
+pub struct BlockGaugeSeats {
+    pub gauge: Vec<DataSeat>,
+    pub reading: Vec<DataSeat>,
+    pub preview: Vec<DataSeat>,
+}
+
+/// A labelled graphic with one cell per block and the face's own reading.
+#[derive(Clone, Default)]
+pub struct BlockGauge {
+    /// The accessible name, including the reading and any current preview.
+    pub label: String,
+    pub name: String,
+    pub reading: String,
+    /// The preview line, which the face can update through `data-preview`.
+    pub preview: Option<String>,
+    /// Physical blocks in display order, followed by any excess blocks.
+    pub cells: Vec<BlockGaugeCell>,
+    pub seats: BlockGaugeSeats,
+}
+
+impl Render for BlockGauge {
+    fn render(&self) -> Markup {
+        let gauge = html! {
+            div class="ui-block-gauge" role="img" aria-label=(&self.label) {
+                div class="ui-block-gauge__head" {
+                    span class="ui-block-gauge__name" { (&self.name) }
+                    (seat(html! { span class="ui-block-gauge__reading" { (&self.reading) } }, &self.seats.reading))
+                }
+                div class="ui-block-gauge__cells" aria-hidden="true" {
+                    @for cell in &self.cells {
+                        (seat(html! {
+                            span class="ui-block-gauge__cell" data-tone=[cell.tone.map(ScaleTone::as_str)] data-state=(cell.state.as_str()) hidden[cell.hidden] {
+                                @if cell.released_tone.is_some() || !cell.release_seats.is_empty() {
+                                    (seat(html! {
+                                        span class="ui-block-gauge__release" data-tone=[cell.released_tone.map(ScaleTone::as_str)] data-state="released" {}
+                                    }, &cell.release_seats))
+                                }
+                            }
+                        }, &cell.seats))
+                    }
+                }
+                (seat(html! {
+                    div class="ui-block-gauge__preview" data-preview=(self.preview.as_deref().unwrap_or("")) {}
+                }, &self.seats.preview))
+            }
+        };
+        seat(gauge, &self.seats.gauge)
+    }
+}
+
+/// The scale strip's legend swatch, always paired with a role word.
+#[derive(Clone)]
+pub struct RoleMark {
+    pub tone: ScaleTone,
+    pub word: String,
+}
+
+impl RoleMark {
+    pub fn new(tone: ScaleTone, word: impl Into<String>) -> Self {
+        Self { tone, word: word.into() }
+    }
+}
+
+impl Render for RoleMark {
+    fn render(&self) -> Markup {
+        if self.word.trim().is_empty() {
+            return html! {};
+        }
+        html! {
+            span class="ui-role-mark ui-scale-strip__name" data-tone=(self.tone.as_str()) {
+                (&self.word)
+            }
+        }
+    }
+}
+
 /// An on-demand set of explanations, opened by data-explain-cards-open.
 /// A view names each target with data-explain-part.
 #[derive(Clone)]

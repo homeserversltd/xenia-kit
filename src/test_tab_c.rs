@@ -4,7 +4,8 @@
 use crate::composite::{SecretTile, SecretTileField, SecretTileFieldKind, SecretTileSeats, SecretTiles};
 use crate::{
     composite::{
-        Band, DeviceTile, DeviceTileGauge, DeviceTiles, EmptyState, MarkTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
+        Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
+        EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
@@ -425,6 +426,58 @@ fn usage_bars() -> Markup {
     grid([item("GPU · 16 GiB", gpu.render())])
 }
 
+fn block_gauge() -> Markup {
+    use BlockGaugeState::{Free, Ghost, Held, Over};
+    use ScaleTone::{Accent, Muted, Success, Warning};
+
+    let cell = |tone, state| BlockGaugeCell { tone, state, ..BlockGaugeCell::default() };
+    let hermes = BlockGauge {
+        label: "Hermes GPU memory: 14 of 15 blocks, 93% used".into(),
+        name: "GPU memory".into(),
+        reading: "14 of 15 · 93%".into(),
+        cells: [
+            (8, Some(Accent), Held),
+            (1, Some(Warning), Held),
+            (4, Some(Success), Held),
+            (1, Some(Muted), Held),
+            (1, None, Free),
+        ].into_iter().flat_map(|(count, tone, state)| vec![cell(tone, state); count]).collect(),
+        ..BlockGauge::default()
+    };
+    let sentence = "ornith-1.5-9b-q6-k · BRAIN · needs 2 more blocks";
+    let mut preview = hermes.clone();
+    preview.label = format!("{}; {sentence}", hermes.label);
+    preview.preview = Some(sentence.into());
+    for block in &mut preview.cells {
+        if block.tone == Some(Accent) {
+            block.state = Ghost;
+            block.released_tone = block.tone;
+        } else if block.state == Free {
+            *block = cell(Some(Accent), Ghost);
+        }
+    }
+    preview.cells.extend([cell(Some(Accent), Over), cell(Some(Accent), Over)]);
+
+    let small = BlockGauge {
+        label: "GPU memory: 0 of 8 blocks, 0% used".into(),
+        name: "GPU memory".into(),
+        reading: "0 of 8 · 0%".into(),
+        cells: vec![cell(None, Free); 8],
+        ..BlockGauge::default()
+    };
+    let marks = maud::html! {
+        @for (tone, word) in [(Accent, "BRAIN"), (Warning, "EMBED"), (Success, "EAR"), (Muted, "RERANK")] {
+            (RoleMark::new(tone, word)) " "
+        }
+    };
+    grid([
+        item("Hermes · 15 blocks", hermes.render()),
+        item("Hermes · 11-block BRAIN preview", preview.render()),
+        item("8-block card", small.render()),
+        item("Role marks", marks),
+    ])
+}
+
 /// The content of one category C showcase section, by id.
 pub fn section(id: &str) -> Option<Markup> {
     Some(match id {
@@ -440,6 +493,7 @@ pub fn section(id: &str) -> Option<Markup> {
         "secret-tiles" => secret_tiles(),
         "update-cards" => update_cards(),
         "usage-bars" => usage_bars(),
+        "block-gauge" => block_gauge(),
         _ => return None,
     })
 }

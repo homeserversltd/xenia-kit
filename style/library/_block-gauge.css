@@ -1,0 +1,76 @@
+/* Scale strip tones. RoleMark reuses the strip's legend swatch. */
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="primary"] { --scale-band: var(--primary); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="accent"] { --scale-band: var(--accent); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="success"] { --scale-band: var(--success); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="warning"] { --scale-band: var(--warning); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="error"] { --scale-band: var(--error); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="info"] { --scale-band: var(--info); }
+:is(.ui-block-gauge__cell, .ui-block-gauge__release, .ui-role-mark)[data-tone="muted"] { --scale-band: var(--text-muted); }
+
+.ui-block-gauge { --block-gauge-track: var(--border); display: grid; gap: 6px; min-inline-size: 0; }
+.ui-block-gauge__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ui-block-gauge__name { color: var(--text); font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }
+.ui-block-gauge__reading { color: var(--text-secondary); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.ui-block-gauge__cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 1.125rem), 1fr));
+  gap: 1px;
+}
+.ui-block-gauge__cell {
+  position: relative;
+  block-size: .875rem;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: var(--block-gauge-track);
+}
+.ui-block-gauge__cell[data-state="free"] { transition: background-color 160ms ease-out; }
+.ui-block-gauge__cell[data-state="held"] {
+  background-color: var(--scale-band, var(--block-gauge-track));
+  animation: ui-block-gauge-held-in 180ms ease-out;
+}
+.ui-block-gauge__cell[data-state="ghost"] {
+  background-color: color-mix(in srgb, var(--scale-band, var(--block-gauge-track)) 32%, var(--block-gauge-track));
+  border: 1px dashed var(--scale-band, var(--block-gauge-track));
+  animation: ui-block-gauge-ghost-in 180ms ease-out, ui-block-gauge-pulse 2.8s ease-in-out 180ms infinite alternate;
+}
+:is(.ui-block-gauge__cell, .ui-block-gauge__release)[data-state="released"] {
+  background-color: color-mix(in srgb, var(--scale-band, var(--block-gauge-track)) 16%, var(--block-gauge-track));
+  border: 1px solid color-mix(in srgb, var(--scale-band, var(--block-gauge-track)) 65%, var(--block-gauge-track));
+  animation: ui-block-gauge-release 220ms ease-out;
+}
+.ui-block-gauge__release { position: absolute; inset: 2px; border-radius: 1px; }
+.ui-block-gauge__release:not([data-tone]) { display: none; }
+.ui-block-gauge__cell[data-state="over"] {
+  background-color: var(--error);
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--block-gauge-track) 3px 4px);
+  animation: ui-block-gauge-over 260ms ease-out;
+}
+
+/* Distinct names replay the fill when a held cell becomes a ghost or vice versa. */
+@keyframes ui-block-gauge-held-in {
+  from { clip-path: inset(0 80% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes ui-block-gauge-ghost-in {
+  from { clip-path: inset(0 80% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes ui-block-gauge-pulse {
+  to { background-color: color-mix(in srgb, var(--scale-band, var(--block-gauge-track)) 52%, var(--block-gauge-track)); }
+}
+@keyframes ui-block-gauge-release {
+  from { background-color: color-mix(in srgb, var(--scale-band, var(--block-gauge-track)) 76%, var(--block-gauge-track)); }
+}
+@keyframes ui-block-gauge-over {
+  45% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-block-gauge__cell[data-state], .ui-block-gauge__release[data-state] { animation: none; transition: none; }
+}
+
+.ui-block-gauge__preview { color: var(--text-secondary); font-size: .8125rem; overflow-wrap: anywhere; }
+.ui-block-gauge__preview[data-preview=""] { display: none; }
+.ui-block-gauge__preview::before { content: attr(data-preview); }
+
+.ui-role-mark { display: inline-block; }
