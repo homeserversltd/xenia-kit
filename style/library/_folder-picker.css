@@ -1,0 +1,144 @@
+/* Folder picker composition; the shared native dialog owns the frame. */
+body:has(dialog.crown-dialog[data-folder-picker]:modal) {
+  overflow: hidden;
+}
+.ui-folder-picker-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .375rem .75rem;
+}
+.ui-folder-picker-field > label {
+  grid-column: 1 / -1;
+}
+.ui-folder-picker__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  margin-bottom: .5rem;
+}
+.ui-folder-picker__list {
+  margin: 0;
+  padding: 0;
+  max-height: min(18rem, 40svh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+}
+.ui-folder-picker__list > li + li {
+  border-top: 1px solid var(--border);
+}
+.ui-folder-picker__crumb,
+.ui-folder-picker__row {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: .25rem .625rem;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ui-folder-picker__crumb {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.ui-folder-picker__row {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.ui-folder-picker__crumb[aria-current="location"] {
+  font-weight: 600;
+}
+.ui-folder-picker__crumb[aria-current="location"],
+.ui-folder-picker__crumb:hover,
+.ui-folder-picker__row:hover {
+  background: var(--hiddenTabBackground);
+}
+.ui-folder-picker__crumb:focus-visible,
+.ui-folder-picker__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ui-folder-picker__new {
+  display: grid;
+  gap: .375rem;
+  margin-top: .75rem;
+}
+.ui-folder-picker__new input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.ui-folder-picker__selected,
+.ui-folder-picker__empty,
+.ui-folder-picker__status {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.ui-folder-picker__status {
+  margin: 0 0 .5rem;
+}
+.ui-folder-picker__status[data-error] {
+  color: var(--error);
+}
+.ui-folder-picker__empty {
+  padding: .5rem .625rem;
+}
+.ui-folder-picker__selected {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.ui-folder-picker__selected span {
+  color: var(--text);
+}
+dialog[data-folder-picker] .crown-dialog__actions {
+  align-items: center;
+}
+dialog[data-folder-picker] .ui-action-row {
+  flex: none;
+}
+dialog[data-folder-picker] .crown-dialog__title {
+  margin-inline-end: 3rem;
+  overflow-wrap: anywhere;
+}
+.ui-folder-picker-field > :is(input, button),
+.ui-folder-picker__crumb,
+.ui-folder-picker__row,
+.ui-folder-picker__new input,
+dialog[data-folder-picker] button {
+  min-height: 36px;
+}
+.ui-folder-picker__crumb,
+dialog[data-folder-picker] .crown-dialog__close {
+  min-width: 36px;
+}
+@media (any-pointer: coarse) {
+  .ui-folder-picker-field > :is(input, button),
+  .ui-folder-picker__crumb,
+  .ui-folder-picker__row,
+  .ui-folder-picker__new input,
+  dialog[data-folder-picker] button {
+    min-height: 44px;
+  }
+  .ui-folder-picker__crumb,
+  dialog[data-folder-picker] .crown-dialog__close {
+    min-width: 44px;
+  }
+}
+@media (max-width: 640px) {
+  dialog[data-folder-picker] .crown-dialog__actions {
+    align-items: stretch;
+  }
+}
+@media (max-width: 480px) {
+  .ui-folder-picker-field {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

@@ -3,7 +3,7 @@
 //! This module returns category contents only: it deliberately does not add
 //! the surrounding ShowcaseCategory section or its h3 heading.
 use crate::{
-    html, Markup, Render,
+    html, FolderPicker, Markup, Render,
     present::{Paragraph, ShowcaseArticle, ShowcaseRow, CatalogGrid, CatalogKind, Text, TextKind, SliderValue, List},
     specimen::{SliderLabels,AddressBoundaryReadouts,ScaffoldGrid,ProgressGroup,ProgressGroupKind,BreadcrumbReadout,FileSelectionReadout},
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -14,7 +14,7 @@ use crate::{
         UploadProgressList, UploadProgressPlacement, UploadStatus,
     },
     ux::{
-        ActionRow, Button, FileInput, Hx, ProgressBar, ProgressKind, ScaffoldSlot,
+        ActionRow, Button, DialogId, FileInput, Hx, ProgressBar, ProgressKind, ScaffoldSlot,
         Size, Skeleton, SkeletonChild, SkeletonLine, Slider, SlotLifecycle, TextBox,
         TextBoxKind,
     },
@@ -441,7 +441,30 @@ fn modals() -> Markup {
     .into_iter()
     .map(|button| button.render());
     let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
-    html!{(ShowcaseRow{content:flow(buttons),modal_controls:true})(showcase::modal())(item("Action row", actions.render()))}
+    let folders = FolderPicker {
+        value: Some("/mnt/nas/vid-cap".into()),
+        allow_new_folder: true,
+        sample_tree: Some(r#"{
+            "/mnt/nas": ["vid-cap", "movies", "music", "photos", "backups"],
+            "/mnt/nas/vid-cap": ["podcasts", "tutorials", "clips"],
+            "/mnt/nas/movies": ["sci-fi", "documentaries"],
+            "/mnt/nas/music": ["albums", "live"],
+            "/mnt/nas/photos": ["2025", "2026"],
+            "/mnt/nas/backups": ["homeserver", "laptop-02"]
+        }"#.into()),
+        ..FolderPicker::new(
+            DialogId::new("test-folder-picker").expect("valid specimen dialog id"),
+            "Destination",
+            "destination",
+            "/mnt/nas",
+        )
+    };
+    html! {
+        (ShowcaseRow { content: flow(buttons), modal_controls: true })
+        (showcase::modal())
+        (item("Action row", actions.render()))
+        (item("Folder picker modal", folders.render()))
+    }
 }
 
 /// Return the content for one category-B showcase row.

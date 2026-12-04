@@ -8,6 +8,8 @@ pub mod composite;
 #[cfg(feature = "builders")]
 pub mod events;
 #[cfg(feature = "markup")]
+pub mod folder_picker;
+#[cfg(feature = "markup")]
 pub mod fragment;
 #[cfg(feature = "builders")]
 pub mod health;
@@ -44,6 +46,8 @@ pub mod transport;
 pub mod upload;
 #[cfg(feature = "markup")]
 pub mod ux;
+#[cfg(feature = "markup")]
+pub use folder_picker::FolderPicker;
 #[cfg(feature = "markup")]
 pub use fragment::Fragment;
 #[cfg(feature = "builders")]
