@@ -331,8 +331,6 @@
     .drive-checkboxes label { display: inline-flex; align-items: center; gap: .25rem; }
     .io-chart-legend { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; color: var(--text-secondary); font-size: .82rem; }
     .chart-fallback { color: var(--warning); font-size: .82rem; margin: .5rem 0; }
-    .progress-bar { width: 100%; height: 8px; background: var(--background); border-radius: 999px; overflow: hidden; margin: .55rem 0; }
-    .progress-bar .progress { height: 100%; width: 0%; background: var(--accent); transition: width .18s ease; }
     .details, .traffic, .counts, .service-info .details { display: flex; justify-content: space-between; gap: .65rem; color: var(--text-secondary); font-size: .84rem; flex-wrap: wrap; }
     .status-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .35rem; background: var(--warning); }
     .status-dot.up, .status-dot.running { background: var(--success); }
