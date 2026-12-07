@@ -28,6 +28,8 @@ pub mod present;
 #[cfg(feature = "markup")]
 pub mod review;
 #[cfg(feature = "markup")]
+pub mod schedule_modal;
+#[cfg(feature = "markup")]
 pub mod showcase;
 #[cfg(feature = "markup")]
 pub mod specimen;
@@ -54,6 +56,8 @@ pub use fragment::Fragment;
 pub use manifest::{Manifest, Schemas, Style, StyleMode};
 #[cfg(feature = "markup")]
 pub use maud::{html, Markup, Render};
+#[cfg(feature = "markup")]
+pub use schedule_modal::ScheduleModal;
 #[cfg(feature = "markup")]
 pub use ux::{Form, SelectOption};
 #[cfg(feature = "markup")]

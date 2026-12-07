@@ -1,0 +1,19 @@
+/* Schedule picker composition; the shared native dialog owns the frame. */
+body:has(dialog.crown-dialog[data-schedule-modal]:modal) {
+  overflow: hidden;
+}
+
+.ui-schedule-modal__fields {
+  display: grid;
+  gap: .75rem;
+}
+
+.ui-schedule-modal__field:not([hidden]) {
+  display: grid;
+  gap: .375rem;
+}
+
+.ui-schedule-modal__summary {
+  margin: 0;
+  color: var(--text-secondary);
+}

@@ -107,6 +107,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_folder-picker.css"),
     },
     Sheet {
+        path: "library/_schedule-modal.css",
+        css: include_str!("../style/library/_schedule-modal.css"),
+    },
+    Sheet {
         path: "library/_explain-cards.css",
         css: include_str!("../style/library/_explain-cards.css"),
     },
@@ -263,6 +267,7 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
 );
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
+pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");
 
 /// The catalog-derived theme properties for pages that paint before it loads.
 #[cfg(feature = "builders")]

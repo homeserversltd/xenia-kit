@@ -3,7 +3,7 @@
 //! This module returns category contents only: it deliberately does not add
 //! the surrounding ShowcaseCategory section or its h3 heading.
 use crate::{
-    html, FolderPicker, Markup, Render,
+    html, FolderPicker, Markup, Render, ScheduleModal,
     present::{Paragraph, ShowcaseArticle, ShowcaseRow, CatalogGrid, CatalogKind, Text, TextKind, SliderValue, List},
     specimen::{SliderLabels,AddressBoundaryReadouts,ScaffoldGrid,ProgressGroup,ProgressGroupKind,BreadcrumbReadout,FileSelectionReadout},
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -459,11 +459,35 @@ fn modals() -> Markup {
             "/mnt/nas",
         )
     };
+    let schedule_input = "test-schedule-modal-value";
+    let schedule_start = "hourly";
+    let schedule = ScheduleModal {
+        value: Some(schedule_start.into()),
+        target_input: Some(schedule_input.into()),
+        ..ScheduleModal::new(DialogId::new("test-schedule-modal").expect("valid specimen dialog id"))
+    };
+    let schedule_specimen = html! {
+        div class="ui-schedule-modal__fields" {
+            label class="ui-input-wrapper" {
+                span class="ui-input-label" { "Calendar expression" }
+                input class="ui-input" type="text" id=(schedule_input) value=(schedule_start) readonly;
+            }
+            div {
+                button class="ui-button ui-button--secondary" type="button"
+                    data-schedule-modal-open=(schedule.id.as_str())
+                    aria-haspopup="dialog" aria-controls=(schedule.id.as_str()) {
+                    "Change schedule"
+                }
+            }
+        }
+        (schedule)
+    };
     html! {
         (ShowcaseRow { content: flow(buttons), modal_controls: true })
         (showcase::modal())
         (item("Action row", actions.render()))
         (item("Folder picker modal", folders.render()))
+        (item("Schedule modal", schedule_specimen))
     }
 }
 
