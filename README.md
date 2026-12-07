@@ -1,11 +1,19 @@
+![xenia-kit — Build custom tabs for your HomeServer in Rust](assets/hero.png)
+
 # xenia-kit
 
-Build a household cartridge in Rust from the crown's typed UI components. Builders
-implement `maud::Render`, so composition is ordinary `html! { (component) }`.
-Text and attribute values are escaped. The kit ships the face-shared scripts
-`THEME_SCRIPT`, `EXPLAIN_SCRIPT`, and `CHOICE_SCRIPT`; each face serves them
-under its own policy. A guest cartridge still ships no JavaScript. The crown
-supplies the operator skin.
+**Build custom tabs for your HomeServer in Rust without shipping a single line of guest JavaScript.** `xenia-kit` gives cartridge authors typed `maud::Render` UI components and shared theme sheets so every custom portal automatically matches your house skin inside [Coronatio](https://github.com/HOMESERVERSLTD/coronatio).
+
+## How it works
+
+![How a Xenia cartridge is built: Compose, Style, Register, Serve](assets/how-it-works.png)
+
+1. **Compose** — Build views in Rust with typed `maud::Render` components (`html! { (component) }`), with text and attribute values escaped automatically.
+2. **Style** — Inherit Coronatio's shared stylesheets and themes automatically; a guest cartridge ships no JavaScript of its own and no CSS beyond an optional declared `pack.css`.
+3. **Register** — Declare one guest manifest so the crown knows your cartridge's routes and identity.
+4. **Serve** — Render clean HTML from a single Rust binary live inside Coronatio, syncing automatically when the owner switches themes.
+
+The kit ships the face-shared scripts `THEME_SCRIPT`, `EXPLAIN_SCRIPT`, and `CHOICE_SCRIPT`; each face serves them under its own policy while the crown supplies the operator skin.
 
 ## Shared style
 
@@ -522,5 +530,23 @@ and `--theme-primary` is not. This is a variable-boundary lint, not a general CS
 parser, sanitizer or color-policy validator.
 
 The kit's release declaration requires the crown face band `>=0.0.1, <1.0.0`.
-No publication, runtime deployment or showcase equality is implied by that
+No publication, runtime activation, or showcase equality is implied by that
 declaration.
+
+## Part of the Sovereign 3
+
+`xenia-kit` is part of the **Sovereign 3** appliance suite from **HOMESERVER LLC**:
+
+- **[Coronatio](https://github.com/HOMESERVERSLTD/coronatio)** — The Rust front-door portal for your house
+- **[Harmonia](https://github.com/HOMESERVERSLTD/harmonia)** — Self-healing updates for appliances you own
+- **[Caduceus](https://github.com/HOMESERVERSLTD/caduceus)** — One verified control plane across web, CLI, and desktop
+- **[Keyman](https://github.com/HOMESERVERSLTD/keyman)** — Local-only credential vault with zero cloud accounts
+- **[Noesis](https://github.com/HOMESERVERSLTD/noesis)** — Private AI workbench running on your own hardware
+- **[Rebis](https://github.com/HOMESERVERSLTD/rebis)** — Fail-closed network posture for appliances on the road
+- **[Documentation](https://github.com/HOMESERVERSLTD/documentation)** — Offline-first owner manual for every Sovereign 3 appliance
+
+Learn more at **[arpaservers.com](https://arpaservers.com)**.
+
+## License
+
+`xenia-kit` is licensed under the **MIT License**. See [LICENSE](LICENSE) for the full terms.
