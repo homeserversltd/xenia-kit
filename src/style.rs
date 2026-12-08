@@ -272,6 +272,7 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
 pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");
+pub const TABLE_SORT_SCRIPT: &str = include_str!("../style/table-sort.js");
 
 /// The catalog-derived theme properties for pages that paint before it loads.
 #[cfg(feature = "builders")]

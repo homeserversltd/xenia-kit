@@ -540,14 +540,64 @@ impl Render for Cell {
         }
     }
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortDir {
+    Asc,
+    Desc,
+}
+impl SortDir {
+    fn aria_sort(self) -> &'static str {
+        match self {
+            Self::Asc => "ascending",
+            Self::Desc => "descending",
+        }
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Table {
     pub headers: Vec<String>,
     pub rows: Vec<Vec<Cell>>,
+    /// Zero-based columns that should render plain headers instead of sort buttons.
+    pub unsortable_columns: Vec<usize>,
+    /// The column and direction already reflected in `rows`, if any.
+    pub initial_sort: Option<(usize, SortDir)>,
     pub hx: Hx,
 }
 renderer!(Table, s, {
-    html! {div class="ui-table-container"{table class="ui-table"{thead{tr{@for h in &s.headers{th{(h)}}}}tbody{@for row in &s.rows{tr{@for cell in row{td{(cell)}}}}}}}}
+    let sortable = (0..s.headers.len()).any(|idx| !s.unsortable_columns.contains(&idx));
+    html! {
+        div class="ui-table-container" {
+            table class="ui-table" data-ui-sortable-table[sortable] {
+                thead {
+                    tr {
+                        @for (idx, header) in s.headers.iter().enumerate() {
+                            @if s.unsortable_columns.contains(&idx) {
+                                th scope="col" { (header) }
+                            } @else {
+                                @let initial_aria = match s.initial_sort {
+                                    Some((col, dir)) if col == idx => Some(dir.aria_sort()),
+                                    _ => None,
+                                };
+                                th scope="col" aria-sort=[initial_aria] {
+                                    button type="button" class="ui-table__sort" data-ui-table-sort=(idx) {
+                                        span { (header) }
+                                        span class="ui-table__sort-indicator" aria-hidden="true" {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                tbody {
+                    @for row in &s.rows {
+                        tr { @for cell in row { td { (cell) } } }
+                    }
+                }
+            }
+        }
+    }
 });
 
 #[derive(Clone, Default)]

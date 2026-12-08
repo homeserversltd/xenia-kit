@@ -863,19 +863,26 @@ pub fn table() -> Markup {
             .to_vec(),
         rows: vec![
             vec![
-                Cell::Text("Data Generator".into()),
+                Cell::Text("Health Monitor".into()),
                 Cell::Badge(sample_badge("active", Some(Tone::Success), None)),
-                Cell::Text("1.0.0".into()),
+                Cell::Text("1.2.0".into()),
+                Cell::Button(action("Run", "run")),
+            ],
+            vec![
+                Cell::Text("Backup Sync".into()),
+                Cell::Badge(sample_badge("idle", Some(Tone::Secondary), None)),
+                Cell::Text("2.10.0".into()),
                 Cell::Button(action("Inspect", "inspect")),
             ],
             vec![
-                Cell::Text("Health Monitor".into()),
-                Cell::Badge(sample_badge("active", Some(Tone::Success), None)),
-                Cell::Text("1.0.0".into()),
-                Cell::Button(action("Run", "run")),
+                Cell::Text("Data Generator".into()),
+                Cell::Badge(sample_badge("warning", Some(Tone::Warning), None)),
+                Cell::Text("1.10.0".into()),
+                Cell::Button(action("Inspect", "inspect")),
             ],
         ],
-        hx: Hx::default(),
+        unsortable_columns: vec![3],
+        ..Table::default()
     }
     .render()])
 }
