@@ -211,6 +211,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_update-card.css"),
     },
     Sheet {
+        path: "library/_update-history.css",
+        css: include_str!("../style/library/_update-history.css"),
+    },
+    Sheet {
         path: "library/_usage-bar.css",
         css: include_str!("../style/library/_usage-bar.css"),
     },
