@@ -1,0 +1,13 @@
+<svg xmlns="http&#58;//www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Coronatio</title>
+  <style>
+    .ink { fill: #1A1A1A; }
+    .accent { fill: #5B7C99; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #E0E0E0; }
+      .accent { fill: #A78BFA; }
+    }
+  </style>
+  <path class="ink" d="M8 16 21 28 32 10 43 28 56 16 48 44H16Z"/>
+  <rect class="accent" x="16" y="48" width="32" height="6" rx="1"/>
+</svg>

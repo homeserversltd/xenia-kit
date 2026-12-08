@@ -274,6 +274,13 @@ pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js")
 pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");
 pub const TABLE_SORT_SCRIPT: &str = include_str!("../style/table-sort.js");
 
+pub const CORONATIO_FAVICON_SVG: &str = include_str!("../style/favicon/coronatio.svg");
+pub const CORONATIO_FAVICON_ICO: &[u8] = include_bytes!("../style/favicon/coronatio.ico");
+pub const CORONATIO_APPLE_TOUCH_ICON_PNG: &[u8] = include_bytes!("../style/favicon/coronatio-180.png");
+pub const NOESIS_FAVICON_SVG: &str = include_str!("../style/favicon/noesis.svg");
+pub const NOESIS_FAVICON_ICO: &[u8] = include_bytes!("../style/favicon/noesis.ico");
+pub const NOESIS_APPLE_TOUCH_ICON_PNG: &[u8] = include_bytes!("../style/favicon/noesis-180.png");
+
 /// The catalog-derived theme properties for pages that paint before it loads.
 #[cfg(feature = "builders")]
 pub fn theme_css() -> &'static str {
