@@ -190,7 +190,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-update-module-bubble,
   .ui-update-module-bubble::before,
-  .ui-update-module-bubble__title,
+  .ui-update-module-bubble > .ui-update-module-bubble__title,
   .ui-update-safe-breaker__info > .ui-icon-button {
     transition: none;
   }
