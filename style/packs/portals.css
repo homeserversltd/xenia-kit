@@ -299,7 +299,7 @@
 
 .close-button:hover {
   background: var(--background-alt);
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .portal-form {
@@ -696,7 +696,7 @@
 }
 
 .add-portal-card:hover .add-portal-title {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .add-portal-description {
