@@ -1542,6 +1542,180 @@ impl Render for UpdateOutcomeStrip {
     }
 }
 
+fn update_history_copy_button(label: Option<&str>, seats: &[DataSeat]) -> Markup {
+    let button = Button {
+        button_type: true,
+        tone: Some(ButtonTone::Secondary),
+        size: Some(Size::Small),
+        ..Button::new(label.unwrap_or("Copy"))
+    };
+    seat(button.render(), seats)
+}
+
+/// One failed module's signal and a Copy control for the caller to bind.
+#[derive(Clone, Default)]
+pub struct UpdateHistoryFailure {
+    pub signal: String,
+    pub copy_label: Option<String>,
+    pub signal_seats: Vec<DataSeat>,
+    pub copy_seats: Vec<DataSeat>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateHistoryFailure {
+    fn render(&self) -> Markup {
+        seat(html! {
+            div class="ui-update-history__failure" {
+                (seat(html! { span class="ui-update-history__signal" { (&self.signal) } }, &self.signal_seats))
+                (update_history_copy_button(self.copy_label.as_deref(), &self.copy_seats))
+            }
+        }, &self.seats)
+    }
+}
+
+/// Delegated seats for the run and its client-fillable parts.
+#[derive(Clone, Default)]
+pub struct UpdateRunItemSeats {
+    pub item: Vec<DataSeat>,
+    pub badges: Vec<DataSeat>,
+    pub time: Vec<DataSeat>,
+    pub meta: Vec<DataSeat>,
+    pub failures: Vec<DataSeat>,
+}
+
+/// One recent update run, with optional module failures.
+#[derive(Clone, Default)]
+pub struct UpdateRunItem {
+    pub tone: UpdateOutcomeTone,
+    pub time: String,
+    pub meta: String,
+    pub selected: bool,
+    pub extra_badges: Vec<String>,
+    pub failures: Vec<UpdateHistoryFailure>,
+    /// Leave the status pill for the caller to insert into a cloned row.
+    pub omit_status_pill: bool,
+    pub seats: UpdateRunItemSeats,
+}
+
+impl Render for UpdateRunItem {
+    fn render(&self) -> Markup {
+        seat(html! {
+            li class="ui-update-history__item" data-tone=(self.tone.as_str()) aria-current=[self.selected.then_some("true")] {
+                div class="ui-update-history__head" {
+                    (seat(html! {
+                        div class="ui-update-history__badges" {
+                            @if !self.omit_status_pill {
+                                (UpdateOutcomePill { tone: self.tone, interactive: false, ..UpdateOutcomePill::default() })
+                            }
+                            @for badge in &self.extra_badges {
+                                span class="ui-update-history__pill" { (badge) }
+                            }
+                        }
+                    }, &self.seats.badges))
+                    (seat(html! { span class="ui-update-history__pill ui-update-history__time" { (&self.time) } }, &self.seats.time))
+                }
+                (seat(html! { p class="ui-update-history__meta" { (&self.meta) } }, &self.seats.meta))
+                @if !self.failures.is_empty() || !self.seats.failures.is_empty() {
+                    (seat(html! {
+                        div class="ui-update-history__failures" {
+                            @for failure in &self.failures { (failure) }
+                        }
+                    }, &self.seats.failures))
+                }
+            }
+        }, &self.seats.item)
+    }
+}
+
+/// Delegated seats for the receipt and its client-fillable parts.
+#[derive(Clone, Default)]
+pub struct UpdateReceiptItemSeats {
+    pub item: Vec<DataSeat>,
+    pub title: Vec<DataSeat>,
+    pub time: Vec<DataSeat>,
+    pub badges: Vec<DataSeat>,
+    pub change: Vec<DataSeat>,
+    pub detail: Vec<DataSeat>,
+    pub actions: Vec<DataSeat>,
+    pub copy: Vec<DataSeat>,
+}
+
+/// One module receipt in the update ledger.
+#[derive(Clone, Default)]
+pub struct UpdateReceiptItem {
+    pub title: String,
+    pub tone: UpdateOutcomeTone,
+    pub time: String,
+    pub change: String,
+    pub details: Vec<String>,
+    /// Show a Copy control with this label; seated controls default to "Copy".
+    pub copy_label: Option<String>,
+    /// Leave the status pill for the caller to insert into a cloned row.
+    pub omit_status_pill: bool,
+    pub seats: UpdateReceiptItemSeats,
+}
+
+impl Render for UpdateReceiptItem {
+    fn render(&self) -> Markup {
+        let empty_detail = (self.details.is_empty() && !self.seats.detail.is_empty()).then_some("");
+        let details = self.details.iter().map(String::as_str).chain(empty_detail);
+        let copy_label = self.copy_label.as_deref();
+        seat(html! {
+            li class="ui-update-history__item" data-tone=(self.tone.as_str()) {
+                div class="ui-update-history__head" {
+                    (seat(html! { strong class="ui-update-history__title" { (&self.title) } }, &self.seats.title))
+                    (seat(html! { span class="ui-update-history__pill ui-update-history__time" { (&self.time) } }, &self.seats.time))
+                }
+                (seat(html! {
+                    div class="ui-update-history__badges" {
+                        @if !self.omit_status_pill {
+                            (UpdateOutcomePill { tone: self.tone, interactive: false, ..UpdateOutcomePill::default() })
+                        }
+                        (seat(html! { span class="ui-update-history__pill" { (&self.change) } }, &self.seats.change))
+                    }
+                }, &self.seats.badges))
+                @for detail in details {
+                    (seat(html! { p class="ui-update-history__detail" { (detail) } }, &self.seats.detail))
+                }
+                @if copy_label.is_some() || !self.seats.actions.is_empty() || !self.seats.copy.is_empty() {
+                    (seat(html! {
+                        div class="ui-update-history__actions" {
+                            (update_history_copy_button(copy_label, &self.seats.copy))
+                        }
+                    }, &self.seats.actions))
+                }
+            }
+        }, &self.seats.item)
+    }
+}
+
+/// A list of rendered update runs or module receipts.
+#[derive(Clone, Default)]
+pub struct UpdateHistoryList {
+    pub ordered: bool,
+    pub items: Vec<Markup>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateHistoryList {
+    fn render(&self) -> Markup {
+        let list = if self.ordered {
+            html! {
+                ol class="ui-update-history__list" {
+                    @for item in &self.items { (item) }
+                }
+            }
+        } else {
+            html! {
+                ul class="ui-update-history__list" {
+                    @for item in &self.items { (item) }
+                }
+            }
+        };
+        seat(list, &self.seats)
+    }
+}
+
 /// The observed Safe mode state. An unknown state does not offer a change.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum UpdateSafeMode {

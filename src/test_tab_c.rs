@@ -8,8 +8,9 @@ use crate::{
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
         EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
-        Switch, UpdateCard, UpdateCards, UpdateModuleBubble, UpdateOutcomePill, UpdateOutcomeStrip,
-        UpdateOutcomeTone, UpdateSafeBreaker, UpdateSafeMode,
+        Switch, UpdateCard, UpdateCards, UpdateHistoryFailure, UpdateHistoryList, UpdateModuleBubble,
+        UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone, UpdateReceiptItem, UpdateRunItem,
+        UpdateSafeBreaker, UpdateSafeMode,
         UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
     fragment::DataSeat,
@@ -435,6 +436,55 @@ fn update_cards() -> Markup {
             (outcomes("Interactive outcome buttons", true))
             (Paragraph { text: "Read-only badges show the same outcomes.".into() })
             (outcomes("Static outcome badges", false))
+        }),
+        item("Update history & receipt ledger", maud::html! {
+            (Paragraph { text: "Recent runs show what finished and what failed. The Copy buttons are for display here.".into() })
+            (UpdateHistoryList {
+                ordered: true,
+                items: vec![
+                    UpdateRunItem {
+                        tone: UpdateOutcomeTone::Ok,
+                        time: "09:42".into(),
+                        meta: "38 seconds · 6 modules · 2 updated".into(),
+                        extra_badges: vec!["Scheduled".into()],
+                        ..UpdateRunItem::default()
+                    }.render(),
+                    UpdateRunItem {
+                        tone: UpdateOutcomeTone::Failed,
+                        time: "09:15".into(),
+                        meta: "12 seconds · 6 modules · 1 failed".into(),
+                        selected: true,
+                        failures: vec![UpdateHistoryFailure {
+                            signal: "media-library: health check did not answer".into(),
+                            ..UpdateHistoryFailure::default()
+                        }],
+                        ..UpdateRunItem::default()
+                    }.render(),
+                ],
+                ..UpdateHistoryList::default()
+            })
+            (Paragraph { text: "The receipt ledger shows what changed for each module.".into() })
+            (UpdateHistoryList {
+                items: vec![
+                    UpdateReceiptItem {
+                        title: "file-sharing".into(),
+                        tone: UpdateOutcomeTone::Ok,
+                        time: "09:42".into(),
+                        change: "Changed".into(),
+                        ..UpdateReceiptItem::default()
+                    }.render(),
+                    UpdateReceiptItem {
+                        title: "media-library".into(),
+                        tone: UpdateOutcomeTone::Failed,
+                        time: "09:15".into(),
+                        change: "Unchanged".into(),
+                        details: vec!["Signal: ready".into(), "Error: Health check did not answer.".into()],
+                        copy_label: Some("Copy".into()),
+                        ..UpdateReceiptItem::default()
+                    }.render(),
+                ],
+                ..UpdateHistoryList::default()
+            })
         }),
         item("Module bubbles & Safe mode breaker", {
             let bubble = |title: &str, summary: &str, enabled, disabled| UpdateModuleBubble {
