@@ -2,7 +2,12 @@
 #[path="test_tab_b.rs"] mod categories_b;
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
-use crate::composite::{DetailDanger, DrillDown, DrillDownRow, DrillDownView, HeadlessDisconnect};
+use crate::composite::{
+    DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, DrillDownSeats, DrillDownView,
+    DrillDownViewSeats, HeadlessDisconnect,
+};
+use crate::fragment::DataSeat;
+use crate::ux::{Form, Select};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -11,6 +16,76 @@ fn actions() -> Markup {
     ServiceActions { rows, gate:None, services_json:None }.render()
 }
 fn room(id: &str, active: bool, content: Markup) -> Panel { Panel { id:id.into(), active, kind:PanelKind::Basic, catalog_specimen:None, content } }
+
+fn drill_down_specimen() -> Markup {
+    let seats = |name: &str, value: Option<&str>| {
+        vec![DataSeat::new(name, value.map(str::to_owned)).expect("static drill-down seat name")]
+    };
+    let row = |label: &str, target: &str| DrillDownRow {
+        label: label.into(),
+        seats: DrillDownRowSeats {
+            button: seats("data-test-drilldown-open", Some(target)),
+            ..DrillDownRowSeats::default()
+        },
+        ..DrillDownRow::default()
+    };
+    let view_seats = |id: &str| DrillDownViewSeats {
+        section: seats("data-test-drilldown-view", Some(id)),
+        back: seats("data-test-drilldown-back", None),
+    };
+    let provider = Form {
+        seats: seats("data-test-drilldown-form", None),
+        body: html! {
+            (Select {
+                label: "Provider".into(),
+                options: vec!["Sample provider A".into(), "Sample provider B".into()],
+                seats: seats("data-test-drilldown-provider", None),
+                ..Select::default()
+            })
+            (Input {
+                label: Some("Profile name".into()),
+                kind: Some("text".into()),
+                autocomplete: Some("off".into()),
+                seats: seats("data-test-drilldown-profile", None),
+                ..Input::default()
+            })
+            (Button {
+                tone: Some(ButtonTone::Secondary),
+                size: Some(Size::Small),
+                ..Button::new("Preview")
+            })
+            output data-test-drilldown-preview {}
+        },
+        ..Form::default()
+    };
+    DrillDown {
+        rows_label: "Service settings".into(),
+        overview: html! { p { "The sample service is running." } },
+        rows: vec![row("Settings", "settings")],
+        views: vec![
+            DrillDownView {
+                title: "Settings".into(),
+                title_id: Some("test-drilldown-settings-title".into()),
+                rows_label: "Connection settings".into(),
+                rows: vec![row("Provider", "provider")],
+                seats: view_seats("settings"),
+                ..DrillDownView::default()
+            },
+            DrillDownView {
+                title: "Provider".into(),
+                title_id: Some("test-drilldown-provider-title".into()),
+                body: provider.render(),
+                seats: view_seats("provider"),
+                ..DrillDownView::default()
+            },
+        ],
+        seats: DrillDownSeats {
+            root: seats("data-test-drilldown", None),
+            overview: seats("data-test-drilldown-view", Some("overview")),
+        },
+    }
+    .render()
+}
 
 /// Render the complete Test tab from typed kit components.
 pub fn test_tab() -> Markup {
@@ -229,19 +304,11 @@ pub fn test_tab() -> Markup {
         ] })
         (Exhibit {
             name: "Drill-down".into(), admin: false,
-            piece: DrillDown {
-                rows_label: "Service settings".into(),
-                overview: html! { p { "The sample service is running." } },
-                rows: vec![DrillDownRow { label: "Settings".into(), ..DrillDownRow::default() }],
-                views: vec![DrillDownView {
-                    title: "Settings".into(),
-                    title_id: Some("test-drilldown-settings-title".into()),
-                    body: html! { p { "Service options go here." } },
-                    ..DrillDownView::default()
-                }],
-                ..DrillDown::default()
-            }.render(),
-            words: vec!["A drill-down starts with the overview. When a page wires the controls, Settings opens a view in the same dialog and Back returns to the overview. This specimen shows the starting view.".into()],
+            piece: drill_down_specimen(),
+            words: vec![
+                "A drill-down replaces one view with another in the same space. Back returns one step at a time.".into(),
+                "The Provider view previews your choice and profile name on this page. It does not connect or save settings.".into(),
+            ],
         })
     });
     let readbacks=[("Capabilities",[("Component catalog","Enabled"),("Health checks","Enabled")]),("Settings",[("Default section","Component Showcase"),("Refresh interval","30 seconds")])];

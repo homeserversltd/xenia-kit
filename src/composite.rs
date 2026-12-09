@@ -1128,7 +1128,7 @@ pub struct DrillDownRowSeats {
     pub summary: Vec<DataSeat>,
 }
 
-/// One overview button with an optional summary.
+/// One drill-down button with an optional summary.
 #[derive(Clone, Default)]
 pub struct DrillDownRow {
     pub label: String,
@@ -1142,13 +1142,15 @@ pub struct DrillDownViewSeats {
     pub back: Vec<DataSeat>,
 }
 
-/// One initially hidden sub-view with its own back control.
+/// One initially hidden sub-view with its own back control and optional child rows.
 #[derive(Clone, Default)]
 pub struct DrillDownView {
     pub title: String,
     pub title_id: Option<String>,
     pub back_label: String,
     pub body: Markup,
+    pub rows_label: String,
+    pub rows: Vec<DrillDownRow>,
     pub seats: DrillDownViewSeats,
 }
 
@@ -1168,28 +1170,34 @@ pub struct DrillDown {
     pub seats: DrillDownSeats,
 }
 
+fn render_drilldown_rows(label: &str, rows: &[DrillDownRow]) -> Markup {
+    html! {
+        ul class="ui-setting-rows" aria-label=(label) {
+            @for row in rows {
+                li class="ui-setting-rows__item" {
+                    (seat(html! { button type="button" class="ui-button ui-button--plain ui-button--full-width ui-setting-row ui-setting-row--inline" {
+                        span class="ui-setting-row__text" {
+                            span class="ui-setting-row__label" { (&row.label) }
+                            @if row.summary.is_some() || !row.seats.summary.is_empty() {
+                                " "
+                                (seat(html! { span class="ui-setting-row__status" { (row.summary.as_deref().unwrap_or("")) } }, &row.seats.summary))
+                            }
+                        }
+                        span class="ui-button__icon" aria-hidden="true" { "›" }
+                    } }, &row.seats.button))
+                }
+            }
+        }
+    }
+}
+
 impl Render for DrillDown {
     fn render(&self) -> Markup {
         seat(html! { div class="ui-drilldown" {
             (seat(html! { section aria-label="Overview" {
                 (&self.overview)
                 @if !self.rows.is_empty() {
-                    ul class="ui-setting-rows" aria-label=(&self.rows_label) {
-                        @for row in &self.rows {
-                            li class="ui-setting-rows__item" {
-                                (seat(html! { button type="button" class="ui-button ui-button--plain ui-button--full-width ui-setting-row ui-setting-row--inline" {
-                                    span class="ui-setting-row__text" {
-                                        span class="ui-setting-row__label" { (&row.label) }
-                                        @if row.summary.is_some() || !row.seats.summary.is_empty() {
-                                            " "
-                                            (seat(html! { span class="ui-setting-row__status" { (row.summary.as_deref().unwrap_or("")) } }, &row.seats.summary))
-                                        }
-                                    }
-                                    span class="ui-button__icon" aria-hidden="true" { "›" }
-                                } }, &row.seats.button))
-                            }
-                        }
-                    }
+                    (render_drilldown_rows(&self.rows_label, &self.rows))
                 }
             } }, &self.seats.overview))
             @for view in &self.views {
@@ -1205,6 +1213,9 @@ impl Render for DrillDown {
                         h3 class="ui-detail-sheet__name" id=[title_id] { (&view.title) }
                     }
                     (&view.body)
+                    @if !view.rows.is_empty() {
+                        (render_drilldown_rows(&view.rows_label, &view.rows))
+                    }
                 } }, &view.seats.section))
             }
         } }, &self.seats.root)

@@ -104,19 +104,21 @@ impl Hx {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct Form {
     pub method_post: bool,
     pub hx: Hx,
     pub body: Markup,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 impl Render for Form {
     fn render(&self) -> Markup {
-        self.hx.apply(html! {
+        let form = html! {
             form method=(if self.method_post { "post" } else { "get" }) {
-                (self.body.clone())
+                (&self.body)
             }
-        })
+        };
+        self.hx.apply(crate::fragment::seat(form, &self.seats))
     }
 }
 
@@ -667,6 +669,7 @@ pub struct Input {
     pub value: Option<String>,
     pub placeholder: Option<String>,
     pub kind: Option<String>,
+    pub autocomplete: Option<String>,
     pub size: Option<Size>,
     pub error: Option<String>,
     pub display: bool,
@@ -675,12 +678,18 @@ pub struct Input {
     pub readonly: bool,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 control_renderer!(
     Input,
     s,
     {
-        let field = html! {input class=(classes("ui-input",&[s.error.as_ref().map(|_|"error"),s.display.then_some("display"),s.size.map(Size::name)])) type=[s.kind.as_deref()] name=[s.name.as_deref()] required[s.required] placeholder=[s.placeholder.as_deref()] value=[s.value.as_deref()] disabled[s.disabled] readonly[s.readonly] data-ui-input[s.delegated];};
+        let field = crate::fragment::seat(html! {
+            input class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.display.then_some("display"), s.size.map(Size::name)]))
+                type=[s.kind.as_deref()] name=[s.name.as_deref()] required[s.required]
+                placeholder=[s.placeholder.as_deref()] value=[s.value.as_deref()] disabled[s.disabled]
+                readonly[s.readonly] data-ui-input[s.delegated] autocomplete=[s.autocomplete.as_deref()];
+        }, &s.seats);
         if let Some(label) = &s.label {
             html! {label class="ui-input-label"{(label)(field)@if let Some(error)=&s.error{span class="ui-input__error"{(error)}}}}
         } else {
@@ -707,12 +716,29 @@ pub struct Select {
     pub delegated: bool,
     pub error: Option<String>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 control_renderer!(
     Select,
     s,
     {
-        html! {label class=(if s.error.is_some(){"ui-select-label ui-select--error"}else{"ui-select-label"}){(&s.label)select class="ui-select" name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled]{@if s.choices.is_empty(){@for option in &s.options{option{(option)}}}@else{@for choice in &s.choices{option value=(&choice.value) selected[choice.selected] disabled[choice.disabled]{(&choice.label)}}}}@if let Some(error)=&s.error{span class="ui-input__error"{(error)}}}}
+        let field = crate::fragment::seat(html! {
+            select class="ui-select" name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled] {
+                @if s.choices.is_empty() {
+                    @for option in &s.options { option { (option) } }
+                } @else {
+                    @for choice in &s.choices {
+                        option value=(&choice.value) selected[choice.selected] disabled[choice.disabled] { (&choice.label) }
+                    }
+                }
+            }
+        }, &s.seats);
+        html! {
+            label class=(if s.error.is_some() { "ui-select-label ui-select--error" } else { "ui-select-label" }) {
+                (&s.label) (field)
+                @if let Some(error) = &s.error { span class="ui-input__error" { (error) } }
+            }
+        }
     },
     "select"
 );

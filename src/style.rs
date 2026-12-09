@@ -272,6 +272,10 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
     include_str!("../style/explain-words.json"),
     ";\n",
     include_str!("../style/explain.js"),
+    // The Test tab is an inert fragment. Its specimen controller rides the
+    // crown's existing external client and binds only to specimen seats.
+    "\n",
+    include_str!("../style/test-tab.js"),
 );
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");

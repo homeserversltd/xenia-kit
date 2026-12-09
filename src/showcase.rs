@@ -766,6 +766,7 @@ pub fn select() -> Markup {
                 delegated,
                 error: error.map(str::to_owned),
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
         };
     rendered(vec![
