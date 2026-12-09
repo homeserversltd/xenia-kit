@@ -2,6 +2,7 @@
 #[path="test_tab_b.rs"] mod categories_b;
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
+use crate::composite::{DetailDanger, DrillDown, DrillDownRow, DrillDownView};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -196,12 +197,38 @@ pub fn test_tab() -> Markup {
                 DetailGroup { label:"Storage".into(), facts:facts(&[("Filesystem","xfs"),("Encryption","Unlocked"),("Mounted at","/mnt/nas")]), seats:vec![] },
             ],
             status:Some(DetailStatus { label:"Health".into(), mark:StatusMark::new(MarkTone::Idle,"Not tested yet"), action:Some(sample_button("Test drive").render()) }),
+            danger: Some(DetailDanger {
+                summary: "Dangerous actions".into(),
+                note: Some("Reformatting erases the contents of the drive.".into()),
+                actions: Some(Button {
+                    tone: Some(ButtonTone::Danger),
+                    ..sample_button("Reformat drive")
+                }.render()),
+                ..DetailDanger::default()
+            }),
             actions:Some(sample_button("Eject safely").render()), ..DetailSheet::default()
         }.render(), words:vec![
             "A detail sheet shows one thing in full on a single card, so you can check it and act on it without hunting: its name at the top, how full it is, its facts in small labelled groups, its state, and the things you can do with it. The one shown here is for looking at: its buttons do nothing.".into(),
             "When the drive's space is known, the bar shows how much of it is used, and the words above it say how much is free. A small dot beside a word is only a hint: the word always says what it means.".into(),
+            "Open Dangerous actions to see the sample reformat button. It stays separate from Eject safely.".into(),
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
+        (Exhibit {
+            name: "Drill-down".into(), admin: false,
+            piece: DrillDown {
+                rows_label: "Service settings".into(),
+                overview: html! { p { "The sample service is running." } },
+                rows: vec![DrillDownRow { label: "Settings".into(), ..DrillDownRow::default() }],
+                views: vec![DrillDownView {
+                    title: "Settings".into(),
+                    title_id: Some("test-drilldown-settings-title".into()),
+                    body: html! { p { "Service options go here." } },
+                    ..DrillDownView::default()
+                }],
+                ..DrillDown::default()
+            }.render(),
+            words: vec!["A drill-down starts with the overview. When a page wires the controls, Settings opens a view in the same dialog and Back returns to the overview. This specimen shows the starting view.".into()],
+        })
     });
     let readbacks=[("Capabilities",[("Component catalog","Enabled"),("Health checks","Enabled")]),("Settings",[("Default section","Component Showcase"),("Refresh interval","30 seconds")])];
     let editor=ConfigEditor{name_label:"Display name".into(),name:"Test catalog".into(),selection_label:"Default section".into(),choices:["Component Showcase","How it works"].into_iter().map(|label|ConfigChoice{label:label.into()}).collect(),toggle_label:"Automatic health checks".into(),checked:true,reset_label:"Reset".into(),save_label:"Save".into()};

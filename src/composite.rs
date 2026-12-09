@@ -472,6 +472,23 @@ pub struct DetailGroup { pub label: String, pub facts: Vec<DetailFact>, pub seat
 #[derive(Clone)]
 pub struct DetailStatus { pub label: String, pub mark: StatusMark, pub action: Option<Markup> }
 
+/// Delegated attributes for a danger disclosure and its optional contents.
+#[derive(Clone, Default)]
+pub struct DetailDangerSeats {
+    pub details: Vec<DataSeat>,
+    pub note: Vec<DataSeat>,
+    pub actions: Vec<DataSeat>,
+}
+
+/// A collapsed disclosure for actions separate from a detail sheet's main actions.
+#[derive(Clone, Default)]
+pub struct DetailDanger {
+    pub summary: String,
+    pub note: Option<String>,
+    pub actions: Option<Markup>,
+    pub seats: DetailDangerSeats,
+}
+
 /// Delegated seats on the sheet and its parts.
 #[derive(Clone, Default)]
 pub struct DetailSheetSeats {
@@ -488,6 +505,7 @@ pub struct DetailSheet {
     pub role: Option<StatusMark>, pub close_label: Option<String>,
     pub reading: Option<String>, pub value: f64, pub max: f64, pub detail: Option<String>, pub usage: bool,
     pub groups: Vec<DetailGroup>, pub status: Option<DetailStatus>, pub actions: Option<Markup>,
+    pub danger: Option<DetailDanger>,
     pub seats: DetailSheetSeats,
 }
 
@@ -544,6 +562,21 @@ impl Render for DetailSheet {
                             }
                         }
                     } }, &self.seats.status))
+                }
+                @if let Some(danger) = &self.danger {
+                    (seat(html! { details class="ui-detail-sheet__danger" {
+                        summary { (&danger.summary) }
+                        div class="ui-detail-sheet__danger-body" {
+                            @if danger.note.is_some() || !danger.seats.note.is_empty() {
+                                (seat(html! { p class="ui-detail-sheet__danger-note" { (danger.note.as_deref().unwrap_or("")) } }, &danger.seats.note))
+                            }
+                            @if danger.actions.is_some() || !danger.seats.actions.is_empty() {
+                                (seat(html! { div class="ui-detail-sheet__danger-actions" {
+                                    @if let Some(actions) = &danger.actions { (actions) }
+                                } }, &danger.seats.actions))
+                            }
+                        }
+                    } }, &danger.seats.details))
                 }
                 @if self.actions.is_some() || !self.seats.actions.is_empty() {
                     (seat(html! { div class="ui-detail-sheet__actions" { @if let Some(actions) = &self.actions { (actions) } } }, &self.seats.actions))
@@ -1045,6 +1078,95 @@ impl Render for SettingRows {
                 @for row in &self.rows { li class="ui-setting-rows__item" { (row) } }
             }
         }
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct DrillDownRowSeats {
+    pub button: Vec<DataSeat>,
+    pub summary: Vec<DataSeat>,
+}
+
+/// One overview button with an optional summary.
+#[derive(Clone, Default)]
+pub struct DrillDownRow {
+    pub label: String,
+    pub summary: Option<String>,
+    pub seats: DrillDownRowSeats,
+}
+
+#[derive(Clone, Default)]
+pub struct DrillDownViewSeats {
+    pub section: Vec<DataSeat>,
+    pub back: Vec<DataSeat>,
+}
+
+/// One initially hidden sub-view with its own back control.
+#[derive(Clone, Default)]
+pub struct DrillDownView {
+    pub title: String,
+    pub title_id: Option<String>,
+    pub back_label: String,
+    pub body: Markup,
+    pub seats: DrillDownViewSeats,
+}
+
+#[derive(Clone, Default)]
+pub struct DrillDownSeats {
+    pub root: Vec<DataSeat>,
+    pub overview: Vec<DataSeat>,
+}
+
+/// An overview and its in-place sub-views. The host wires switching via the data seats.
+#[derive(Clone, Default)]
+pub struct DrillDown {
+    pub rows_label: String,
+    pub overview: Markup,
+    pub rows: Vec<DrillDownRow>,
+    pub views: Vec<DrillDownView>,
+    pub seats: DrillDownSeats,
+}
+
+impl Render for DrillDown {
+    fn render(&self) -> Markup {
+        seat(html! { div class="ui-drilldown" {
+            (seat(html! { section aria-label="Overview" {
+                (&self.overview)
+                @if !self.rows.is_empty() {
+                    ul class="ui-setting-rows" aria-label=(&self.rows_label) {
+                        @for row in &self.rows {
+                            li class="ui-setting-rows__item" {
+                                (seat(html! { button type="button" class="ui-button ui-button--plain ui-button--full-width ui-setting-row ui-setting-row--inline" {
+                                    span class="ui-setting-row__text" {
+                                        span class="ui-setting-row__label" { (&row.label) }
+                                        @if row.summary.is_some() || !row.seats.summary.is_empty() {
+                                            " "
+                                            (seat(html! { span class="ui-setting-row__status" { (row.summary.as_deref().unwrap_or("")) } }, &row.seats.summary))
+                                        }
+                                    }
+                                    span class="ui-button__icon" aria-hidden="true" { "›" }
+                                } }, &row.seats.button))
+                            }
+                        }
+                    }
+                }
+            } }, &self.seats.overview))
+            @for view in &self.views {
+                @let title_id = view.title_id.as_deref();
+                @let back_label = if view.back_label.is_empty() { "← Back" } else { view.back_label.as_str() };
+                @let back = Button {
+                    tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true,
+                    ..Button::new(back_label)
+                };
+                (seat(html! { section hidden aria-labelledby=[title_id] {
+                    div class="ui-detail-sheet__head" {
+                        (seat(back.render(), &view.seats.back))
+                        h3 class="ui-detail-sheet__name" id=[title_id] { (&view.title) }
+                    }
+                    (&view.body)
+                } }, &view.seats.section))
+            }
+        } }, &self.seats.root)
     }
 }
 

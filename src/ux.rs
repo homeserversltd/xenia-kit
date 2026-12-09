@@ -407,6 +407,15 @@ impl DialogSize {
     }
 }
 
+/// Delegated data attributes for the dialog and its parts.
+#[derive(Clone, Default)]
+pub struct DialogSeats {
+    pub dialog: Vec<crate::fragment::DataSeat>,
+    pub title: Vec<crate::fragment::DataSeat>,
+    pub body: Vec<crate::fragment::DataSeat>,
+    pub close: Vec<crate::fragment::DataSeat>,
+}
+
 /// A guest dialog. The crown opens and closes it; the guest supplies its contents.
 #[derive(Clone)]
 pub struct Dialog {
@@ -416,11 +425,20 @@ pub struct Dialog {
     pub body: Markup,
     pub actions: Option<Markup>,
     pub close_label: String,
+    pub seats: DialogSeats,
 }
 
 impl Dialog {
     pub fn new(id: DialogId, title: impl Into<String>, size: DialogSize, body: Markup) -> Self {
-        Self { id, title: title.into(), size, body, actions: None, close_label: "Close".into() }
+        Self {
+            id, title: title.into(), size, body, actions: None, close_label: "Close".into(),
+            seats: DialogSeats::default(),
+        }
+    }
+
+    pub fn with_seats(mut self, seats: DialogSeats) -> Self {
+        self.seats = seats;
+        self
     }
 
     /// Use the kit's ordered backing-out and confirming actions.
@@ -434,14 +452,14 @@ impl Render for Dialog {
     fn render(&self) -> Markup {
         let title_id = format!("{}-title", self.id.as_str());
         let body_id = format!("{}-body", self.id.as_str());
-        html! {
+        crate::fragment::seat(html! {
             dialog class="crown-dialog" id=(self.id.as_str()) data-size=(self.size.name()) aria-labelledby=(&title_id) {
-                button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(&self.close_label) { "×" }
-                h2 class="crown-dialog__title" id=(&title_id) { (&self.title) }
-                div class="crown-dialog__body" id=(&body_id) { (self.body.clone()) }
+                (crate::fragment::seat(html! { button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(&self.close_label) { "×" } }, &self.seats.close))
+                (crate::fragment::seat(html! { h2 class="crown-dialog__title" id=(&title_id) { (&self.title) } }, &self.seats.title))
+                (crate::fragment::seat(html! { div class="crown-dialog__body" id=(&body_id) { (self.body.clone()) } }, &self.seats.body))
                 @if let Some(actions) = &self.actions { div class="crown-dialog__actions" { (actions.clone()) } }
             }
-        }
+        }, &self.seats.dialog)
     }
 }
 
