@@ -7,7 +7,8 @@ use crate::{
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
         EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
-        Switch, UpdateCard, UpdateCards, UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
+        Switch, UpdateCard, UpdateCards, UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone,
+        UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
     fragment::DataSeat,
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -404,11 +405,35 @@ fn update_cards() -> Markup {
     let missing = UpdateCard { id: "missing".into(), path: "/etc/hermes/other.yaml".into(), ..UpdateCard::default() };
     let silenced = UpdateCard { id: "silenced".into(), path: "/etc/hermes/silenced.yaml".into(), silenced: true, diff: Some("-old\n+new".into()), ..UpdateCard::default() };
     let list = |label: &str, cards| UpdateCards { label: label.into(), cards }.render();
+    let tones = [
+        (UpdateOutcomeTone::Ok, "OK: The update run completed successfully."),
+        (UpdateOutcomeTone::Failed, "Failed: The update run reported a failure."),
+        (UpdateOutcomeTone::Unknown, "Unknown: No outcome was recorded for this run."),
+    ];
+    let outcomes = |label: &str, interactive: bool| UpdateOutcomeStrip {
+        label: label.into(),
+        pills: tones
+            .iter()
+            .map(|&(tone, title)| UpdateOutcomePill {
+                tone,
+                title: interactive.then(|| title.into()),
+                interactive,
+                ..UpdateOutcomePill::default()
+            })
+            .collect(),
+        ..UpdateOutcomeStrip::default()
+    };
     grid([
         item("Waiting", list("Waiting file", vec![waiting.clone()])),
         item("No diff", list("File without diff", vec![missing.clone()])),
         item("Silenced", list("Silenced file", vec![silenced.clone()])),
         item("File list", list("Updates", vec![waiting, UpdateCard { diff: Some("-before\n+after".into()), ..missing }, silenced])),
+        item("Recent run outcomes", maud::html! {
+            (Paragraph { text: "These example buttons show hover and keyboard focus. They don't open a run here.".into() })
+            (outcomes("Interactive outcome buttons", true))
+            (Paragraph { text: "Read-only badges show the same outcomes.".into() })
+            (outcomes("Static outcome badges", false))
+        }),
     ])
 }
 

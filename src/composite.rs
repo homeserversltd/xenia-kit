@@ -1464,6 +1464,84 @@ impl Render for UpdateCards {
     }
 }
 
+/// The recorded outcome of an update run.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum UpdateOutcomeTone {
+    Ok,
+    Failed,
+    #[default]
+    Unknown,
+}
+
+impl UpdateOutcomeTone {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ok => "ok",
+            Self::Failed => "failed",
+            Self::Unknown => "unknown",
+        }
+    }
+
+    pub fn default_label(self) -> &'static str {
+        match self {
+            Self::Ok => "OK",
+            Self::Failed => "Failed",
+            Self::Unknown => "Unknown",
+        }
+    }
+}
+
+/// An update outcome shown as a badge or a button with delegated seats.
+#[derive(Clone, Default)]
+pub struct UpdateOutcomePill {
+    pub tone: UpdateOutcomeTone,
+    pub label: Option<String>,
+    pub title: Option<String>,
+    pub interactive: bool,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateOutcomePill {
+    fn render(&self) -> Markup {
+        let label = self.label.as_deref().unwrap_or(self.tone.default_label());
+        let title = self.title.as_deref();
+        let content = html! {
+            span class="ui-update-history__dot" aria-hidden="true" {}
+            (label)
+        };
+        let pill = if self.interactive {
+            html! {
+                button type="button" class="ui-update-history__pill ui-update-history__pill--status"
+                    data-tone=(self.tone.as_str()) title=[title] aria-label=[title] { (content) }
+            }
+        } else {
+            html! {
+                span class="ui-update-history__pill ui-update-history__pill--status"
+                    data-tone=(self.tone.as_str()) title=[title] { (content) }
+            }
+        };
+        seat(pill, &self.seats)
+    }
+}
+
+/// A labelled, wrapping row of update outcomes.
+#[derive(Clone, Default)]
+pub struct UpdateOutcomeStrip {
+    pub label: String,
+    pub pills: Vec<UpdateOutcomePill>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateOutcomeStrip {
+    fn render(&self) -> Markup {
+        seat(html! {
+            div class="ui-update-history__strip" aria-label=(&self.label) {
+                @for pill in &self.pills { (pill) }
+            }
+        }, &self.seats)
+    }
+}
+
 /// An author-face colour role for a band of a scale strip.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScaleTone { Primary, Accent, Success, Warning, Error, Info, Muted }
