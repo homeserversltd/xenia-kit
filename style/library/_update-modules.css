@@ -1,0 +1,197 @@
+/* LIBRARY band: shared Update Manager module bubbles and Safe mode breaker. */
+.ui-update-modules__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-update-modules__other {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-update-modules__other > h4 {
+  margin: 0;
+  color: var(--text);
+}
+
+.ui-update-safe-breaker + .ui-update-modules__other {
+  margin-block-start: 16px;
+}
+
+.ui-update-module-bubble {
+  --update-bubble-glow: var(--accent);
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--surface-soft) 94%, white),
+    var(--surface) 48%,
+    color-mix(in srgb, var(--surface) 76%, var(--background)));
+  color: var(--text);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+
+/* Sweep the light, not the card or its controls. */
+.ui-update-module-bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%,
+    white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  background-size: 220% 100%;
+  background-position: 100% center;
+  opacity: .10;
+  transition: background-position .65s ease, opacity .24s ease;
+}
+
+.ui-update-module-bubble > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ui-update-module-bubble > .ui-switch {
+  margin-block-start: auto;
+}
+
+.ui-update-module-bubble:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent),
+    0 4px 18px color-mix(in srgb, var(--update-bubble-glow) 28%, transparent);
+}
+
+.ui-update-module-bubble:is(:hover, :focus-within)::before {
+  background-position: 0% center;
+  opacity: .20;
+}
+
+.ui-update-module-bubble > .ui-update-module-bubble__title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  transition: color .24s ease;
+}
+
+.ui-update-module-bubble:is(:hover, :focus-within) .ui-update-module-bubble__title {
+  color: color-mix(in srgb, var(--accent) 72%, var(--text));
+}
+
+/* The light theme's pale accent tints the ink without washing it out. */
+[data-theme="light"] .ui-update-module-bubble:is(:hover, :focus-within) .ui-update-module-bubble__title {
+  color: color-mix(in srgb, var(--accent) 28%, var(--text));
+}
+
+.ui-update-module-bubble__summary,
+.ui-update-safe-breaker__summary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: .875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ui-update-safe-breaker {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-soft);
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--surface-soft) 94%, white), var(--surface));
+  color: var(--text);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 32%, transparent),
+    0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.ui-update-safe-breaker[data-safe-mode="on"] {
+  border-color: color-mix(in srgb, var(--success) 34%, var(--border));
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--success) 12%, var(--surface-soft)),
+    color-mix(in srgb, var(--accent) 9%, var(--surface)));
+}
+
+.ui-update-safe-breaker[data-safe-mode="on"] .ui-update-module-bubble {
+  --update-bubble-glow: color-mix(in srgb, var(--success) 68%, var(--accent));
+}
+
+.ui-update-safe-breaker__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-update-safe-breaker__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.ui-update-safe-breaker__control .ui-switch__label {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+/* Grow the track and thumb together; the shared switch still travels 20px. */
+.ui-update-safe-breaker__control .ui-switch__control {
+  width: 56px;
+  height: 36px;
+}
+
+.ui-update-safe-breaker__control .ui-switch__track {
+  border-radius: 999px;
+}
+
+.ui-update-safe-breaker__control .ui-switch__track::before {
+  width: 28px;
+  height: 28px;
+}
+
+.ui-update-safe-breaker__info > .ui-icon-button {
+  color: var(--text);
+  border-color: var(--border);
+  background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.ui-update-safe-breaker__info > .ui-icon-button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
+
+.ui-update-safe-breaker__info > .ui-icon-button:focus-visible {
+  outline-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-update-module-bubble,
+  .ui-update-module-bubble::before,
+  .ui-update-module-bubble__title,
+  .ui-update-safe-breaker__info > .ui-icon-button {
+    transition: none;
+  }
+}

@@ -4,10 +4,12 @@
 use crate::composite::{SecretTile, SecretTileField, SecretTileFieldKind, SecretTileSeats, SecretTiles};
 use crate::{
     composite::{
+        update_other_modules,
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
         EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
-        Switch, UpdateCard, UpdateCards, UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone,
+        Switch, UpdateCard, UpdateCards, UpdateModuleBubble, UpdateOutcomePill, UpdateOutcomeStrip,
+        UpdateOutcomeTone, UpdateSafeBreaker, UpdateSafeMode,
         UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
     fragment::DataSeat,
@@ -433,6 +435,29 @@ fn update_cards() -> Markup {
             (outcomes("Interactive outcome buttons", true))
             (Paragraph { text: "Read-only badges show the same outcomes.".into() })
             (outcomes("Static outcome badges", false))
+        }),
+        item("Module bubbles & Safe mode breaker", {
+            let bubble = |title: &str, summary: &str, enabled, disabled| UpdateModuleBubble {
+                title: title.into(),
+                summary: Some(summary.into()),
+                enabled,
+                disabled,
+                ..UpdateModuleBubble::default()
+            };
+            let breaker = UpdateSafeBreaker {
+                mode: UpdateSafeMode::On,
+                summary: "Safe mode is on in this example. Core update settings are read-only.".into(),
+                bubbles: vec![
+                    bubble("System components", "Updates for the base system.", true, true),
+                    bubble("Update tools", "Updates for the tools that install updates.", true, true),
+                ],
+                ..UpdateSafeBreaker::default()
+            };
+            let other = [
+                bubble("Calibre Web", "Updates for the ebook library.", true, false),
+                bubble("Jellyfin", "Updates for the media server.", false, false),
+            ];
+            maud::html! { (breaker) (update_other_modules(&other)) }
         }),
     ])
 }

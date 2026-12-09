@@ -1542,6 +1542,120 @@ impl Render for UpdateOutcomeStrip {
     }
 }
 
+/// The observed Safe mode state. An unknown state does not offer a change.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum UpdateSafeMode {
+    On,
+    Off,
+    #[default]
+    Unknown,
+}
+
+impl UpdateSafeMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::On => "on",
+            Self::Off => "off",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// An update module and its Enabled switch. Input seats bind to the checkbox.
+#[derive(Clone, Default)]
+pub struct UpdateModuleBubble {
+    pub title: String,
+    pub summary: Option<String>,
+    pub enabled: bool,
+    pub disabled: bool,
+    pub input_seats: Vec<DataSeat>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateModuleBubble {
+    fn render(&self) -> Markup {
+        let enabled = Switch {
+            label: "Enabled".into(),
+            checked: self.enabled,
+            disabled: self.disabled,
+            seats: self.input_seats.clone(),
+            ..Switch::default()
+        };
+        seat(html! {
+            article class="ui-update-module-bubble" aria-label=(&self.title) {
+                h4 class="ui-update-module-bubble__title" { (&self.title) }
+                @if let Some(summary) = &self.summary {
+                    p class="ui-update-module-bubble__summary" { (summary) }
+                }
+                (enabled)
+            }
+        }, &self.seats)
+    }
+}
+
+fn update_modules_grid(bubbles: &[UpdateModuleBubble]) -> Markup {
+    html! {
+        div class="ui-update-modules__grid" {
+            @for bubble in bubbles { (bubble) }
+        }
+    }
+}
+
+/// The modules outside the Safe mode breaker.
+pub fn update_other_modules(bubbles: &[UpdateModuleBubble]) -> Markup {
+    html! {
+        section class="ui-update-modules__other" aria-label="Other modules" {
+            h4 { "Other modules" }
+            (update_modules_grid(bubbles))
+        }
+    }
+}
+
+/// The Safe mode switch, its information button and the core module grid.
+#[derive(Clone, Default)]
+pub struct UpdateSafeBreaker {
+    pub mode: UpdateSafeMode,
+    pub summary: String,
+    pub bubbles: Vec<UpdateModuleBubble>,
+    pub breaker_seats: Vec<DataSeat>,
+    pub info_seats: Vec<DataSeat>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for UpdateSafeBreaker {
+    fn render(&self) -> Markup {
+        let breaker = Switch {
+            label: "Safe mode".into(),
+            checked: self.mode == UpdateSafeMode::On,
+            disabled: self.mode == UpdateSafeMode::Unknown,
+            seats: self.breaker_seats.clone(),
+            ..Switch::default()
+        };
+        let info = IconButton {
+            icon: Icon::Text("ⓘ"),
+            size: Size::Medium,
+            shape: Shape::Circle,
+            label: "Safe mode information".into(),
+            disabled: false,
+            ghost: true,
+            danger: false,
+            hx: Default::default(),
+        };
+        seat(html! {
+            section class="ui-update-safe-breaker" data-safe-mode=(self.mode.as_str()) aria-label="Safe mode" {
+                div class="ui-update-safe-breaker__bar" {
+                    div class="ui-update-safe-breaker__controls" {
+                        div class="ui-update-safe-breaker__control" { (breaker) }
+                        span class="ui-update-safe-breaker__info" { (seat(info.render(), &self.info_seats)) }
+                    }
+                }
+                p class="ui-update-safe-breaker__summary" { (&self.summary) }
+                (update_modules_grid(&self.bubbles))
+            }
+        }, &self.seats)
+    }
+}
+
 /// An author-face colour role for a band of a scale strip.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScaleTone { Primary, Accent, Success, Warning, Error, Info, Muted }
