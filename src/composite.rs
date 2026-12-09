@@ -795,6 +795,66 @@ impl Render for UtilityRows {
     }
 }
 
+/// Delegated data seats for a managed item and its action button.
+#[derive(Clone, Default)]
+pub struct ManagedRowSeats {
+    pub row: Vec<DataSeat>,
+    pub name: Vec<DataSeat>,
+    pub source: Vec<DataSeat>,
+    pub action: Vec<DataSeat>,
+}
+
+/// A list item with a name, an optional source, and one action.
+/// Render it on its own inside a template to bind its parts after cloning.
+#[derive(Clone)]
+pub struct ManagedRow {
+    pub name: String,
+    /// A source seat keeps the source element present even with no initial text.
+    pub source: Option<String>,
+    pub action: Button,
+    pub seats: ManagedRowSeats,
+}
+
+impl Render for ManagedRow {
+    fn render(&self) -> Markup {
+        seat(
+            html! {
+                li class="ui-managed-row" {
+                    span class="ui-managed-row__meta" {
+                        (seat(html! { strong class="ui-managed-row__name" { (&self.name) } }, &self.seats.name))
+                        @if self.source.is_some() || !self.seats.source.is_empty() {
+                            (seat(html! { small class="ui-managed-row__source" { (self.source.as_deref().unwrap_or("")) } }, &self.seats.source))
+                        }
+                    }
+                    (seat(self.action.render(), &self.seats.action))
+                }
+            },
+            &self.seats.row,
+        )
+    }
+}
+
+/// A labelled list of managed items.
+#[derive(Clone, Default)]
+pub struct ManagedRows {
+    pub label: String,
+    pub rows: Vec<ManagedRow>,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for ManagedRows {
+    fn render(&self) -> Markup {
+        seat(
+            html! {
+                ul class="ui-managed-rows" aria-label=(&self.label) {
+                    @for row in &self.rows { (row) }
+                }
+            },
+            &self.seats,
+        )
+    }
+}
+
 /// A labelled on/off row that applies at once, with the control on the right.
 #[derive(Clone, Default)]
 pub struct Switch {

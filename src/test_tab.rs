@@ -3,11 +3,12 @@
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
 use crate::composite::{
-    DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, DrillDownSeats, DrillDownView,
-    DrillDownViewSeats, HeadlessDisconnect,
+    CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, DrillDownSeats,
+    DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows, SubTab, SubTabs,
+    Switch,
 };
 use crate::fragment::DataSeat;
-use crate::ux::{Form, Select};
+use crate::ux::{ActionRow, Card, CardBody, Dialog, DialogId, DialogSize, Form, Select};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -85,6 +86,121 @@ fn drill_down_specimen() -> Markup {
         },
     }
     .render()
+}
+
+fn tabbed_manage_dialog_specimen() -> Markup {
+    let id = DialogId::new("test-tabbed-manage-dialog").expect("static tabbed manage dialog id");
+    let sample_action = |text: &str, tone| Button {
+        tone: Some(tone),
+        button_type: true,
+        ..Button::new(text)
+    };
+    let managed = ManagedRows {
+        label: "Additional tabs on this HomeServer".into(),
+        rows: [("Test", "Installed repo"), ("testing", "Running service")]
+            .into_iter()
+            .map(|(name, source)| ManagedRow {
+                name: name.into(),
+                source: Some(source.into()),
+                action: Button {
+                    aria_label: Some(format!("Remove {name}")),
+                    size: Some(Size::Small),
+                    ..sample_action("Remove", ButtonTone::Danger)
+                },
+                seats: Default::default(),
+            })
+            .collect(),
+        ..ManagedRows::default()
+    };
+    let install = Card {
+        header: Some("Install a repository".into()),
+        body: CardBody::Markup(html! {
+            p { "Enter the repository address to check it before adding a tab." }
+            (Input {
+                label: Some("Repository address".into()),
+                placeholder: Some("https://git.home.arpa/you/cartridge-weather".into()),
+                kind: Some("url".into()),
+                ..Input::default()
+            })
+            (ActionRow::new(
+                sample_action("Check", ButtonTone::Secondary),
+                sample_action("Add", ButtonTone::Primary),
+            ))
+            (CollapsibleBubble {
+                title: "Need to build one?".into(),
+                line: "Ask your assistant".into(),
+                open: false,
+                seats: vec![],
+                body: html! {
+                    (Input {
+                        label: Some("Prompt".into()),
+                        value: Some("Help me build a tab for my HomeServer.".into()),
+                        readonly: true,
+                        ..Input::default()
+                    })
+                    (sample_action("Copy", ButtonTone::Secondary))
+                },
+            })
+        }),
+        ..Card::default()
+    };
+    let connect = Card {
+        header: Some("Connect something already running".into()),
+        body: CardBody::Markup(html! {
+            p { "Enter a tab name and the address where you open the service." }
+            (Input {
+                label: Some("Tab name".into()),
+                placeholder: Some("Media Server".into()),
+                ..Input::default()
+            })
+            (Input {
+                label: Some("Service address".into()),
+                kind: Some("url".into()),
+                placeholder: Some("http://home.arpa:8096/web/".into()),
+                ..Input::default()
+            })
+            (Switch {
+                label: "Only admins see it".into(),
+                description: Some("Turn on to keep this tab hidden unless someone is in Admin Mode.".into()),
+                ..Switch::default()
+            })
+            (sample_action("Add", ButtonTone::Primary))
+        }),
+        ..Card::default()
+    };
+    let tabs = SubTabs {
+        scope: "test-manage-dialog".into(),
+        label: "Manage additional tabs".into(),
+        depth: 2,
+        selected: Some("list".into()),
+        tabs: vec![
+            SubTab {
+                id: "list".into(),
+                label: "Additional tabs".into(),
+                content: html! {
+                    h3 { "Additional tabs on this HomeServer" }
+                    p { "These are the tabs you have added to this HomeServer." }
+                    (managed)
+                },
+                ..SubTab::default()
+            },
+            SubTab {
+                id: "add".into(),
+                label: "Add a tab".into(),
+                content: html! { div class="ui-stacked-cards" { (install) (connect) } },
+                ..SubTab::default()
+            },
+        ],
+        ..SubTabs::default()
+    };
+    html! {
+        (Button {
+            crown_dialog_open: Some(id.clone()),
+            tone: Some(ButtonTone::Secondary),
+            ..Button::new("Open tabbed manage dialog")
+        })
+        (Dialog::new(id, "Additional tabs", DialogSize::Medium, tabs.render()))
+    }
 }
 
 /// Render the complete Test tab from typed kit components.
@@ -308,6 +424,15 @@ pub fn test_tab() -> Markup {
             words: vec![
                 "A drill-down replaces one view with another in the same space. Back returns one step at a time.".into(),
                 "The Provider view previews your choice and profile name on this page. It does not connect or save settings.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Tabbed manage dialog".into(),
+            admin: false,
+            piece: tabbed_manage_dialog_specimen(),
+            words: vec![
+                "The window opens on your list of tabs. Add a tab shows two ways to add one: install a repository or connect a service that's already running.".into(),
+                "The two tabs and the helper can be opened here. The Remove, Check, Add and Copy buttons are for display only.".into(),
             ],
         })
     });
