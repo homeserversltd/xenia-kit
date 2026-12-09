@@ -2,7 +2,7 @@
 #[path="test_tab_b.rs"] mod categories_b;
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
-use crate::composite::{DetailDanger, DrillDown, DrillDownRow, DrillDownView};
+use crate::composite::{DetailDanger, DrillDown, DrillDownRow, DrillDownView, HeadlessDisconnect};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -184,6 +184,20 @@ pub fn test_tab() -> Markup {
             "Press y or the red button to go ahead, n or the other button to stop.".into(),
             "You will meet it in Admin Mode on the Linker tab, after you press Delete.".into(),
         ] })
+        (Exhibit {
+            name: "Headless disconnect".into(),
+            admin: false,
+            piece: HeadlessDisconnect {
+                logo: Some(maud::PreEscaped(crate::style::NOESIS_FAVICON_SVG.into())),
+                message: "You have been disconnected due to inactivity.".into(),
+                action_label: "Reload Page".into(),
+                footnote: Some("Product of HOMESERVER LLC".into()),
+                seats: Default::default(),
+            }.render(),
+            words: vec![
+                "When a page sits idle, it disconnects. On a disconnected page, Reload Page opens a fresh guest session. This example does not reload the page.".into(),
+            ],
+        })
     });
     let facts = |items: &[(&str, &str)]| items.iter().map(|(label, value)| DetailFact { label: (*label).into(), value: (*value).into(), seats: vec![] }).collect();
     let sample_button = |text: &str| Button { text: text.into(), tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, ..Button::default() };

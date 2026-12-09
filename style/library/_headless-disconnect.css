@@ -1,0 +1,37 @@
+.ui-headless-disconnect {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--theme-spacing-md);
+  min-height: min(68vh, 48rem);
+  padding: var(--theme-content-padding);
+  text-align: center;
+  color: var(--text);
+  background: var(--background);
+}
+
+.ui-headless-disconnect__logo,
+.ui-headless-disconnect__logo > img,
+.ui-headless-disconnect__logo > svg {
+  width: min(10rem, 38vw);
+  height: auto;
+  border-radius: var(--theme-radius-lg);
+  box-shadow: var(--theme-elevation-2);
+  display: block;
+}
+
+.ui-headless-disconnect__message {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.25;
+}
+
+.ui-headless-disconnect__footnote {
+  color: var(--text-secondary);
+}
+
+.ui-exhibit .ui-headless-disconnect {
+  min-height: 16rem;
+}

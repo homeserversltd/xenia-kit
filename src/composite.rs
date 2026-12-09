@@ -851,6 +851,47 @@ impl Render for EmptyState {
     }
 }
 
+/// Delegated data attributes on the disconnect pane and its reload control.
+#[derive(Clone, Default)]
+pub struct HeadlessDisconnectSeats {
+    pub root: Vec<DataSeat>,
+    pub button: Vec<DataSeat>,
+}
+
+/// An inactivity notice with a reload control wired by the face.
+#[derive(Clone, Default)]
+pub struct HeadlessDisconnect {
+    pub logo: Option<Markup>,
+    pub message: String,
+    pub action_label: String,
+    pub footnote: Option<String>,
+    pub seats: HeadlessDisconnectSeats,
+}
+
+impl Render for HeadlessDisconnect {
+    fn render(&self) -> Markup {
+        let action = Button {
+            text: self.action_label.clone(),
+            tone: Some(ButtonTone::Secondary),
+            size: Some(Size::Medium),
+            button_type: true,
+            ..Button::default()
+        }.render();
+        seat(html! {
+            article class="ui-headless-disconnect" {
+                @if let Some(logo) = &self.logo {
+                    div class="ui-headless-disconnect__logo" aria-hidden="true" { (logo) }
+                }
+                h1 class="ui-headless-disconnect__message" { (&self.message) }
+                (seat(action, &self.seats.button))
+                @if let Some(note) = &self.footnote {
+                    small class="ui-headless-disconnect__footnote" { (note) }
+                }
+            }
+        }, &self.seats.root)
+    }
+}
+
 /// One guide paragraph, optionally beginning with an emphasized lead.
 #[derive(Clone, Default)]
 pub struct GuideLine {

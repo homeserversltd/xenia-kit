@@ -67,6 +67,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_file-input.css"),
     },
     Sheet {
+        path: "library/_headless-disconnect.css",
+        css: include_str!("../style/library/_headless-disconnect.css"),
+    },
+    Sheet {
         path: "library/_health-board.css",
         css: include_str!("../style/library/_health-board.css"),
     },
