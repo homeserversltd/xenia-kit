@@ -112,6 +112,26 @@ fn tabbed_manage_dialog_specimen() -> Markup {
             .collect(),
         ..ManagedRows::default()
     };
+    let visibility = Card {
+        body: CardBody::Markup(html! {
+            div class="ui-inline-explain-head" {
+                span class="ui-inline-explain-head__title" { "Visibility for any tab you add" }
+                (crate::explain_dot!(
+                    "Only admins see it",
+                    "Admins are the people who have entered Admin Mode with the PIN.",
+                    Does,
+                    "Everyone else sees every tab that is not marked admin-only."
+                ))
+            }
+            (Switch {
+                label: "Only admins see it".into(),
+                description: Some("Turn on to keep any tab you add hidden unless someone is in Admin Mode.".into()),
+                ..Switch::default()
+            })
+        }),
+        body_wrapper: true,
+        ..Card::default()
+    };
     let install = Card {
         header: Some("Install a repository".into()),
         body: CardBody::Markup(html! {
@@ -159,11 +179,6 @@ fn tabbed_manage_dialog_specimen() -> Markup {
                 placeholder: Some("http://home.arpa:8096/web/".into()),
                 ..Input::default()
             })
-            (Switch {
-                label: "Only admins see it".into(),
-                description: Some("Turn on to keep this tab hidden unless someone is in Admin Mode.".into()),
-                ..Switch::default()
-            })
             (sample_action("Add", ButtonTone::Primary))
         }),
         ..Card::default()
@@ -187,7 +202,10 @@ fn tabbed_manage_dialog_specimen() -> Markup {
             SubTab {
                 id: "add".into(),
                 label: "Add a tab".into(),
-                content: html! { div class="ui-stacked-cards" { (install) (connect) } },
+                content: html! {
+                    div class="ui-global-setting" { (visibility) }
+                    div class="ui-stacked-cards" { (install) (connect) }
+                },
                 ..SubTab::default()
             },
         ],
@@ -432,6 +450,7 @@ pub fn test_tab() -> Markup {
             piece: tabbed_manage_dialog_specimen(),
             words: vec![
                 "The window opens on your list of tabs. Add a tab shows two ways to add one: install a repository or connect a service that's already running.".into(),
+                "The visibility switch at the top of Add a tab applies whichever way you add a tab.".into(),
                 "The two tabs and the helper can be opened here. The Remove, Check, Add and Copy buttons are for display only.".into(),
             ],
         })

@@ -410,3 +410,46 @@ body.crown-dialog-open { overflow: hidden; }
   gap: 1rem;
   margin-top: 0.75rem;
 }
+
+.ui-global-setting {
+  margin-top: 0.75rem;
+}
+
+.ui-global-setting > .ui-card {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--theme-surface-1, var(--background)));
+  overflow: visible;
+}
+
+/* A body-only setting card uses one compact inset. */
+.ui-global-setting > .ui-card:has(> .ui-card__body:only-child) {
+  padding: 0.75rem;
+}
+
+.ui-global-setting > .ui-card > .ui-card__body:only-child {
+  padding: 0;
+}
+
+.ui-inline-explain-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.ui-inline-explain-head__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* Keep the opened hint within the heading's width, not the space after the dot. */
+.ui-inline-explain-head > button[data-explain-dot] {
+  position: static;
+}
+
+.ui-inline-explain-head > button[data-explain-dot]::after {
+  inset-inline: 0;
+  width: auto;
+}
