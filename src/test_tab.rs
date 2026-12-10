@@ -312,6 +312,68 @@ fn bubble_card_specimen() -> Markup {
     .render()
 }
 
+struct PaneFrameSpecimen {
+    tone: &'static str,
+    title: &'static str,
+    description: &'static str,
+    actions: &'static [(&'static str, ButtonTone)],
+}
+
+impl Render for PaneFrameSpecimen {
+    fn render(&self) -> Markup {
+        html! {
+            div class="ui-pane-frame" data-pane-tone=(self.tone) {
+                div class="ui-pane-frame__head" {
+                    h5 class="ui-pane-frame__title" { (self.title) }
+                }
+                div class="ui-pane-frame__body" {
+                    p { (self.description) }
+                    @for &(label, tone) in self.actions {
+                        (Button {
+                            tone: Some(tone),
+                            button_type: true,
+                            ..Button::new(label)
+                        })
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn pane_frame_specimen() -> Markup {
+    let panes = [
+        PaneFrameSpecimen {
+            tone: "accent",
+            title: "Accent",
+            description: "A general-purpose frame with the main action and its alternative.",
+            actions: &[("Primary", ButtonTone::Primary), ("Secondary", ButtonTone::Secondary)],
+        },
+        PaneFrameSpecimen {
+            tone: "success",
+            title: "Success",
+            description: "A green tint marks a successful state.",
+            actions: &[("Success", ButtonTone::Success)],
+        },
+        PaneFrameSpecimen {
+            tone: "info",
+            title: "Info",
+            description: "An informational frame can still hold cautionary and destructive actions.",
+            actions: &[("Warning", ButtonTone::Warning), ("Danger", ButtonTone::Danger)],
+        },
+    ];
+    ShowcaseItem {
+        title: "Pane frames".into(),
+        content: html! {
+            div class="ui-bubble-stack" data-catalog-specimen="anatomy" {
+                p { "Compare the frame tints and hover or focus the pill buttons. The sample buttons do not take action." }
+                @for pane in &panes { (pane) }
+            }
+        },
+    }
+    .render()
+}
+
 fn editable_text_box_specimen() -> Markup {
     ShowcaseItem {
         title: "Editable text box".into(),
@@ -372,7 +434,7 @@ pub fn test_tab() -> Markup {
                 content: html! {
                     (content)
                     @match id {
-                        "cards" => { (bubble_card_specimen()) }
+                        "cards" => { (bubble_card_specimen()) (pane_frame_specimen()) }
                         "textbox" => { (editable_text_box_specimen()) }
                         _ => {}
                     }

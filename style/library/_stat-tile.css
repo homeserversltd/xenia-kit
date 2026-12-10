@@ -1,5 +1,5 @@
 /* LIBRARY band: stat tile, TEST-TRANCH-09 (pali:workflow-coronatio-test-tab-indra-ux-bedrock-tablet).
- * A reading as a tile: label, 28px tabular value, a 4px native meter, optional detail.
+ * A reading as a tile: label, 28px tabular value, a 6px native meter, optional detail.
  * Colour only past the meter's high mark, and the flag word shows with it.
  * Author-face names only, so every guest and the mirror twin may wear it. */
 .ui-stat-tiles {
@@ -15,9 +15,19 @@
   min-width: 0;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-soft) 55%, var(--background));
+  border-radius: 16px;
+  background: var(--surface);
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--surface-soft) 94%, white),
+    var(--surface) 52%,
+    color-mix(in srgb, var(--surface) 78%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
+    0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
+  transition: border-color .24s ease;
+}
+.ui-stat-tile:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
 .ui-stat-tile__head {
   display: flex;
@@ -28,7 +38,7 @@
 }
 .ui-stat-tile__label {
   overflow: hidden;
-  color: var(--secondary);
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -37,7 +47,7 @@
 }
 .ui-stat-tile__flag {
   display: none;
-  color: var(--warning);
+  color: color-mix(in srgb, var(--warning) 30%, var(--text));
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
@@ -54,35 +64,35 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ui-stat-tile[data-state="warning"] .ui-stat-tile__reading { color: var(--warning); }
+.ui-stat-tile[data-state="warning"] .ui-stat-tile__reading { color: color-mix(in srgb, var(--warning) 30%, var(--text)); }
 .ui-stat-tile__meter {
   -webkit-appearance: none;
   appearance: none;
   display: block;
   width: 100%;
-  height: 4px;
+  height: 6px;
   margin: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--text) 12%, transparent);
   overflow: hidden;
 }
-.ui-stat-tile__meter::-webkit-meter-inner-element { display: block; height: 4px; }
+.ui-stat-tile__meter::-webkit-meter-inner-element { display: block; height: 6px; }
 .ui-stat-tile__meter::-webkit-meter-bar {
-  height: 4px;
+  height: 6px;
   border: 0;
-  border-radius: 2px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--text) 12%, transparent);
 }
-.ui-stat-tile__meter::-webkit-meter-optimum-value { border-radius: 2px; background: var(--secondary); }
+.ui-stat-tile__meter::-webkit-meter-optimum-value { border-radius: 999px; background: var(--secondary); }
 .ui-stat-tile__meter::-webkit-meter-suboptimum-value,
-.ui-stat-tile__meter::-webkit-meter-even-less-good-value { border-radius: 2px; background: var(--warning); }
-.ui-stat-tile__meter::-moz-meter-bar { border-radius: 2px; background: var(--secondary); }
+.ui-stat-tile__meter::-webkit-meter-even-less-good-value { border-radius: 999px; background: var(--warning); }
+.ui-stat-tile__meter::-moz-meter-bar { border-radius: 999px; background: var(--secondary); }
 .ui-stat-tile__meter:-moz-meter-sub-optimum::-moz-meter-bar,
 .ui-stat-tile__meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--warning); }
 .ui-stat-tile__detail {
   overflow: hidden;
-  color: var(--secondary);
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -94,15 +104,10 @@
 /* Raised readings are static; the band colours either the meter or the number. */
 .ui-stat-tile--raised {
   padding: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--surface-soft) 90%, white);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
-    0 4px 0 color-mix(in srgb, color-mix(in srgb, var(--surface-soft) 90%, white) 60%, black),
-    0 6px 6px color-mix(in srgb, black 30%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
+    0 5px 14px color-mix(in srgb, var(--text) 12%, transparent);
 }
 .ui-stat-tile--raised .ui-stat-tile__label {
-  color: var(--text-muted);
   font-size: 12px;
   font-weight: 400;
 }
@@ -118,12 +123,13 @@
   color: var(--text-secondary);
   background: var(--border);
 }
-.ui-stat-tile--raised[data-band="calm"] > .ui-stat-tile__meter,
-.ui-stat-tile--raised[data-band="calm"]:not(:has(> .ui-stat-tile__meter)) .ui-stat-tile__reading { color: var(--success); }
-.ui-stat-tile--raised[data-band="busy"] > .ui-stat-tile__meter,
-.ui-stat-tile--raised[data-band="busy"]:not(:has(> .ui-stat-tile__meter)) .ui-stat-tile__reading { color: var(--warning); }
-.ui-stat-tile--raised[data-band="hot"] > .ui-stat-tile__meter,
-.ui-stat-tile--raised[data-band="hot"]:not(:has(> .ui-stat-tile__meter)) .ui-stat-tile__reading { color: var(--error); }
+.ui-stat-tile--raised[data-band="calm"] { --stat-tile-band: var(--success); }
+.ui-stat-tile--raised[data-band="busy"] { --stat-tile-band: var(--warning); }
+.ui-stat-tile--raised[data-band="hot"] { --stat-tile-band: var(--error); }
+.ui-stat-tile--raised[data-band] > .ui-stat-tile__meter { color: var(--stat-tile-band, var(--text-secondary)); }
+.ui-stat-tile--raised[data-band]:not(:has(> .ui-stat-tile__meter)) .ui-stat-tile__reading {
+  color: color-mix(in srgb, var(--stat-tile-band, var(--text)) 30%, var(--text));
+}
 .ui-stat-tile--raised .ui-stat-tile__meter::-webkit-meter-bar { background: var(--border); }
 
 /* Keep each engine's native threshold states on the same band colour. */
@@ -149,3 +155,7 @@
 .ui-stat-tiles--row .ui-stat-tile { padding: 10px 12px; }
 .ui-stat-tiles--row .ui-stat-tile__reading { font-size: 22px; line-height: 28px; }
 .ui-stat-tiles--row .ui-stat-tile__unit { font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-stat-tile { transition: none; }
+}
