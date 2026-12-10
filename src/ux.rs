@@ -383,6 +383,32 @@ renderer!(Button, s, {
     }, &s.seats)
 });
 
+/// A native link styled as a button.
+#[derive(Clone, Default)]
+pub struct LinkButton {
+    pub href: String,
+    pub text: String,
+    pub tone: Option<ButtonTone>,
+    pub size: Option<Size>,
+    pub target: Option<String>,
+    pub rel: Option<String>,
+    pub download: Option<String>,
+    pub aria_label: Option<String>,
+    pub seats: Vec<crate::fragment::DataSeat>,
+}
+impl LinkButton {
+    pub fn new(href: impl Into<String>, text: impl Into<String>) -> Self {
+        Self { href: href.into(), text: text.into(), ..Self::default() }
+    }
+}
+renderer!(LinkButton, s, {
+    crate::fragment::seat(html! {
+        a href=(&s.href) class=(classes("ui-button", &[s.tone.map(ButtonTone::name), s.size.map(Size::name)]))
+            target=[s.target.as_deref()] rel=[s.rel.as_deref()] download=[s.download.as_deref()]
+            aria-label=[s.aria_label.as_deref()] { (&s.text) }
+    }, &s.seats)
+}, plain);
+
 /// Delegated data attributes for the row and its two actions.
 #[derive(Clone, Default)]
 pub struct ActionRowSeats {
@@ -532,6 +558,8 @@ pub enum CardState {
 pub struct Card {
     pub body: CardBody,
     pub header: Option<String>,
+    /// Additional header content. Use noninteractive phrasing content on clickable cards.
+    pub header_markup: Option<Markup>,
     pub header_badges: Vec<Badge>,
     pub footer: Vec<Button>,
     pub body_wrapper: bool,
@@ -548,17 +576,20 @@ renderer!(Card, s, {
             CardState::Error => "error",
         })],
     );
+    let header = (s.header.is_some() || s.header_markup.is_some() || !s.header_badges.is_empty()).then(|| html! {
+        @if let Some(text) = &s.header { (text) }
+        @if let Some(markup) = &s.header_markup { (markup) }
+        @for badge in &s.header_badges { (badge) }
+    });
     let body = if matches!(s.state, Some(CardState::Clickable)) {
-        html! {button class=(class){(&s.body)}}
+        html! {button class=(class){
+            @if let Some(header) = &header { span class="ui-card__header" { (header) } }
+            (&s.body)
+        }}
     } else {
         html! {div class=(class){
-            @if s.header.is_some() || !s.header_badges.is_empty() {
-                div class="ui-card__header"{
-                    @if let Some(header)=&s.header {(header)}
-                    @for badge in &s.header_badges {(badge)}
-                }
-            }
-            @if s.body_wrapper || s.header.is_some() || !s.header_badges.is_empty() || !s.footer.is_empty(){div class="ui-card__body"{(&s.body)}}@else{(&s.body)}
+            @if let Some(header) = &header { div class="ui-card__header" { (header) } }
+            @if s.body_wrapper || header.is_some() || !s.footer.is_empty(){div class="ui-card__body"{(&s.body)}}@else{(&s.body)}
             @if !s.footer.is_empty(){div class="ui-card__footer"{@for action in &s.footer{(action)}}}
         }}
     };
@@ -591,6 +622,7 @@ pub enum Cell {
     Text(String),
     Badge(Badge),
     Button(Button),
+    Markup(Markup),
 }
 impl Render for Cell {
     fn render(&self) -> Markup {
@@ -598,6 +630,7 @@ impl Render for Cell {
             Self::Text(t) => html! {(t)},
             Self::Badge(b) => b.render(),
             Self::Button(b) => b.render(),
+            Self::Markup(markup) => markup.clone(),
         }
     }
 }
@@ -710,11 +743,22 @@ renderer!(EditableField, s, {
 #[derive(Clone, Default)]
 pub struct Input {
     pub label: Option<String>,
+    pub id: Option<String>,
     pub name: Option<String>,
     pub value: Option<String>,
     pub placeholder: Option<String>,
     pub kind: Option<String>,
     pub autocomplete: Option<String>,
+    pub min: Option<String>,
+    pub max: Option<String>,
+    pub step: Option<String>,
+    pub minlength: Option<usize>,
+    pub maxlength: Option<usize>,
+    pub pattern: Option<String>,
+    pub aria_label: Option<String>,
+    pub aria_describedby: Option<String>,
+    pub autofocus: bool,
+    pub spellcheck: Option<bool>,
     pub size: Option<Size>,
     pub error: Option<String>,
     pub display: bool,
@@ -731,9 +775,14 @@ control_renderer!(
     {
         let field = crate::fragment::seat(html! {
             input class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.display.then_some("display"), s.size.map(Size::name)]))
+                id=[s.id.as_deref()]
                 type=[s.kind.as_deref()] name=[s.name.as_deref()] required[s.required]
                 placeholder=[s.placeholder.as_deref()] value=[s.value.as_deref()] disabled[s.disabled]
-                readonly[s.readonly] data-ui-input[s.delegated] autocomplete=[s.autocomplete.as_deref()];
+                readonly[s.readonly] data-ui-input[s.delegated] autocomplete=[s.autocomplete.as_deref()]
+                min=[s.min.as_deref()] max=[s.max.as_deref()] step=[s.step.as_deref()]
+                minlength=[s.minlength] maxlength=[s.maxlength] pattern=[s.pattern.as_deref()]
+                aria-label=[s.aria_label.as_deref()] aria-describedby=[s.aria_describedby.as_deref()]
+                autofocus[s.autofocus] spellcheck=[s.spellcheck.map(|enabled| if enabled { "true" } else { "false" })];
         }, &s.seats);
         if let Some(label) = &s.label {
             html! {label class="ui-input-label"{(label)(field)@if let Some(error)=&s.error{span class="ui-input__error"{(error)}}}}
@@ -743,6 +792,55 @@ control_renderer!(
     },
     "input"
 );
+
+/// A native multiline form field styled like an input.
+#[derive(Clone, Default)]
+pub struct Textarea {
+    pub label: Option<String>,
+    pub id: Option<String>,
+    pub name: Option<String>,
+    pub value: Option<String>,
+    pub placeholder: Option<String>,
+    pub rows: Option<u16>,
+    pub cols: Option<u16>,
+    pub size: Option<Size>,
+    pub error: Option<String>,
+    pub required: bool,
+    pub disabled: bool,
+    pub readonly: bool,
+    pub maxlength: Option<usize>,
+    pub aria_label: Option<String>,
+    pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
+}
+control_renderer!(
+    Textarea,
+    s,
+    {
+        let field = crate::fragment::seat(html! {
+            textarea class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.size.map(Size::name)]))
+                id=[s.id.as_deref()] name=[s.name.as_deref()] placeholder=[s.placeholder.as_deref()]
+                rows=[s.rows] cols=[s.cols] required[s.required] disabled[s.disabled] readonly[s.readonly]
+                maxlength=[s.maxlength] aria-label=[s.aria_label.as_deref()] {
+                @if let Some(value) = &s.value {
+                    // HTML discards the first newline immediately after the opening tag.
+                    @if value.starts_with(['\n', '\r']) { "\n" }
+                    (value)
+                }
+            }
+        }, &s.seats);
+        if let Some(label) = &s.label {
+            html! { label class="ui-input-label" {
+                (label) (field)
+                @if let Some(error) = &s.error { span class="ui-input__error" { (error) } }
+            } }
+        } else {
+            field
+        }
+    },
+    "textarea"
+);
+
 #[derive(Clone, Default)]
 pub struct SelectOption {
     pub value: String,
@@ -753,6 +851,8 @@ pub struct SelectOption {
 #[derive(Clone, Default)]
 pub struct Select {
     pub label: String,
+    pub id: Option<String>,
+    pub aria_label: Option<String>,
     pub options: Vec<String>,
     pub choices: Vec<SelectOption>,
     pub name: Option<String>,
@@ -768,7 +868,8 @@ control_renderer!(
     s,
     {
         let field = crate::fragment::seat(html! {
-            select class="ui-select" name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled] {
+            select class="ui-select" id=[s.id.as_deref()] aria-label=[s.aria_label.as_deref()]
+                name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled] {
                 @if s.choices.is_empty() {
                     @for option in &s.options { option { (option) } }
                 } @else {
@@ -778,10 +879,14 @@ control_renderer!(
                 }
             }
         }, &s.seats);
-        html! {
-            label class=(if s.error.is_some() { "ui-select-label ui-select--error" } else { "ui-select-label" }) {
-                (&s.label) (field)
-                @if let Some(error) = &s.error { span class="ui-input__error" { (error) } }
+        if s.label.is_empty() && s.error.is_none() {
+            field
+        } else {
+            html! {
+                label class=(if s.error.is_some() { "ui-select-label ui-select--error" } else { "ui-select-label" }) {
+                    (&s.label) (field)
+                    @if let Some(error) = &s.error { span class="ui-input__error" { (error) } }
+                }
             }
         }
     },

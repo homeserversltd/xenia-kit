@@ -12,7 +12,7 @@ use crate::{
     ux::{
         Badge, Button, ButtonTone, Calendar, CalendarMode, Card, CardBody, CardState,
         Checkbox, EditableField, EditableSize, Input, IpCalendar, Size,
-        Tab, Tabs, TimePicker, Tone, VisibilityToggle,
+        Tab, Tabs, Textarea, TimePicker, Tone, VisibilityToggle,
     },
 };
 
@@ -123,6 +123,13 @@ fn category_tabs() -> Markup {
 fn category_inputs() -> Markup {
     grid(vec![
         item("Text Input", vec![Input { label: Some("Username".into()), kind: Some("text".into()), placeholder: Some("Enter username".into()), delegated: true, ..Input::default() }.render()]),
+        item("Textarea", vec![Textarea {
+            label: Some("Notes".into()),
+            value: Some("Check backup status.\nRecord the result here.".into()),
+            rows: Some(3),
+            maxlength: Some(200),
+            ..Textarea::default()
+        }.render()]),
         item("Input with Error", vec![Input { label: Some("Email".into()), kind: Some("text".into()), value: Some("ab".into()), error: Some("Input must be at least 3 characters".into()), delegated: true, ..Input::default() }.render()]),
         item("Password Input", vec![Input { kind: Some("password".into()), placeholder: Some("Enter password".into()), ..Input::default() }.render()]),
         item("Required Field", vec![Input { required: true, placeholder: Some("This field is required".into()), ..Input::default() }.render()]),

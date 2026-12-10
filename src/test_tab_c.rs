@@ -6,6 +6,7 @@ use crate::{
     composite::{
         update_other_modules,
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
+        Choice, ChoiceOption,
         EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UpdateHistoryFailure, UpdateHistoryList, UpdateModuleBubble,
@@ -214,6 +215,30 @@ fn segmented() -> Markup {
         }
     }
     grid(items)
+}
+
+fn choice() -> Markup {
+    grid([item("Sample update schedule", Choice {
+        name: "test-update-schedule".into(),
+        label: "Sample update schedule".into(),
+        options: vec![
+            ChoiceOption {
+                value: "automatic".into(),
+                icon: "fa-clock".into(),
+                title: "Automatic".into(),
+                line: "Check for updates every day.".into(),
+                checked: true,
+            },
+            ChoiceOption {
+                value: "manual".into(),
+                icon: "fa-hand-pointer".into(),
+                title: "Manual".into(),
+                line: "Check for updates only when requested.".into(),
+                ..ChoiceOption::default()
+            },
+        ],
+        ..Choice::default()
+    }.render())])
 }
 
 fn switches() -> Markup {
@@ -586,6 +611,7 @@ pub fn section(id: &str) -> Option<Markup> {
         "device-tiles" => device_tiles(),
         "utility-rows" => utility_rows(),
         "segmented" => segmented(),
+        "choice" => choice(),
         "switches" => switches(),
         "empty-states" => empty_states(),
         "sub-tabs" => sub_tabs(),

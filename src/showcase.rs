@@ -765,15 +765,12 @@ pub fn select() -> Markup {
         |label: &str, options: &[&str], required, disabled, delegated, error: Option<&str>| {
             Select {
                 label: label.into(),
-                name: None,
-                choices: Vec::new(),
                 options: options.iter().map(|value| (*value).into()).collect(),
                 required,
                 disabled,
                 delegated,
                 error: error.map(str::to_owned),
-                hx: Hx::default(),
-                seats: Vec::new(),
+                ..Select::default()
             }
         };
     rendered(vec![

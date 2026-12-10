@@ -9,8 +9,8 @@ use crate::composite::{
 };
 use crate::fragment::DataSeat;
 use crate::ux::{
-    ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form, Select,
-    Tone,
+    ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form,
+    LinkButton, Select, Tone,
 };
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
@@ -399,7 +399,7 @@ fn editable_text_box_specimen() -> Markup {
 pub fn test_tab() -> Markup {
     let categories: &[(&str,&str,&str,&[&str])] = &[
 
-        ("tabs","Tabs","Tab Navigation",&["tabs"]), ("inputs","Inputs","Input Fields",&["input"]),
+        ("tabs","Tabs","Tab Navigation",&["tabs"]), ("inputs","Inputs","Input Fields",&["input","textarea"]),
         ("cards","Cards","Cards",&["card"]), ("badges","Badges","Badges",&["badge"]),
         ("checkboxes","Checkboxes","Checkboxes",&["checkbox"]), ("utilities","Utilities","Utility Components",&["plus-button","editable-field"]),
         ("visibility-system","Visibility System","Visibility System",&["visibility-toggle"]), ("calendar-time","Calendar & Time","Calendar & Time Picker",&["calendar","time-picker"]),
@@ -416,12 +416,13 @@ pub fn test_tab() -> Markup {
         ("utility-rows","Utility Rows","Utility Rows",&["utility-row"]),
         ("sub-tabs","Sub-tabs","In-place Sub-tabs",&["sub-tabs"]),
         ("segmented","Segmented Choices","Segmented Choices",&["segmented"]),
+        ("choice","Choice","Explained Choices",&["choice"]),
         ("switches","Switches","Switch Rows",&["switch"]), ("empty-states","Empty States","Empty States",&["empty-state"]),
         ("update-cards","Update Cards","Update Cards",&["update-card"]), ("usage-bars","Usage Bars","Usage Bars",&["usage-bar"]),
         ("block-gauge","Block Gauge","Block Gauge",&["block-gauge","role-mark"]),
     ];
     let chips=TabStrip{label:"Component showcase categories".into(),depth:TabDepth::Category,categories:true,tabs:categories.iter().enumerate().map(|(i,(id,name,_,_))|TabChoice{id:(*id).into(),label:(*name).into(),active:i==0}).collect()};
-    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","switches","empty-states","update-cards","usage-bars","block-gauge"];
+    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge"];
     let sections = html! {
         @for id in section_order {
             @let (_, _, heading, _) = categories.iter().find(|(key, _, _, _)| *key == id).expect("category");
@@ -494,7 +495,7 @@ pub fn test_tab() -> Markup {
             @for (label,tone,disabled) in [("Save",ButtonTone::Primary,false),("Cancel",ButtonTone::Secondary,false),("Remove",ButtonTone::Danger,false),("Upload Selected Files",ButtonTone::Primary,true)] {
                 (Button{text:label.into(),tone:Some(tone),disabled,button_type:true,..Button::default()})
             }
-            (Button { tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent") })
+            (Button { id: Some("test-tab-accent-button".into()), tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent") })
             (Button { tone: Some(ButtonTone::Accent), button_type: true, aria_pressed: Some(true), ..Button::new("Accent pressed") })
         }},words:vec![
             "A button is for one action, and its label names that action. The ones shown here are for looking at: pressing them does nothing.".into(),
@@ -519,6 +520,15 @@ pub fn test_tab() -> Markup {
             "On the Upload tab the × beside a file takes that upload off the list. In Admin Mode the × beside a blacklist entry takes it out of the list, and Submit saves the change. On the DHCP tab the › at the end of a device's row opens that device's details.".into(),
             "You will meet it on the Upload tab, and in Admin Mode on the DHCP tab.".into(),
         ]})
+        (Exhibit {
+            name: "Link button".into(),
+            admin: false,
+            piece: LinkButton {
+                tone: Some(ButtonTone::Secondary),
+                ..LinkButton::new("#test-tab-accent-button", "Jump to the Accent button")
+            }.render(),
+            words: vec!["A link can look like a button without submitting a form. This one jumps to the Accent button above.".into()],
+        })
         (Exhibit{name:"Key hints".into(),admin:true,piece:crate::review::KeyHints {
             label:"Keys on the Linker tab".into(), rows:vec![
                 [("h","up",true),("j/k","move",false),("l/Enter","open",false),("space","gather",false),("d","drop",true)].into_iter().map(|(key,word,button)| crate::review::KeyHint { key:key.into(), word:word.into(), button, seats:vec![] }).collect(),
