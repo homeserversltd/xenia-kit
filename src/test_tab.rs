@@ -8,7 +8,7 @@ use crate::composite::{
     Switch,
 };
 use crate::fragment::DataSeat;
-use crate::ux::{ActionRow, Card, CardBody, Dialog, DialogId, DialogSize, Form, Select};
+use crate::ux::{ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSeats, DialogSize, Form, Select};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -219,6 +219,62 @@ fn tabbed_manage_dialog_specimen() -> Markup {
         })
         (Dialog::new(id, "Additional tabs", DialogSize::Medium, tabs.render()))
     }
+}
+
+fn settings_dialog_specimen() -> Markup {
+    let id = DialogId::new("test-settings-dialog").expect("static settings dialog id");
+    let form = Form {
+        method_post: true,
+        action: Some("/test/settings-dialog".into()),
+        autocomplete: Some("off".into()),
+        body: html! {
+            div data-dialog-form-fields {
+                div { "Status: " (StatusMark::new(MarkTone::Idle, "Not configured")) }
+                (Input {
+                    label: Some("Profile name".into()),
+                    name: Some("profile_name".into()),
+                    kind: Some("text".into()),
+                    ..Input::default()
+                })
+                (Input {
+                    label: Some("Server address".into()),
+                    name: Some("server_address".into()),
+                    kind: Some("text".into()),
+                    ..Input::default()
+                })
+                (Input {
+                    label: Some("Password (optional)".into()),
+                    name: Some("password".into()),
+                    kind: Some("password".into()),
+                    autocomplete: Some("new-password".into()),
+                    ..Input::default()
+                })
+                (Checkbox {
+                    label: "Verify connection".into(),
+                    name: Some("verify_connection".into()),
+                    ..Checkbox::default()
+                })
+                div role="status" aria-live="polite" { "Example only. Nothing is sent or saved." }
+            }
+            // The sample action has no handler; a disabled submit also prevents implicit submission.
+            (ActionRow::new(
+                Button::dismiss("Cancel"),
+                Button { disabled: true, ..Button::new("Save") },
+            ))
+        },
+        ..Form::default()
+    };
+    let opener = Button {
+        crown_dialog_open: Some(id.clone()),
+        tone: Some(ButtonTone::Secondary),
+        ..Button::new("Open Settings Dialog")
+    };
+    let dialog = Dialog::new(id, "Settings Dialog", DialogSize::Medium, form.render())
+        .with_seats(DialogSeats {
+            dialog: vec![DataSeat::new("data-modal-sticky", None).expect("static sticky seat name")],
+            ..DialogSeats::default()
+        });
+    html! { div data-catalog-specimen="anatomy" { (opener) (dialog) } }
 }
 
 /// Render the complete Test tab from typed kit components.
@@ -452,6 +508,15 @@ pub fn test_tab() -> Markup {
                 "The window opens on your list of tabs. Add a tab shows two ways to add one: install a repository or connect a service that's already running.".into(),
                 "The visibility switch at the top of Add a tab applies whichever way you add a tab.".into(),
                 "The two tabs and the helper can be opened here. The Remove, Check, Add and Copy buttons are for display only.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Settings Dialog (mixed fields + optional secret)".into(),
+            admin: false,
+            piece: settings_dialog_specimen(),
+            words: vec![
+                "A settings dialog shows the current status above the fields you can change. This example has two text fields, a checkbox and an optional password that starts blank.".into(),
+                "Open the dialog and try sample values. Cancel closes it; Save is disabled because this example does not send or save anything.".into(),
             ],
         })
     });

@@ -368,6 +368,25 @@ body.crown-dialog-open { overflow: hidden; }
   .ui-action-row > button { width: 100%; }
 }
 
+/* A mixed-field form can keep its action row in the form, outside the fields' scroll area. */
+.crown-dialog__body:has(> form > [data-dialog-form-fields]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.crown-dialog__body > form:has(> [data-dialog-form-fields]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: .75rem;
+  min-width: 0;
+}
+.crown-dialog__body > form > [data-dialog-form-fields] {
+  display: grid;
+  align-content: start;
+  gap: .75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .ui-managed-rows {
   list-style: none;
   margin: 0;

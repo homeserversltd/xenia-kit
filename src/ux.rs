@@ -107,6 +107,8 @@ impl Hx {
 #[derive(Clone, Default)]
 pub struct Form {
     pub method_post: bool,
+    pub action: Option<String>,
+    pub autocomplete: Option<String>,
     pub hx: Hx,
     pub body: Markup,
     pub seats: Vec<crate::fragment::DataSeat>,
@@ -114,7 +116,8 @@ pub struct Form {
 impl Render for Form {
     fn render(&self) -> Markup {
         let form = html! {
-            form method=(if self.method_post { "post" } else { "get" }) {
+            form method=(if self.method_post { "post" } else { "get" })
+                action=[self.action.as_deref()] autocomplete=[self.autocomplete.as_deref()] {
                 (&self.body)
             }
         };
