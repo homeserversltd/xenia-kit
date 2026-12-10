@@ -504,9 +504,15 @@ pub fn test_tab() -> Markup {
             "You will meet it on the Upload tab, and in Admin Mode on the Backups, DHCP, Firewall, DNS and Admin tabs.".into(),
         ]})
         (Exhibit{name:"On/off switch".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
-            @for (label,checked) in [("Ad blocking",true),("Anonymize",false)] {
-                (Toggle{label:Some(label.into()),size:Some(Size::Medium),checked,..Toggle::default()})
-            }
+            (Toggle {
+                label: Some("Ad blocking".into()),
+                size: Some(Size::Medium),
+                checked: true,
+                seats: vec![DataSeat::new("data-test-toggle-label", None).expect("valid specimen seat")],
+                input_seats: vec![DataSeat::new("data-test-toggle-input", None).expect("valid specimen seat")],
+                ..Toggle::default()
+            })
+            (Toggle { label: Some("Anonymize".into()), size: Some(Size::Medium), ..Toggle::default() })
         }},words:vec![
             "A switch shows whether one thing is on or off. Press it to flip it. The ones shown here flip and change nothing else.".into(),
             "On the DNS tab, Ad blocking takes effect as soon as you press it. Encrypted DNS, further down the same tab, takes effect when you press Save resolver. On the DHCP tab, Anonymize hides device names and part of each ID tag on your screen, for screenshots; nothing changes on your network.".into(),

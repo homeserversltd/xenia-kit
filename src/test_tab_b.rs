@@ -16,7 +16,7 @@ use crate::{
     ux::{
         ActionRow, Button, ButtonTone, Dialog, DialogId, DialogSize, FileInput, Form, Hx, Input,
         ProgressBar, ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
-        SlotLifecycle, TextBox, TextBoxKind,
+        SlotLifecycle, TextBox, TextBoxKind, Toggle,
     },
 };
 
@@ -422,12 +422,14 @@ fn collapsible() -> Markup {
 }
 
 fn modals() -> Markup {
-    let [small, medium, large, full, form] = [
+    let [small, medium, large, full, form, stacked_parent_id, stacked_confirm_id] = [
         "test-small-modal",
         "ux-modal-demo-title-dialog", // `showcase::modal()` uses `ux-modal-demo-title`.
         "test-large-modal",
         "test-full-modal",
         "test-form-modal",
+        "test-stacked-parent-modal",
+        "test-stacked-confirm-modal",
     ]
     .map(|id| DialogId::new(id).expect("valid specimen dialog id"));
     let controls = ShowcaseRow {
@@ -438,6 +440,7 @@ fn modals() -> Markup {
                 (&large, "Open large modal", None),
                 (&full, "Open fullscreen modal", Some(Size::Large)),
                 (&form, "Open form modal", None),
+                (&stacked_parent_id, "Open stacked modal", None),
             ]
             .into_iter()
             .map(|(id, text, size)| {
@@ -501,6 +504,43 @@ fn modals() -> Markup {
         Button::dismiss("Cancel"),
         Button { form: Some(form_id.into()), ..Button::new("Save") },
     ));
+    let stacked_parent = Dialog::new(
+        stacked_parent_id,
+        "Stacked dialog",
+        DialogSize::Medium,
+        html! {
+            (Paragraph { text: "Change the sample setting, then open the PIN confirmation. Nothing is saved.".into() })
+            (Form {
+                class: Some("test-form-specimen".into()),
+                body: html! { (Toggle { label: Some("Include optional folders".into()), ..Toggle::default() }) },
+                ..Form::default()
+            })
+        },
+    ).with_action_row(ActionRow::new(
+        Button::dismiss("Close"),
+        Button {
+            crown_dialog_open: Some(stacked_confirm_id.clone()),
+            ..Button::new("Open PIN confirmation")
+        },
+    ));
+    let stacked_confirm = Dialog::new(
+        stacked_confirm_id,
+        "Confirm with a PIN",
+        DialogSize::Small,
+        html! {
+            (Paragraph { text: "Use sample digits, not a real PIN.".into() })
+            (Input {
+                label: Some("Sample PIN".into()),
+                kind: Some("password".into()),
+                autocomplete: Some("off".into()),
+                autofocus: true,
+                ..Input::default()
+            })
+        },
+    ).with_action_row(ActionRow::new(
+        Button::dismiss("Cancel"),
+        Button::dismiss("Confirm"),
+    ));
     let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
     let folders = FolderPicker {
         value: Some("/mnt/nas/vid-cap".into()),
@@ -550,6 +590,8 @@ fn modals() -> Markup {
         (readout)
         (specimen(full, "Fullscreen modal", DialogSize::Full))
         (form_dialog)
+        (stacked_parent)
+        (stacked_confirm)
         (item("Action row", actions.render()))
         (item("Folder picker modal", folders.render()))
         (item("Schedule modal", schedule_specimen))

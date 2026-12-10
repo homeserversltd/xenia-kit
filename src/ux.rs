@@ -111,6 +111,8 @@ pub struct Form {
     pub method_post: bool,
     pub action: Option<String>,
     pub autocomplete: Option<String>,
+    /// An optional layout class on the form element.
+    pub class: Option<String>,
     pub hx: Hx,
     pub body: Markup,
     pub seats: Vec<crate::fragment::DataSeat>,
@@ -124,7 +126,7 @@ impl Form {
 
     fn render_form(&self, id: Option<&str>, method: &str) -> Markup {
         let form = html! {
-            form id=[id] method=(method)
+            form id=[id] method=(method) class=[self.class.as_deref()]
                 action=[self.action.as_deref()] autocomplete=[self.autocomplete.as_deref()] {
                 (&self.body)
             }
@@ -692,12 +694,27 @@ pub struct Toggle {
     pub hx: Hx,
     /// Attributes on the outer label; `hx` applies to the checkbox input.
     pub seats: Vec<crate::fragment::DataSeat>,
+    /// Delegated attributes on the checkbox input itself.
+    pub input_seats: Vec<crate::fragment::DataSeat>,
 }
 control_renderer!(
     Toggle,
     s,
     {
-        crate::fragment::seat(html! {label class=(classes("ui-toggle",&[s.size.map(Size::name),s.disabled.then_some("disabled")])) {span class="ui-toggle__switch" {input class="ui-toggle__input" type="checkbox" name=[s.name.as_deref()] value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled] aria-label=[s.aria_label.as_deref()] data-ui-toggle[s.delegated];span class="ui-toggle__slider"{}} @if let Some(label)=&s.label {span class="ui-toggle__label"{(label)}}}}, &s.seats)
+        let input = crate::fragment::seat(html! {
+            input class="ui-toggle__input" type="checkbox" name=[s.name.as_deref()]
+                value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled]
+                aria-label=[s.aria_label.as_deref()] data-ui-toggle[s.delegated];
+        }, &s.input_seats);
+        crate::fragment::seat(html! {
+            label class=(classes("ui-toggle", &[s.size.map(Size::name), s.disabled.then_some("disabled")])) {
+                span class="ui-toggle__switch" {
+                    (input)
+                    span class="ui-toggle__slider" {}
+                }
+                @if let Some(label) = &s.label { span class="ui-toggle__label" { (label) } }
+            }
+        }, &s.seats)
     },
     "input"
 );

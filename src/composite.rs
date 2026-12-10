@@ -20,6 +20,10 @@ pub struct ChoiceOption {
     pub title: String,
     pub line: String,
     pub checked: bool,
+    /// Delegated attributes on this option's label.
+    pub seats: Vec<DataSeat>,
+    /// Delegated attributes on this option's radio input.
+    pub input_seats: Vec<DataSeat>,
 }
 
 /// An in-flow explained choice list backed by native radio controls.
@@ -45,12 +49,17 @@ impl Render for Choice {
                 }
                 div class="ui-choice__list" role="radiogroup" aria-label=(&self.label) {
                     @for (index, option) in self.options.iter().enumerate() {
-                        label class="ui-choice__option" {
-                            input class="ui-choice__input" type="radio" name=(&self.name) value=(&option.value) checked[selected == Some(index)];
-                            i class=(format!("ui-choice__icon fas {}", option.icon)) aria-hidden="true" {}
-                            span class="ui-choice__title" { (&option.title) }
-                            span class="ui-choice__line" { (&option.line) }
-                        }
+                        (crate::fragment::seat(html! {
+                            label class="ui-choice__option" {
+                                (crate::fragment::seat(html! {
+                                    input class="ui-choice__input" type="radio" name=(&self.name)
+                                        value=(&option.value) checked[selected == Some(index)];
+                                }, &option.input_seats))
+                                i class=(format!("ui-choice__icon fas {}", option.icon)) aria-hidden="true" {}
+                                span class="ui-choice__title" { (&option.title) }
+                                span class="ui-choice__line" { (&option.line) }
+                            }
+                        }, &option.seats))
                     }
                 }
             }

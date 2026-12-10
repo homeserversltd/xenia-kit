@@ -228,6 +228,8 @@ fn choice() -> Markup {
                 title: "Automatic".into(),
                 line: "Check for updates every day.".into(),
                 checked: true,
+                seats: vec![DataSeat::new("data-test-choice-option", None).expect("valid specimen seat")],
+                input_seats: vec![DataSeat::new("data-test-choice-input", None).expect("valid specimen seat")],
             },
             ChoiceOption {
                 value: "manual".into(),

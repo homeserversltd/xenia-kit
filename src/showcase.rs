@@ -1099,6 +1099,7 @@ pub fn toggle() -> Markup {
                 delegated,
                 hx: Hx::default(),
                 seats: Vec::new(),
+                input_seats: Vec::new(),
             }
         };
     rendered(vec![
