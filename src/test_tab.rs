@@ -495,7 +495,7 @@ pub fn test_tab() -> Markup {
                 (Button{text:label.into(),tone:Some(tone),disabled,button_type:true,..Button::default()})
             }
             (Button { tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent") })
-            ({ let mut pressed = Button { tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent pressed") }.render(); pressed.0.insert_str(pressed.0.find('>').unwrap(), " aria-pressed=\"true\""); pressed })
+            (Button { tone: Some(ButtonTone::Accent), button_type: true, aria_pressed: Some(true), ..Button::new("Accent pressed") })
         }},words:vec![
             "A button is for one action, and its label names that action. The ones shown here are for looking at: pressing them does nothing.".into(),
             "A filled button is the main action where it stands, such as Save, Apply or Upload Selected Files. An outlined button is a lesser action, such as Cancel, Refresh or Check for updates. Red marks an action to think twice about, such as Remove this name or Unpin. Not every button that removes something is red, so read the label.".into(),
@@ -512,8 +512,8 @@ pub fn test_tab() -> Markup {
             "In Admin Mode you will meet it on the DNS and DHCP tabs.".into(),
         ]})
         (Exhibit{name:"Icon button".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
-            (IconButton{icon:Icon::Text("×"),size:Size::Small,shape:Shape::Circle,label:"Remove upload".into(),disabled:false,ghost:true,danger:true,hx:Default::default()})
-            (IconButton{icon:Icon::Text("›"),size:Size::Large,shape:Shape::Square,label:"Device details".into(),disabled:false,ghost:true,danger:false,hx:Default::default()})
+            (IconButton{icon:Icon::Text("×"),size:Size::Small,shape:Shape::Circle,label:"Remove upload".into(),disabled:false,ghost:true,danger:true,hx:Default::default(),seats:Vec::new()})
+            (IconButton{icon:Icon::Text("›"),size:Size::Large,shape:Shape::Square,label:"Device details".into(),disabled:false,ghost:true,danger:false,hx:Default::default(),seats:Vec::new()})
         }},words:vec![
             "An icon button is a button that shows a symbol and no words. The ones shown here do nothing.".into(),
             "On the Upload tab the × beside a file takes that upload off the list. In Admin Mode the × beside a blacklist entry takes it out of the list, and Submit saves the change. On the DHCP tab the › at the end of a device's row opens that device's details.".into(),
@@ -541,7 +541,7 @@ pub fn test_tab() -> Markup {
         ]})
         (Exhibit{name:"Loading spinner".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
             @for (size,label) in [(Size::Medium,"Loading network activity"),(Size::Small,"Loading")] {
-                (LoadingSpinner{size,label:Some(label.into()),inline:true,hidden:false,hx:Default::default()})
+                (LoadingSpinner{size,label:Some(label.into()),inline:true,hidden:false,hx:Default::default(),seats:Vec::new()})
             }
         }},words:vec![
             "A spinner is a small turning ring. It means the site is fetching or doing something and is not finished yet.".into(),
@@ -737,7 +737,7 @@ pub fn test_tab() -> Markup {
         div class="ui-exhibit__variants" {
             button type="button" data-explain-part="sample-button" { "Save" }
             label data-explain-part="sample-switch" { input type="checkbox"; "Automatic health checks" }
-            span data-explain-part="sample-spinner" { (LoadingSpinner { size:Size::Medium, label:Some("Loading".into()), inline:true, hidden:false, hx:Default::default() }) }
+            span data-explain-part="sample-spinner" { (LoadingSpinner { size:Size::Medium, label:Some("Loading".into()), inline:true, hidden:false, hx:Default::default(), seats:Vec::new() }) }
             div data-explain-part="sample-toast" { (VisibleToast { kind:ToastKind::Success, message:"Settings saved".into() }.render_inert()) }
         }
         (crate::composite::ExplainCards { name:"explain-cards-demo".into(), cards:vec![

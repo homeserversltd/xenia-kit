@@ -18,6 +18,7 @@ fn sample_badge(text: &str, tone: Option<Tone>, size: Option<Size>) -> Badge {
         pill: false,
         outline: false,
         hx: Hx::default(),
+        seats: Vec::new(),
     }
 }
 
@@ -49,6 +50,7 @@ fn sample_progress(
         styled_labels,
         default_fill,
         hx: Hx::default(),
+        seats: Vec::new(),
     }
 }
 
@@ -105,6 +107,7 @@ pub fn breadcrumbs() -> Markup {
         ],
         delegated: true,
         hx: Hx::default(),
+        seats: Vec::new(),
     }
     .render()])
 }
@@ -261,6 +264,7 @@ pub fn checkbox() -> Markup {
         disabled,
         delegated,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make("Checked checkbox", None, true, false, true).render(),
@@ -283,6 +287,7 @@ pub fn collapsible() -> Markup {
         open,
         delegated,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make(
@@ -383,6 +388,7 @@ pub fn icon_button() -> Markup {
         ghost: false,
         danger: false,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make(
@@ -502,6 +508,7 @@ pub fn loading_spinner() -> Markup {
         inline,
         hidden,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make(Size::Small, Some("Small loading spinner"), false, false).render(),
@@ -838,6 +845,7 @@ pub fn slider() -> Markup {
         disabled,
         dhcp_boundary,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make(0, 100, 50, None, false, false).render(),
@@ -894,6 +902,7 @@ pub fn tabs() -> Markup {
         Tabs {
             tabs,
             hx: Hx::default(),
+            seats: Vec::new(),
         }
         .render()
     };
@@ -1052,10 +1061,11 @@ pub fn text_box() -> Markup {
                 kind: TextBoxKind::Log, title: Some("System Logs".into()),
                 content: "[2025-12-08 18:53:57] [INFO] Starting reinstallation of legacy installer tab: testTab\n[2025-12-08 18:55:28] [INFO] Legacy installer tab 'testTab' reinstalled successfully".into(),
                 empty: false, copy_label: Some("Copy".into()), refresh_label: Some("Refresh".into()), delegated: true, hx: Hx::default(),
+                seats: Vec::new(),
             }.render(),
-            TextBox { kind: TextBoxKind::Code, title: None, content: "function calculateTotal(items) { return items.reduce((sum, item) => sum + (item.price * item.quantity), 0); }".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default() }.render(),
-            TextBox { kind: TextBoxKind::Terminal, title: None, content: "$ npm install -g serve\n$ serve -s build".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default() }.render(),
-            TextBox { kind: TextBoxKind::Log, title: None, content: "No log entries yet. Logs will appear here when available.".into(), empty: true, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default() }.render(),
+            TextBox { kind: TextBoxKind::Code, title: None, content: "function calculateTotal(items) { return items.reduce((sum, item) => sum + (item.price * item.quantity), 0); }".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
+            TextBox { kind: TextBoxKind::Terminal, title: None, content: "$ npm install -g serve\n$ serve -s build".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
+            TextBox { kind: TextBoxKind::Log, title: None, content: "No log entries yet. Logs will appear here when available.".into(), empty: true, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
         ])
 }
 
@@ -1159,6 +1169,7 @@ pub fn visibility_toggle() -> Markup {
         label: label.into(),
         tab_column: false,
         hx: Hx::default(),
+        seats: Vec::new(),
     };
     rendered(vec![
         make(true, Some(Size::Small), "Hide small specimen").render(),

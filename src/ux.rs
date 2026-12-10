@@ -310,6 +310,7 @@ pub struct Badge {
     pub pill: bool,
     pub outline: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 impl Badge {
     pub fn new(text: impl Into<String>) -> Self {
@@ -320,12 +321,14 @@ impl Badge {
     }
 }
 renderer!(Badge, s, {
-    html! {span class=(classes("ui-badge",&[s.tone.map(Tone::name),s.size.map(Size::name),s.pill.then_some("pill"),s.outline.then_some("outline")])){(&s.text)}}
+    crate::fragment::seat(html! {span class=(classes("ui-badge",&[s.tone.map(Tone::name),s.size.map(Size::name),s.pill.then_some("pill"),s.outline.then_some("outline")])){(&s.text)}}, &s.seats)
 });
 
 #[derive(Clone, Default)]
 pub struct Button {
     pub text: String,
+    pub id: Option<String>,
+    pub title: Option<String>,
     pub tone: Option<ButtonTone>,
     pub size: Option<Size>,
     pub loading: bool,
@@ -334,11 +337,16 @@ pub struct Button {
     pub right_icon: Option<String>,
     pub button_type: bool,
     pub modal_open: Option<String>,
+    /// Use at most one of the crown, schedule, and folder-picker openers per button.
     pub crown_dialog_open: Option<DialogId>,
+    pub schedule_modal_open: Option<DialogId>,
+    pub folder_picker_open: Option<DialogId>,
     pub modal_dismiss: bool,
     pub interaction_result: Option<String>,
     pub aria_label: Option<String>,
+    pub aria_pressed: Option<bool>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 impl Button {
     pub fn new(text: impl Into<String>) -> Self {
@@ -354,11 +362,25 @@ impl Button {
     }
 }
 renderer!(Button, s, {
-    html! {button type=[(s.button_type || s.crown_dialog_open.is_some() || s.modal_dismiss).then_some("button")] class=(classes("ui-button",&[s.tone.map(ButtonTone::name),s.loading.then_some("loading"),s.size.map(Size::name)])) aria-busy=[s.loading.then_some("true")] aria-label=[s.aria_label.as_deref()] disabled[s.disabled] data-ux-modal-open=[s.modal_open.as_deref()] data-crown-dialog-open=[s.crown_dialog_open.as_ref().map(DialogId::as_str)] data-modal-dismiss[s.modal_dismiss] data-interaction-result=[s.interaction_result.as_deref()] {
-        @if let Some(icon)=&s.left_icon {span class="ui-button__icon ui-button__icon--left" {(icon)}}
-        (&s.text)
-        @if let Some(icon)=&s.right_icon {" " span class="ui-button__icon ui-button__icon--right" {(icon)}}
-    }}
+    let schedule = s.schedule_modal_open.as_ref().map(DialogId::as_str);
+    let folder = s.folder_picker_open.as_ref().map(DialogId::as_str);
+    let crown = s.crown_dialog_open.as_ref().map(DialogId::as_str);
+    let dialog = schedule.or(folder).or(crown);
+    crate::fragment::seat(html! {
+        button type=[(s.button_type || dialog.is_some() || s.modal_dismiss).then_some("button")]
+            id=[s.id.as_deref()] title=[s.title.as_deref()]
+            class=(classes("ui-button", &[s.tone.map(ButtonTone::name), s.loading.then_some("loading"), s.size.map(Size::name)]))
+            aria-busy=[s.loading.then_some("true")] aria-label=[s.aria_label.as_deref()]
+            aria-pressed=[s.aria_pressed.map(|pressed| if pressed { "true" } else { "false" })]
+            aria-haspopup=[dialog.map(|_| "dialog")] aria-controls=[dialog]
+            disabled[s.disabled] data-ux-modal-open=[s.modal_open.as_deref()]
+            data-crown-dialog-open=[crown] data-schedule-modal-open=[schedule] data-folder-picker-open=[folder]
+            data-modal-dismiss[s.modal_dismiss] data-interaction-result=[s.interaction_result.as_deref()] {
+            @if let Some(icon)=&s.left_icon {span class="ui-button__icon ui-button__icon--left" {(icon)}}
+            (&s.text)
+            @if let Some(icon)=&s.right_icon {" " span class="ui-button__icon ui-button__icon--right" {(icon)}}
+        }
+    }, &s.seats)
 });
 
 /// Delegated data attributes for the row and its two actions.
@@ -515,6 +537,7 @@ pub struct Card {
     pub body_wrapper: bool,
     pub state: Option<CardState>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Card, s, {
     let class = classes(
@@ -525,7 +548,7 @@ renderer!(Card, s, {
             CardState::Error => "error",
         })],
     );
-    if matches!(s.state, Some(CardState::Clickable)) {
+    let body = if matches!(s.state, Some(CardState::Clickable)) {
         html! {button class=(class){(&s.body)}}
     } else {
         html! {div class=(class){
@@ -538,7 +561,8 @@ renderer!(Card, s, {
             @if s.body_wrapper || s.header.is_some() || !s.header_badges.is_empty() || !s.footer.is_empty(){div class="ui-card__body"{(&s.body)}}@else{(&s.body)}
             @if !s.footer.is_empty(){div class="ui-card__footer"{@for action in &s.footer{(action)}}}
         }}
-    }
+    };
+    crate::fragment::seat(body, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct Toggle {
@@ -551,12 +575,14 @@ pub struct Toggle {
     pub aria_label: Option<String>,
     pub delegated: bool,
     pub hx: Hx,
+    /// Attributes on the outer label; `hx` applies to the checkbox input.
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 control_renderer!(
     Toggle,
     s,
     {
-        html! {label class=(classes("ui-toggle",&[s.size.map(Size::name),s.disabled.then_some("disabled")])) {span class="ui-toggle__switch" {input class="ui-toggle__input" type="checkbox" name=[s.name.as_deref()] value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled] aria-label=[s.aria_label.as_deref()] data-ui-toggle[s.delegated];span class="ui-toggle__slider"{}} @if let Some(label)=&s.label {span class="ui-toggle__label"{(label)}}}}
+        crate::fragment::seat(html! {label class=(classes("ui-toggle",&[s.size.map(Size::name),s.disabled.then_some("disabled")])) {span class="ui-toggle__switch" {input class="ui-toggle__input" type="checkbox" name=[s.name.as_deref()] value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled] aria-label=[s.aria_label.as_deref()] data-ui-toggle[s.delegated];span class="ui-toggle__slider"{}} @if let Some(label)=&s.label {span class="ui-toggle__label"{(label)}}}}, &s.seats)
     },
     "input"
 );
@@ -599,10 +625,11 @@ pub struct Table {
     /// The column and direction already reflected in `rows`, if any.
     pub initial_sort: Option<(usize, SortDir)>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Table, s, {
     let sortable = (0..s.headers.len()).any(|idx| !s.unsortable_columns.contains(&idx));
-    html! {
+    crate::fragment::seat(html! {
         div class="ui-table-container" {
             table class="ui-table" data-ui-sortable-table[sortable] {
                 thead {
@@ -632,7 +659,7 @@ renderer!(Table, s, {
                 }
             }
         }
-    }
+    }, &s.seats)
 });
 
 #[derive(Clone, Default)]
@@ -645,12 +672,14 @@ pub struct Checkbox {
     pub disabled: bool,
     pub delegated: bool,
     pub hx: Hx,
+    /// Attributes on the outer label; `hx` applies to the checkbox input.
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 control_renderer!(
     Checkbox,
     s,
     {
-        html! {label class=(classes("ui-checkbox",&[s.size.map(Size::name)])){input type="checkbox" name=[s.name.as_deref()] value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled] data-ui-checkbox[s.delegated];(&s.label)}}
+        crate::fragment::seat(html! {label class=(classes("ui-checkbox",&[s.size.map(Size::name)])){input type="checkbox" name=[s.name.as_deref()] value=[s.value.as_deref()] checked[s.checked] disabled[s.disabled] data-ui-checkbox[s.delegated];(&s.label)}}, &s.seats)
     },
     "input"
 );
@@ -662,9 +691,10 @@ pub struct Collapsible {
     pub open: bool,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Collapsible, s, {
-    html! {details class="collapsible" open[s.open] data-ui-collapsible[s.delegated]{summary{(&s.summary)}@if s.preformatted{pre{(&s.content)}}@else{p{(&s.content)}}}}
+    crate::fragment::seat(html! {details class="collapsible" open[s.open] data-ui-collapsible[s.delegated]{summary{(&s.summary)}@if s.preformatted{pre{(&s.content)}}@else{p{(&s.content)}}}}, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct EditableField {
@@ -799,9 +829,10 @@ pub struct IconButton {
     pub ghost: bool,
     pub danger: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(IconButton, s, {
-    html! {button type="button" class=(classes("ui-icon-button",&[Some(s.size.name()),Some(match s.shape{Shape::Square=>"square",Shape::Circle=>"circle"}),s.ghost.then_some("ghost"),s.danger.then_some("danger")])) disabled[s.disabled] aria-label=(&s.label){@match s.icon { Icon::Text(text) => { (text) }, _ => { i class=(s.icon.class()) aria-hidden="true"{} } }}}
+    crate::fragment::seat(html! {button type="button" class=(classes("ui-icon-button",&[Some(s.size.name()),Some(match s.shape{Shape::Square=>"square",Shape::Circle=>"circle"}),s.ghost.then_some("ghost"),s.danger.then_some("danger")])) disabled[s.disabled] aria-label=(&s.label){@match s.icon { Icon::Text(text) => { (text) }, _ => { i class=(s.icon.class()) aria-hidden="true"{} } }}}, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct VisibilityToggle {
@@ -810,6 +841,7 @@ pub struct VisibilityToggle {
     pub label: String,
     pub tab_column: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(VisibilityToggle, s, {
     let mut class = classes(
@@ -822,7 +854,7 @@ renderer!(VisibilityToggle, s, {
     if s.tab_column {
         class = format!("ui-tab__visibility-toggle {class}");
     }
-    html! {button type="button" class=(class) data-ui-visibility-toggle data-visible=(s.visible.to_string()) aria-pressed=(s.visible.to_string()) aria-label=(&s.label){i class=(if s.visible{"fas fa-eye"}else{"fas fa-eye-slash"}) aria-hidden="true"{}}}
+    crate::fragment::seat(html! {button type="button" class=(class) data-ui-visibility-toggle data-visible=(s.visible.to_string()) aria-pressed=(s.visible.to_string()) aria-label=(&s.label){i class=(if s.visible{"fas fa-eye"}else{"fas fa-eye-slash"}) aria-hidden="true"{}}}, &s.seats)
 });
 #[derive(Clone)]
 pub struct LoadingSpinner {
@@ -831,14 +863,16 @@ pub struct LoadingSpinner {
     pub inline: bool,
     pub hidden: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(LoadingSpinner, s, {
     let class = format!("loading-spinner {}", s.size.name());
-    if s.inline {
+    let body = if s.inline {
         html! {span class=(class) role=[(!s.hidden).then_some("progressbar")] aria-label=[s.label.as_deref()] aria-hidden=[s.hidden.then_some("true")] {}}
     } else {
         html! {div class=(class) role=[(!s.hidden).then_some("progressbar")] aria-label=[s.label.as_deref()] aria-hidden=[s.hidden.then_some("true")] {}}
-    }
+    };
+    crate::fragment::seat(body, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct TimePicker {
@@ -846,9 +880,10 @@ pub struct TimePicker {
     pub disabled: bool,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(TimePicker, s, {
-    html! {input class="time-picker" type=[(!s.disabled).then_some("time")] value=(&s.value) disabled[s.disabled] data-ui-time-picker[s.delegated];}
+    crate::fragment::seat(html! {input class="time-picker" type=[(!s.disabled).then_some("time")] value=(&s.value) disabled[s.disabled] data-ui-time-picker[s.delegated];}, &s.seats)
 });
 #[derive(Clone)]
 pub struct Breadcrumb {
@@ -862,9 +897,10 @@ pub struct Breadcrumbs {
     pub items: Vec<Breadcrumb>,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Breadcrumbs, s, {
-    html! {nav class="ui-breadcrumbs" data-test-upload-breadcrumbs[s.delegated] aria-label=(&s.label){@for (i,item) in s.items.iter().enumerate(){@if i>0{span class="ui-breadcrumbs__separator"{" / "}}button type="button" class=(if item.current{"ui-breadcrumbs__item ui-breadcrumbs__item--current"}else{"ui-breadcrumbs__item"}) data-test-breadcrumb-path=(&item.path) aria-current=[item.current.then_some("page")]{(&item.text)}}}}
+    crate::fragment::seat(html! {nav class="ui-breadcrumbs" data-test-upload-breadcrumbs[s.delegated] aria-label=(&s.label){@for (i,item) in s.items.iter().enumerate(){@if i>0{span class="ui-breadcrumbs__separator"{" / "}}button type="button" class=(if item.current{"ui-breadcrumbs__item ui-breadcrumbs__item--current"}else{"ui-breadcrumbs__item"}) data-test-breadcrumb-path=(&item.path) aria-current=[item.current.then_some("page")]{(&item.text)}}}}, &s.seats)
 });
 #[derive(Clone)]
 pub enum CalendarMode {
@@ -930,6 +966,7 @@ pub struct Slider {
     pub disabled: bool,
     pub dhcp_boundary: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Slider, s, {
     let percent = if s.max <= s.min {
@@ -941,7 +978,7 @@ renderer!(Slider, s, {
         .trim_end_matches('0')
         .trim_end_matches('.')
         .to_string();
-    html! {div class="ui-slider__container"{div class="ui-slider__track"{}div class="ui-slider__fill" data-slider-fill style=(format!("width:{pct}%")){}input class="ui-slider__input" type="range" min=(s.min) max=(s.max) step=[s.step] value=(s.value) data-ui-slider disabled[s.disabled] data-dhcp-example-boundary[s.dhcp_boundary];}}
+    crate::fragment::seat(html! {div class="ui-slider__container"{div class="ui-slider__track"{}div class="ui-slider__fill" data-slider-fill style=(format!("width:{pct}%")){}input class="ui-slider__input" type="range" min=(s.min) max=(s.max) step=[s.step] value=(s.value) data-ui-slider disabled[s.disabled] data-dhcp-example-boundary[s.dhcp_boundary];}}, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct FileInput {
@@ -955,13 +992,14 @@ pub struct FileInput {
     pub error: Option<String>,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(FileInput, s, {
-    html! {label class="ui-file-input" data-test-file-input[s.delegated]{span class="ui-file-input__label"{(&s.label)}span class="ui-file-input__controls"{
+    crate::fragment::seat(html! {label class="ui-file-input" data-test-file-input[s.delegated]{span class="ui-file-input__label"{(&s.label)}span class="ui-file-input__controls"{
     @if !s.disabled && s.error.is_none(){input class="ui-file-input__input" type="file" multiple[s.multiple] data-ui-file-input[s.delegated] aria-label=(&s.input_label);}
     button type="button" class="ui-button ui-file-input__button" disabled[s.disabled || s.error.is_some()]{(&s.button)}
     input class=(if s.error.is_some(){"ui-file-input__display ui-input--error"}else if s.disabled{"ui-file-input__display"}else{"ui-file-input__display ui-file-input__display--medium"}) value=(&s.display) data-file-input-label[s.delegated] aria-invalid=[s.error.as_ref().map(|_|"true")] readonly[!s.disabled] disabled[s.disabled] aria-label=(&s.display_label);
-    }@if let Some(error)=&s.error{span class="error-message"{(error)}}}}
+    }@if let Some(error)=&s.error{span class="error-message"{(error)}}}}, &s.seats)
 });
 #[derive(Clone, Copy)]
 pub enum ProgressKind {
@@ -1000,6 +1038,7 @@ pub struct ProgressBar {
     pub styled_labels: bool,
     pub default_fill: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(ProgressBar, s, {
     let fill = if s.kind.meter() {
@@ -1010,7 +1049,7 @@ renderer!(ProgressBar, s, {
             &[s.default_fill.then_some("default")],
         )
     };
-    html! {div class=(classes("ui-progress-bar",&[Some(s.kind.name()),s.value.is_none().then_some("indeterminate")])){div class="ui-progress-bar__labels"{span class=[s.styled_labels.then_some("ui-progress-bar__label")]{(&s.label)}@if let Some(right)=&s.right{span class=[s.styled_labels.then_some("ui-progress-bar__label-right")]{(right)}}}div class="ui-progress-bar__container" role=(if s.kind.meter(){"meter"}else{"progressbar"}) aria-label=(&s.aria_label) aria-valuemin=[s.value.map(|_|0)] aria-valuemax=[s.value.map(|_|100)] aria-valuenow=[s.value]{div class=(fill) style=[s.value.map(|v|format!("width:{}%",v.min(100)))]{@if let Some(text)=&s.fill_text{span class="ui-progress-bar__text"{(text)}}}}}}
+    crate::fragment::seat(html! {div class=(classes("ui-progress-bar",&[Some(s.kind.name()),s.value.is_none().then_some("indeterminate")])){div class="ui-progress-bar__labels"{span class=[s.styled_labels.then_some("ui-progress-bar__label")]{(&s.label)}@if let Some(right)=&s.right{span class=[s.styled_labels.then_some("ui-progress-bar__label-right")]{(right)}}}div class="ui-progress-bar__container" role=(if s.kind.meter(){"meter"}else{"progressbar"}) aria-label=(&s.aria_label) aria-valuemin=[s.value.map(|_|0)] aria-valuemax=[s.value.map(|_|100)] aria-valuenow=[s.value]{div class=(fill) style=[s.value.map(|v|format!("width:{}%",v.min(100)))]{@if let Some(text)=&s.fill_text{span class="ui-progress-bar__text"{(text)}}}}}}, &s.seats)
 });
 #[derive(Clone)]
 pub enum RowKind {
@@ -1086,12 +1125,13 @@ pub struct TextBox {
     pub refresh_label: Option<String>,
     pub delegated: bool,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(TextBox, s, {
-    html! {div class=(format!("ui-text-box ui-text-box--{} ui-text-box--monospace",match s.kind{TextBoxKind::Log=>"log",TextBoxKind::Code=>"code",TextBoxKind::Terminal=>"terminal"})){
+    crate::fragment::seat(html! {div class=(format!("ui-text-box ui-text-box--{} ui-text-box--monospace",match s.kind{TextBoxKind::Log=>"log",TextBoxKind::Code=>"code",TextBoxKind::Terminal=>"terminal"})){
         @if let Some(title)=&s.title{header class="ui-text-box__header"{span class="ui-text-box__header-title"{(title)}span class="ui-text-box__header-actions"{@if let Some(label)=&s.copy_label{button class="ui-button ui-button--small" data-copy-textbox{(label)}}@if let Some(label)=&s.refresh_label{button class="ui-button ui-button--secondary ui-button--small" data-refresh-log{(label)}}}}}
         div class="ui-text-box__container"{@if s.empty{div class="ui-text-box__content"{em{(&s.content)}}}@else{pre class="ui-text-box__content" data-log-content[s.delegated]{(&s.content)}}}
-    }}
+    }}, &s.seats)
 });
 
 /// A monospace editor with an optional Copy control for the caller to bind.
@@ -1170,6 +1210,7 @@ pub struct Tab {
     pub starred: Option<bool>,
     pub star_label: Option<String>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 impl Tab {
     fn content(&self) -> Markup {
@@ -1190,7 +1231,7 @@ renderer!(Tab, s, {
     if let Some(size) = s.size {
         class.push_str(&format!(" ui-tab--{}", size.name()));
     }
-    if s.hidden || s.admin_only || s.visibility.is_some() || s.starred.is_some() {
+    let body = if s.hidden || s.admin_only || s.visibility.is_some() || s.starred.is_some() {
         html! {div class=(class) data-visibility-specimen[s.visibility.is_some() && s.starred.is_none()] data-visible=[s.visibility.as_ref().filter(|_|s.starred.is_none()).map(|v|v.visible.to_string())] data-has-both-icons=[(s.visibility.is_some() && s.starred.is_some()).then_some("true")]{
             @if let Some(visibility)=&s.visibility{div class="ui-tab__visibility-column"{(visibility)}}
             (s.content())
@@ -1198,15 +1239,17 @@ renderer!(Tab, s, {
         }}
     } else {
         html! {button type="button" class=(class) disabled[s.disabled]{(s.content())}}
-    }
+    };
+    crate::fragment::seat(body, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct Tabs {
     pub tabs: Vec<Tab>,
     pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(Tabs, s, {
-    html! {div class="ui-tab-group"{@for tab in &s.tabs{(tab)}}}
+    crate::fragment::seat(html! {div class="ui-tab-group"{@for tab in &s.tabs{(tab)}}}, &s.seats)
 });
 
 #[derive(Clone, Copy, Debug)]

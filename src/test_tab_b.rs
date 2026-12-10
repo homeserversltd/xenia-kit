@@ -41,6 +41,7 @@ fn slider(min: i64, max: i64, value: i64, step: Option<u64>, disabled: bool, dhc
         disabled,
         dhcp_boundary: dhcp,
         hx: Hx::default(),
+        seats: Vec::new(),
     }
     .render()
 }
@@ -65,6 +66,7 @@ fn progress(
         styled_labels,
         default_fill,
         hx: Hx::default(),
+        seats: Vec::new(),
     }
     .render()
 }
@@ -298,6 +300,7 @@ fn textbox() -> Markup {
                 refresh_label: Some("Refresh".into()),
                 delegated: true,
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
             .render(),
         ),
@@ -312,6 +315,7 @@ fn textbox() -> Markup {
                 refresh_label: None,
                 delegated: false,
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
             .render(),
         ),
@@ -326,6 +330,7 @@ fn textbox() -> Markup {
                 refresh_label: None,
                 delegated: false,
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
             .render(),
         ),
@@ -340,6 +345,7 @@ fn textbox() -> Markup {
                 refresh_label: None,
                 delegated: false,
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
             .render(),
         ),
@@ -473,11 +479,11 @@ fn modals() -> Markup {
                 input class="ui-input" type="text" id=(schedule_input) value=(schedule_start) readonly;
             }
             div {
-                button class="ui-button ui-button--secondary" type="button"
-                    data-schedule-modal-open=(schedule.id.as_str())
-                    aria-haspopup="dialog" aria-controls=(schedule.id.as_str()) {
-                    "Change schedule"
-                }
+                (Button {
+                    tone: Some(ButtonTone::Secondary),
+                    schedule_modal_open: Some(schedule.id.clone()),
+                    ..Button::new("Change schedule")
+                })
             }
         }
         (schedule)

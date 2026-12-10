@@ -83,7 +83,7 @@ impl Render for PathLine {
                 ul class="ui-path-line__items" {
                     @for item in &self.pocket {
                         li { span { (&item.path) }
-                            (seat(IconButton { icon:Icon::Text("×"), size:Size::Small, shape:Shape::Circle, label:format!("Remove {} from the pocket", item.path), disabled:false, ghost:true, danger:false, hx:Default::default() }.render(), &item.seats))
+                            (seat(IconButton { icon:Icon::Text("×"), size:Size::Small, shape:Shape::Circle, label:format!("Remove {} from the pocket", item.path), disabled:false, ghost:true, danger:false, hx:Default::default(), seats:Vec::new() }.render(), &item.seats))
                         }
                     }
                 }

@@ -562,7 +562,7 @@ impl Render for DetailSheet {
                     @if let Some(role) = &self.role { (seat(role.render(), &self.seats.role)) }
                     @if let Some(label) = &self.close_label {
                         span class="ui-detail-sheet__close" {
-                            (seat(IconButton { icon: Icon::Text("×"), size: Size::Small, shape: Shape::Square, label: label.clone(), disabled: false, ghost: true, danger: false, hx: Default::default() }.render(), &self.seats.close))
+                            (seat(IconButton { icon: Icon::Text("×"), size: Size::Small, shape: Shape::Square, label: label.clone(), disabled: false, ghost: true, danger: false, hx: Default::default(), seats: Vec::new() }.render(), &self.seats.close))
                         }
                     }
                 }
@@ -1850,6 +1850,7 @@ impl Render for UpdateSafeBreaker {
             ghost: true,
             danger: false,
             hx: Default::default(),
+            seats: Vec::new(),
         };
         seat(html! {
             section class="ui-update-safe-breaker" data-safe-mode=(self.mode.as_str()) aria-label="Safe mode" {
