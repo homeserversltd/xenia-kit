@@ -10,7 +10,7 @@ use crate::composite::{
 use crate::fragment::DataSeat;
 use crate::ux::{
     ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form,
-    LinkButton, Select, Tone,
+    IndicatorChip, IndicatorState, LinkButton, Select, Tone,
 };
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
@@ -541,6 +541,40 @@ pub fn test_tab() -> Markup {
         ]})
     });
     let messages=room("messages",false,html! {
+        (Exhibit {
+            name: "Indicator chips".into(),
+            admin: false,
+            piece: html! {
+                div class="status-indicators" role="group" aria-label="Sample indicator states" {
+                    @for (state, label) in [
+                        (IndicatorState::Ok, "OK"),
+                        (IndicatorState::Warn, "Warning"),
+                        (IndicatorState::Error, "Error"),
+                        (IndicatorState::Loading, "Loading"),
+                    ] {
+                        (IndicatorChip {
+                            state: Some(state),
+                            title: Some(label.into()),
+                            aria_label: format!("Sample service: {label}"),
+                            icon: html! {
+                                svg class="indicator-icon indicator-icon-plug" viewBox="0 0 18 18" aria-hidden="true" {
+                                    circle cx="9" cy="9" r="6";
+                                }
+                                svg class="indicator-icon indicator-icon-spinner" viewBox="0 0 18 18" aria-hidden="true" {
+                                    path d="M9 2a7 7 0 1 0 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round";
+                                }
+                            },
+                            badge: Some(html! { span { (label) } }),
+                            ..IndicatorChip::default()
+                        })
+                    }
+                }
+            },
+            words: vec![
+                "The buttons in the top bar show a service's status. The ring spins while the status is loading.".into(),
+                "In the top bar, pressing an indicator opens its details. These examples only show the four states.".into(),
+            ],
+        })
         (Exhibit{name:"Toast".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
             (VisibleToast{kind:ToastKind::Success,message:"Successfully uploaded 2 file(s)".into()}.render_inert())
             (VisibleToast{kind:ToastKind::Warning,message:"Uploaded 2 file(s), 1 failed".into()}.render_inert())

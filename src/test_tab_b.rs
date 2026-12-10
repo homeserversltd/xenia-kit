@@ -14,9 +14,9 @@ use crate::{
         UploadProgressList, UploadProgressPlacement, UploadStatus,
     },
     ux::{
-        ActionRow, Button, ButtonTone, DialogId, FileInput, Hx, ProgressBar, ProgressKind,
-        ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider, SlotLifecycle,
-        TextBox, TextBoxKind,
+        ActionRow, Button, ButtonTone, Dialog, DialogId, DialogSize, FileInput, Hx, ProgressBar,
+        ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
+        SlotLifecycle, TextBox, TextBoxKind,
     },
 };
 
@@ -422,30 +422,36 @@ fn collapsible() -> Markup {
 }
 
 fn modals() -> Markup {
-    let buttons = [
-        Button {
-            text: "Open small modal".into(),
-            size: Some(Size::Small),
-            button_type: true,
-            modal_open: Some("small".into()),
-            ..Button::default()
-        },
-        Button {
-            text: "Open medium modal".into(),
-            button_type: true,
-            modal_open: Some("medium".into()),
-            ..Button::default()
-        },
-        Button {
-            text: "Open fullscreen modal".into(),
-            size: Some(Size::Large),
-            button_type: true,
-            modal_open: Some("fullscreen".into()),
-            ..Button::default()
-        },
+    let [small, medium, full] = [
+        "test-small-modal",
+        "ux-modal-demo-title-dialog", // `showcase::modal()` uses `ux-modal-demo-title`.
+        "test-full-modal",
     ]
-    .into_iter()
-    .map(|button| button.render());
+    .map(|id| DialogId::new(id).expect("valid specimen dialog id"));
+    let controls = ShowcaseRow {
+        content: flow(
+            [
+                (&small, "Open small modal", Some(Size::Small)),
+                (&medium, "Open medium modal", None),
+                (&full, "Open fullscreen modal", Some(Size::Large)),
+            ]
+            .into_iter()
+            .map(|(id, text, size)| {
+                Button { size, crown_dialog_open: Some(id.clone()), ..Button::new(text) }.render()
+            }),
+        ),
+        modal_controls: false,
+    };
+    let specimen = |id, title, size| {
+        Dialog::new(id, title, size, html! { p { "Regular dialog body." } })
+            .with_action_row(ActionRow::new(
+                Button {
+                    tone: Some(ButtonTone::Secondary),
+                    ..Button::dismiss("Cancel")
+                },
+                Button::dismiss("Confirm"),
+            ))
+    };
     let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
     let folders = FolderPicker {
         value: Some("/mnt/nas/vid-cap".into()),
@@ -489,8 +495,10 @@ fn modals() -> Markup {
         (schedule)
     };
     html! {
-        (ShowcaseRow { content: flow(buttons), modal_controls: true })
+        (controls)
+        (specimen(small, "Small modal", DialogSize::Small))
         (showcase::modal())
+        (specimen(full, "Fullscreen modal", DialogSize::Full))
         (item("Action row", actions.render()))
         (item("Folder picker modal", folders.render()))
         (item("Schedule modal", schedule_specimen))

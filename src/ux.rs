@@ -1,4 +1,4 @@
-//! Typed library markup. Text is escaped by maud; no caller-supplied classes.
+//! Typed library markup. Text and attributes are escaped by maud.
 use maud::{html, Markup, Render};
 
 use crate::fragment::{seat, DataSeat};
@@ -383,6 +383,55 @@ renderer!(Button, s, {
     }, &s.seats)
 });
 
+/// The states styled by the crown's indicator strip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IndicatorState {
+    Loading,
+    Ok,
+    Warn,
+    Error,
+}
+impl IndicatorState {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Loading => "loading",
+            Self::Ok => "ok",
+            Self::Warn => "warn",
+            Self::Error => "error",
+        }
+    }
+}
+
+/// A status-strip button with a caller-supplied icon and optional readout.
+#[derive(Clone, Default)]
+pub struct IndicatorChip {
+    pub kind_class: Option<String>,
+    pub state: Option<IndicatorState>,
+    pub title: Option<String>,
+    pub aria_label: String,
+    pub icon: Markup,
+    pub badge: Option<Markup>,
+    pub hx: Hx,
+    pub seats: Vec<crate::fragment::DataSeat>,
+}
+renderer!(IndicatorChip, s, {
+    let mut class = String::from("indicator");
+    for name in [s.kind_class.as_deref(), s.state.map(IndicatorState::name)]
+        .into_iter()
+        .flatten()
+        .filter(|name| !name.is_empty())
+    {
+        class.push(' ');
+        class.push_str(name);
+    }
+    crate::fragment::seat(html! {
+        button type="button" class=(class) title=[s.title.as_deref()] aria-label=(&s.aria_label) {
+            (&s.icon)
+            @if let Some(badge) = &s.badge { (badge) }
+        }
+    }, &s.seats)
+});
+
 /// A native link styled as a button.
 #[derive(Clone, Default)]
 pub struct LinkButton {
@@ -511,20 +560,42 @@ impl Dialog {
         self.actions = Some(row.render());
         self
     }
+
+    fn render_frame(
+        id: Option<&DialogId>,
+        (title, title_id): (&str, Option<&str>),
+        size: DialogSize,
+        body: &Markup,
+        actions: Option<&Markup>,
+        close_label: &str,
+        seats: &DialogSeats,
+    ) -> Markup {
+        let id = id.map(DialogId::as_str);
+        let body_id = id.map(|id| format!("{id}-body"));
+        crate::fragment::seat(html! {
+            dialog class="crown-dialog" id=[id] data-size=(size.name())
+                aria-labelledby=[title_id] aria-label=[title_id.is_none().then_some(title)] {
+                (crate::fragment::seat(html! { button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(close_label) { "×" } }, &seats.close))
+                (crate::fragment::seat(html! { h2 class="crown-dialog__title" id=[title_id] { (title) } }, &seats.title))
+                (crate::fragment::seat(html! { div class="crown-dialog__body" id=[body_id.as_deref()] { (body) } }, &seats.body))
+                @if let Some(actions) = actions { div class="crown-dialog__actions" { (actions) } }
+            }
+        }, &seats.dialog)
+    }
 }
 
 impl Render for Dialog {
     fn render(&self) -> Markup {
         let title_id = format!("{}-title", self.id.as_str());
-        let body_id = format!("{}-body", self.id.as_str());
-        crate::fragment::seat(html! {
-            dialog class="crown-dialog" id=(self.id.as_str()) data-size=(self.size.name()) aria-labelledby=(&title_id) {
-                (crate::fragment::seat(html! { button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(&self.close_label) { "×" } }, &self.seats.close))
-                (crate::fragment::seat(html! { h2 class="crown-dialog__title" id=(&title_id) { (&self.title) } }, &self.seats.title))
-                (crate::fragment::seat(html! { div class="crown-dialog__body" id=(&body_id) { (self.body.clone()) } }, &self.seats.body))
-                @if let Some(actions) = &self.actions { div class="crown-dialog__actions" { (actions.clone()) } }
-            }
-        }, &self.seats.dialog)
+        Self::render_frame(
+            Some(&self.id),
+            (&self.title, Some(&title_id)),
+            self.size,
+            &self.body,
+            self.actions.as_ref(),
+            &self.close_label,
+            &self.seats,
+        )
     }
 }
 
@@ -1286,19 +1357,41 @@ renderer!(EditableTextBox, s, {
     }, &s.seats)
 }, plain);
 
+/// Compatibility builder for text-only dialogs. Prefer `Dialog` for new callers.
 #[derive(Clone, Default)]
 pub struct Modal {
     pub title: String,
+    /// The heading's id. With a nonempty heading id, the opener can target
+    /// `{title_id}-dialog` if it is a valid `DialogId`.
     pub title_id: String,
     pub body: String,
     pub cancel: String,
     pub confirm: String,
     pub close_label: String,
+    /// Retained for source compatibility. The native dialog starts closed; the crown opens it.
     pub hidden: bool,
     pub hx: Hx,
 }
 renderer!(Modal, s, {
-    html! {div class="modal-overlay" data-ux-modal-demo-backdrop aria-hidden=(s.hidden.to_string()){section class="modal medium" role="dialog" aria-modal="true" aria-labelledby=(&s.title_id) data-ux-modal-demo-window{button type="button" class="modal-close" data-ux-modal-close aria-label=(&s.close_label){"×"}h4 class="modal-title" id=(&s.title_id) data-ux-modal-demo-title{(&s.title)}div class="modal-content"{p data-ux-modal-demo-body{(&s.body)}}div class="modal-buttons"{button type="button" class="ui-button ui-button--secondary" data-ux-modal-close{(&s.cancel)}button type="button" class="ui-button" data-ux-modal-close{(&s.confirm)}}}}}
+    let title_id = (!s.title_id.is_empty()).then_some(s.title_id.as_str());
+    let id = title_id.and_then(|id| DialogId::new(format!("{id}-dialog")).ok());
+    let actions = ActionRow::new(
+        Button {
+            tone: Some(ButtonTone::Secondary),
+            ..Button::dismiss(&s.cancel)
+        },
+        Button::dismiss(&s.confirm),
+    )
+    .render();
+    Dialog::render_frame(
+        id.as_ref(),
+        (&s.title, title_id),
+        DialogSize::Medium,
+        &html! { p { (&s.body) } },
+        Some(&actions),
+        &s.close_label,
+        &DialogSeats::default(),
+    )
 });
 #[derive(Clone, Default)]
 pub struct Tab {
