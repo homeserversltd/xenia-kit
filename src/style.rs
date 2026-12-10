@@ -285,6 +285,8 @@ pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
 pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");
 pub const TABLE_SORT_SCRIPT: &str = include_str!("../style/table-sort.js");
+/// Shared typed-text guard for the host's backdrop dismissal path.
+pub const MODAL_DISMISS_SCRIPT: &str = include_str!("../style/modal-dismiss.js");
 
 pub const CORONATIO_FAVICON_SVG: &str = include_str!("../style/favicon/coronatio.svg");
 pub const CORONATIO_FAVICON_ICO: &[u8] = include_bytes!("../style/favicon/coronatio.ico");

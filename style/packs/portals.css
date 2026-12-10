@@ -287,19 +287,27 @@
 }
 
 .close-button {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
   font-size: 1.2rem;
-  color: var(--text);
+  line-height: 1;
+  color: var(--error);
   cursor: pointer;
   padding: 4px;
-  border-radius: 4px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.close-button:hover {
-  background: var(--background-alt);
-  color: var(--accent);
+.close-button:hover,
+.close-button:focus-visible {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 16%, transparent);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
+}
+
+.close-button:focus-visible {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
 }
 
 .portal-form {

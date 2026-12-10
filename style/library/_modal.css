@@ -166,22 +166,38 @@
   background-color: var(--scrollbar-thumb-hover);
 }
 
+.modal-close,
+.crown-dialog__close {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--error);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover,
+.modal-close:focus-visible,
+.crown-dialog__close:hover,
+.crown-dialog__close:focus-visible {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 16%, transparent);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
+}
+
+.modal-close:focus-visible,
+.crown-dialog__close:focus-visible {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
 .modal-close {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: var(--text);
-  opacity: 0.7;
-  transition: opacity 0.2s;
-  z-index: 2; /* Ensure close button is above title */
-}
-
-.modal-close:hover {
   opacity: 1;
+  z-index: 2; /* Ensure close button is above title */
 }
 
 /* PIN Modal specific styles */
@@ -355,7 +371,7 @@ dialog.crown-dialog[data-size="medium"] { width: min(640px, calc(100vw - 2rem));
 dialog.crown-dialog[data-size="large"] { width: min(960px, calc(100vw - 2rem)); }
 dialog.crown-dialog[data-size="full"] { width: calc(100vw - 2rem); height: calc(100svh - 2rem); }
 .crown-dialog__title { flex: none; margin: 0 2rem .75rem 0; }
-.crown-dialog__close { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; border: 0; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.crown-dialog__close { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; }
 .crown-dialog__body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
 .crown-dialog__actions { flex: none; display: flex; justify-content: flex-end; gap: .75rem; padding-top: 1rem; }
 .ui-action-row { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .75rem; }

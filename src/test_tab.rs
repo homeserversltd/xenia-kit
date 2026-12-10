@@ -8,7 +8,7 @@ use crate::composite::{
     Switch,
 };
 use crate::fragment::DataSeat;
-use crate::ux::{ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSeats, DialogSize, Form, Select};
+use crate::ux::{ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, Form, Select};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -277,11 +277,7 @@ fn settings_dialog_specimen() -> Markup {
         tone: Some(ButtonTone::Secondary),
         ..Button::new("Open Settings Dialog")
     };
-    let dialog = Dialog::new(id, "Settings Dialog", DialogSize::Medium, form.render())
-        .with_seats(DialogSeats {
-            dialog: vec![DataSeat::new("data-modal-sticky", None).expect("static sticky seat name")],
-            ..DialogSeats::default()
-        });
+    let dialog = Dialog::new(id, "Settings Dialog", DialogSize::Medium, form.render());
     html! { div data-catalog-specimen="anatomy" { (opener) (dialog) } }
 }
 
