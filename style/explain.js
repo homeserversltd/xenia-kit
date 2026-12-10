@@ -248,7 +248,10 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       if (event.key === 'Escape') {
         const dots = explainCloseDots(':is([data-explain-open="true"], :hover, :focus-visible):not([data-explain-dismissed])');
         const disclosures = explainCloseDisclosures(null, true);
-        if (dots + disclosures > 0) event.stopPropagation();
+        if (dots + disclosures > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
       }
     }, true);
     function explainPreviewAgain(event) {

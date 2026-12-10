@@ -229,7 +229,15 @@ fn settings_dialog_specimen() -> Markup {
         autocomplete: Some("off".into()),
         body: html! {
             div data-dialog-form-fields {
-                div { "Status: " (StatusMark::new(MarkTone::Idle, "Not configured")) }
+                div class="ui-inline-explain-head" {
+                    div { "Status: " (StatusMark::new(MarkTone::Idle, "Not configured")) }
+                    (crate::explain_dot!(
+                        "Example settings",
+                        "This window shows a settings form with an inline note.",
+                        Limit,
+                        "The examples here are for looking at: nothing is sent or saved."
+                    ))
+                }
                 (Input {
                     label: Some("Profile name".into()),
                     name: Some("profile_name".into()),
