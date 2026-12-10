@@ -115,15 +115,26 @@ pub struct Form {
     pub body: Markup,
     pub seats: Vec<crate::fragment::DataSeat>,
 }
-impl Render for Form {
-    fn render(&self) -> Markup {
+impl Form {
+    /// Render a form that closes its dialog on submit without sending a request.
+    /// A submit button outside the form can target `id` via [`Button::form`].
+    pub fn render_dialog(id: &str, body: Markup) -> Markup {
+        Self { body, ..Self::default() }.render_form(Some(id), "dialog")
+    }
+
+    fn render_form(&self, id: Option<&str>, method: &str) -> Markup {
         let form = html! {
-            form method=(if self.method_post { "post" } else { "get" })
+            form id=[id] method=(method)
                 action=[self.action.as_deref()] autocomplete=[self.autocomplete.as_deref()] {
                 (&self.body)
             }
         };
         self.hx.apply(crate::fragment::seat(form, &self.seats))
+    }
+}
+impl Render for Form {
+    fn render(&self) -> Markup {
+        self.render_form(None, if self.method_post { "post" } else { "get" })
     }
 }
 
@@ -336,6 +347,8 @@ pub struct Button {
     pub left_icon: Option<String>,
     pub right_icon: Option<String>,
     pub button_type: bool,
+    /// ID of the associated form, including when the button sits outside it.
+    pub form: Option<String>,
     pub modal_open: Option<String>,
     /// Use at most one of the crown, schedule, and folder-picker openers per button.
     pub crown_dialog_open: Option<DialogId>,
@@ -368,7 +381,7 @@ renderer!(Button, s, {
     let dialog = schedule.or(folder).or(crown);
     crate::fragment::seat(html! {
         button type=[(s.button_type || dialog.is_some() || s.modal_dismiss).then_some("button")]
-            id=[s.id.as_deref()] title=[s.title.as_deref()]
+            id=[s.id.as_deref()] title=[s.title.as_deref()] form=[s.form.as_deref()]
             class=(classes("ui-button", &[s.tone.map(ButtonTone::name), s.loading.then_some("loading"), s.size.map(Size::name)]))
             aria-busy=[s.loading.then_some("true")] aria-label=[s.aria_label.as_deref()]
             aria-pressed=[s.aria_pressed.map(|pressed| if pressed { "true" } else { "false" })]

@@ -14,8 +14,8 @@ use crate::{
         UploadProgressList, UploadProgressPlacement, UploadStatus,
     },
     ux::{
-        ActionRow, Button, ButtonTone, Dialog, DialogId, DialogSize, FileInput, Hx, ProgressBar,
-        ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
+        ActionRow, Button, ButtonTone, Dialog, DialogId, DialogSize, FileInput, Form, Hx, Input,
+        ProgressBar, ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
         SlotLifecycle, TextBox, TextBoxKind,
     },
 };
@@ -422,10 +422,12 @@ fn collapsible() -> Markup {
 }
 
 fn modals() -> Markup {
-    let [small, medium, full] = [
+    let [small, medium, large, full, form] = [
         "test-small-modal",
         "ux-modal-demo-title-dialog", // `showcase::modal()` uses `ux-modal-demo-title`.
+        "test-large-modal",
         "test-full-modal",
+        "test-form-modal",
     ]
     .map(|id| DialogId::new(id).expect("valid specimen dialog id"));
     let controls = ShowcaseRow {
@@ -433,7 +435,9 @@ fn modals() -> Markup {
             [
                 (&small, "Open small modal", Some(Size::Small)),
                 (&medium, "Open medium modal", None),
+                (&large, "Open large modal", None),
                 (&full, "Open fullscreen modal", Some(Size::Large)),
+                (&form, "Open form modal", None),
             ]
             .into_iter()
             .map(|(id, text, size)| {
@@ -452,6 +456,51 @@ fn modals() -> Markup {
                 Button::dismiss("Confirm"),
             ))
     };
+    let readout = Dialog::new(
+        large,
+        "Large readout",
+        DialogSize::Large,
+        TextBox {
+            kind: TextBoxKind::Code,
+            title: None,
+            content: "{\n  \"profile\": \"Example\",\n  \"status\": \"ready\"\n}".into(),
+            empty: false,
+            copy_label: None,
+            refresh_label: None,
+            delegated: false,
+            hx: Hx::default(),
+            seats: Vec::new(),
+        }.render(),
+    ).with_action_row(ActionRow::new(
+        Button::dismiss("Close"),
+        // The readout shows the footer layout without a host clipboard action.
+        Button { button_type: true, disabled: true, ..Button::new("Copy") },
+    ));
+    let form_id = "test-form-modal-form";
+    let form_dialog = Dialog::new(
+        form,
+        "Footer-submit form",
+        DialogSize::Medium,
+        Form::render_dialog(form_id, html! {
+            div data-dialog-form-fields {
+                (Paragraph { text: "Save or press Enter to close this example. Nothing is sent or stored.".into() })
+                (Input {
+                    label: Some("Name".into()),
+                    name: Some("name".into()),
+                    autofocus: true,
+                    ..Input::default()
+                })
+                (Input {
+                    label: Some("Note".into()),
+                    name: Some("note".into()),
+                    ..Input::default()
+                })
+            }
+        }),
+    ).with_action_row(ActionRow::new(
+        Button::dismiss("Cancel"),
+        Button { form: Some(form_id.into()), ..Button::new("Save") },
+    ));
     let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
     let folders = FolderPicker {
         value: Some("/mnt/nas/vid-cap".into()),
@@ -498,7 +547,9 @@ fn modals() -> Markup {
         (controls)
         (specimen(small, "Small modal", DialogSize::Small))
         (showcase::modal())
+        (readout)
         (specimen(full, "Fullscreen modal", DialogSize::Full))
+        (form_dialog)
         (item("Action row", actions.render()))
         (item("Folder picker modal", folders.render()))
         (item("Schedule modal", schedule_specimen))
