@@ -973,13 +973,15 @@ impl Render for HeadlessDisconnect {
         }.render();
         seat(html! {
             article class="ui-headless-disconnect" {
-                @if let Some(logo) = &self.logo {
-                    div class="ui-headless-disconnect__logo" aria-hidden="true" { (logo) }
-                }
-                h1 class="ui-headless-disconnect__message" { (&self.message) }
-                (seat(action, &self.seats.button))
-                @if let Some(note) = &self.footnote {
-                    small class="ui-headless-disconnect__footnote" { (note) }
+                div class="ui-headless-disconnect__card" {
+                    @if let Some(logo) = &self.logo {
+                        div class="ui-headless-disconnect__logo" aria-hidden="true" { (logo) }
+                    }
+                    h1 class="ui-headless-disconnect__message" { (&self.message) }
+                    (seat(action, &self.seats.button))
+                    @if let Some(note) = &self.footnote {
+                        small class="ui-headless-disconnect__footnote" { (note) }
+                    }
                 }
             }
         }, &self.seats.root)
