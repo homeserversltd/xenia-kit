@@ -497,6 +497,7 @@ pub fn test_tab() -> Markup {
             }
             (Button { id: Some("test-tab-accent-button".into()), tone: Some(ButtonTone::Accent), button_type: true, ..Button::new("Accent") })
             (Button { tone: Some(ButtonTone::Accent), button_type: true, aria_pressed: Some(true), ..Button::new("Accent pressed") })
+            (Button { tone: Some(ButtonTone::Primary), full_width: true, button_type: true, ..Button::new("Full-width action") })
         }},words:vec![
             "A button is for one action, and its label names that action. The ones shown here are for looking at: pressing them does nothing.".into(),
             "A filled button is the main action where it stands, such as Save, Apply or Upload Selected Files. An outlined button is a lesser action, such as Cancel, Refresh or Check for updates. Red marks an action to think twice about, such as Remove this name or Unpin. Not every button that removes something is red, so read the label.".into(),

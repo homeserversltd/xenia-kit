@@ -344,6 +344,7 @@ pub struct Button {
     pub title: Option<String>,
     pub tone: Option<ButtonTone>,
     pub size: Option<Size>,
+    pub full_width: bool,
     pub loading: bool,
     pub disabled: bool,
     pub left_icon: Option<String>,
@@ -384,7 +385,7 @@ renderer!(Button, s, {
     crate::fragment::seat(html! {
         button type=[(s.button_type || dialog.is_some() || s.modal_dismiss).then_some("button")]
             id=[s.id.as_deref()] title=[s.title.as_deref()] form=[s.form.as_deref()]
-            class=(classes("ui-button", &[s.tone.map(ButtonTone::name), s.loading.then_some("loading"), s.size.map(Size::name)]))
+            class=(classes("ui-button", &[s.tone.map(ButtonTone::name), s.loading.then_some("loading"), s.size.map(Size::name), s.full_width.then_some("full-width")]))
             aria-busy=[s.loading.then_some("true")] aria-label=[s.aria_label.as_deref()]
             aria-pressed=[s.aria_pressed.map(|pressed| if pressed { "true" } else { "false" })]
             aria-haspopup=[dialog.map(|_| "dialog")] aria-controls=[dialog]
