@@ -1101,6 +1101,7 @@ pub fn toggle() -> Markup {
                 aria_label: aria_label.map(str::to_owned),
                 delegated,
                 hx: Hx::default(),
+                seats: Vec::new(),
             }
         };
     rendered(vec![
