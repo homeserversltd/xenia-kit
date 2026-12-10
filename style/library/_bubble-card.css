@@ -1,0 +1,102 @@
+/* LIBRARY band: reusable holographic cards. */
+.ui-bubble-stack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-bubble-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--surface-soft) 94%, white),
+    var(--surface) 48%,
+    color-mix(in srgb, var(--surface) 76%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+
+/* Only the light moves; the controls above it keep their geometry. */
+.ui-bubble-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%,
+    white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  background-size: 220% 100%;
+  background-position: 100% center;
+  opacity: .10;
+  transition: background-position .65s ease, opacity .24s ease;
+}
+
+.ui-bubble-card__head,
+.ui-bubble-card__body {
+  position: relative;
+  z-index: 1;
+}
+
+.ui-bubble-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui-bubble-card__title {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  transition: color .24s ease;
+}
+
+/* These tones inherit white ink from their solid badge variants. */
+.ui-bubble-card__head .ui-badge--outline:is(.ui-badge--warning, .ui-badge--danger) {
+  color: var(--text);
+}
+
+.ui-bubble-card__body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-bubble-card:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent),
+    0 4px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.ui-bubble-card:is(:hover, :focus-within)::before {
+  background-position: 0% center;
+  opacity: .20;
+}
+
+.ui-bubble-card:is(:hover, :focus-within) .ui-bubble-card__title {
+  color: color-mix(in srgb, var(--accent) 72%, var(--text));
+}
+
+[data-theme="light"] .ui-bubble-card:is(:hover, :focus-within) .ui-bubble-card__title {
+  color: color-mix(in srgb, var(--accent) 28%, var(--text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-bubble-card,
+  .ui-bubble-card::before,
+  .ui-bubble-card__title {
+    transition: none;
+  }
+}

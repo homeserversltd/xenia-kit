@@ -23,6 +23,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_breadcrumbs.css"),
     },
     Sheet {
+        path: "library/_bubble-card.css",
+        css: include_str!("../style/library/_bubble-card.css"),
+    },
+    Sheet {
         path: "library/_button.css",
         css: include_str!("../style/library/_button.css"),
     },

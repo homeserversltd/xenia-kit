@@ -1,6 +1,8 @@
 //! Typed library markup. Text is escaped by maud; no caller-supplied classes.
 use maud::{html, Markup, Render};
 
+use crate::fragment::{seat, DataSeat};
+
 /// A small portal service key with optional caller-owned data seats.
 #[derive(Clone, Debug)]
 pub struct NestedButton {
@@ -277,7 +279,17 @@ macro_rules! renderer {
             }
         }
     };
+    ($t:ty, $s:ident, $body:block, plain) => {
+        impl Render for $t {
+            fn render(&self) -> Markup {
+                let $s = self;
+                $body
+            }
+        }
+    };
 }
+pub(crate) use renderer;
+
 macro_rules! control_renderer {
     ($t:ty,$s:ident,$body:block,$tag:literal) => {
         impl Render for $t {
@@ -1081,6 +1093,54 @@ renderer!(TextBox, s, {
         div class="ui-text-box__container"{@if s.empty{div class="ui-text-box__content"{em{(&s.content)}}}@else{pre class="ui-text-box__content" data-log-content[s.delegated]{(&s.content)}}}
     }}
 });
+
+/// A monospace editor with an optional Copy control for the caller to bind.
+#[derive(Clone, Default)]
+pub struct EditableTextBox {
+    pub title: Option<String>,
+    pub value: String,
+    pub placeholder: Option<String>,
+    pub aria_label: Option<String>,
+    pub rows: Option<u16>,
+    pub spellcheck: bool,
+    pub copy_label: Option<String>,
+    pub copy_seats: Vec<DataSeat>,
+    pub textarea_seats: Vec<DataSeat>,
+    pub seats: Vec<DataSeat>,
+}
+
+renderer!(EditableTextBox, s, {
+    // HTML discards the first line feed after the textarea's opening tag.
+    let content = html! {
+        textarea class="ui-text-box__content" rows=(s.rows.unwrap_or(8))
+            spellcheck=(if s.spellcheck { "true" } else { "false" })
+            placeholder=[s.placeholder.as_deref()] aria-label=[s.aria_label.as_deref()] {
+            "\n" (&s.value)
+        }
+    };
+    seat(html! {
+        div class="ui-text-box ui-text-box--code ui-text-box--monospace ui-text-box--editable" {
+            @if s.title.is_some() || s.copy_label.is_some() {
+                header class="ui-text-box__header" {
+                    @if let Some(title) = &s.title {
+                        span class="ui-text-box__header-title" { (title) }
+                    }
+                    @if let Some(label) = &s.copy_label {
+                        @let copy = Button {
+                            tone: Some(ButtonTone::Secondary),
+                            size: Some(Size::Small),
+                            button_type: true,
+                            ..Button::new(label)
+                        };
+                        span class="ui-text-box__header-actions" { (seat(copy.render(), &s.copy_seats)) }
+                    }
+                }
+            }
+            div class="ui-text-box__container" { (seat(content, &s.textarea_seats)) }
+        }
+    }, &s.seats)
+}, plain);
+
 #[derive(Clone, Default)]
 pub struct Modal {
     pub title: String,

@@ -3,12 +3,15 @@
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
 use crate::composite::{
-    CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, DrillDownSeats,
-    DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows, SubTab, SubTabs,
-    Switch,
+    BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats,
+    DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
+    SubTab, SubTabs, Switch,
 };
 use crate::fragment::DataSeat;
-use crate::ux::{ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, Form, Select};
+use crate::ux::{
+    ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form, Select,
+    Tone,
+};
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
@@ -281,6 +284,55 @@ fn settings_dialog_specimen() -> Markup {
     html! { div data-catalog-specimen="anatomy" { (opener) (dialog) } }
 }
 
+fn bubble_card_specimen() -> Markup {
+    ShowcaseItem {
+        title: "Bubble cards".into(),
+        content: html! {
+            div class="ui-bubble-stack" {
+                (BubbleCard {
+                    title: "Archive".into(),
+                    title_id: Some("test-bubble-card-archive".into()),
+                    badge: Some("Ready".into()),
+                    badge_tone: Some(Tone::Success),
+                    body: html! { p { "A sample card with a status badge." } },
+                    ..BubbleCard::default()
+                })
+                (BubbleCard {
+                    title: "Review".into(),
+                    title_id: Some("test-bubble-card-review".into()),
+                    body: html! {
+                        p { "Hover over a card or focus the checkbox to see the light shift." }
+                        (Checkbox { label: "Mark as reviewed".into(), ..Checkbox::default() })
+                    },
+                    ..BubbleCard::default()
+                })
+            }
+        },
+    }
+    .render()
+}
+
+fn editable_text_box_specimen() -> Markup {
+    ShowcaseItem {
+        title: "Editable text box".into(),
+        content: html! {
+            p { "Try editing the sample JSON. The Copy button shows where a page can add a clipboard action." }
+            (EditableTextBox {
+                title: Some("Sample JSON".into()),
+                value: "{\n  \"enabled\": true,\n  \"label\": \"Sample\"\n}".into(),
+                placeholder: Some("Enter JSON".into()),
+                aria_label: Some("Sample JSON".into()),
+                copy_label: Some("Copy".into()),
+                copy_seats: vec![
+                    DataSeat::new("data-test-editable-copy", None).expect("static copy seat name")
+                ],
+                ..EditableTextBox::default()
+            })
+        },
+    }
+    .render()
+}
+
 /// Render the complete Test tab from typed kit components.
 pub fn test_tab() -> Markup {
     let categories: &[(&str,&str,&str,&[&str])] = &[
@@ -308,7 +360,26 @@ pub fn test_tab() -> Markup {
     ];
     let chips=TabStrip{label:"Component showcase categories".into(),depth:TabDepth::Category,categories:true,tabs:categories.iter().enumerate().map(|(i,(id,name,_,_))|TabChoice{id:(*id).into(),label:(*name).into(),active:i==0}).collect()};
     let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","switches","empty-states","update-cards","usage-bars","block-gauge"];
-    let sections=html!{@for id in section_order { @let (_,_,heading,_)=categories.iter().find(|(key,_,_,_)|*key==id).expect("category"); (ShowcaseCategory{id:id.into(),title:(*heading).into(),active:id=="tabs",content:categories_a::section(id).or_else(|| categories_b::section(id)).or_else(|| categories_c::section(id)).expect("named showcase category")})}};
+    let sections = html! {
+        @for id in section_order {
+            @let (_, _, heading, _) = categories.iter().find(|(key, _, _, _)| *key == id).expect("category");
+            @let content = categories_a::section(id).or_else(|| categories_b::section(id))
+                .or_else(|| categories_c::section(id)).expect("named showcase category");
+            (ShowcaseCategory {
+                id: id.into(),
+                title: (*heading).into(),
+                active: id == "tabs",
+                content: html! {
+                    (content)
+                    @match id {
+                        "cards" => { (bubble_card_specimen()) }
+                        "textbox" => { (editable_text_box_specimen()) }
+                        _ => {}
+                    }
+                },
+            })
+        }
+    };
     let showcase=Panel{id:"showcase".into(),active:false,kind:PanelKind::Basic,catalog_specimen:None,content:html!{(Showcase{scope:"showcase".into(),identity:"og-test".into(),tabs:chips,categories:sections})}};
     let guide=room("how-it-works",true,Guide{lines:vec![
         GuideLine{lead:None,text:"This site is built from a small set of pieces that repeat from tab to tab. A tab is those pieces arranged for one job. This tab shows the pieces on their own.".into()},

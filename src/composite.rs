@@ -8,7 +8,9 @@
 use maud::{html, Markup, Render};
 
 use crate::fragment::{seat, DataSeat};
-use crate::ux::{Button, ButtonTone, DialogId, Icon, IconButton, Shape, Size};
+use crate::ux::{
+    renderer, Badge, Button, ButtonTone, DialogId, Icon, IconButton, Shape, Size, Tone as BadgeTone,
+};
 
 /// One radio option with a decorative icon and explanatory line.
 #[derive(Clone, Default)]
@@ -127,6 +129,38 @@ impl Render for CollapsibleBubble {
         }, &self.seats)
     }
 }
+
+/// A holographic card for arbitrary content, with an optional outlined pill.
+#[derive(Clone, Default)]
+pub struct BubbleCard {
+    pub title: String,
+    pub title_id: Option<String>,
+    pub badge: Option<String>,
+    pub badge_tone: Option<BadgeTone>,
+    pub body: Markup,
+    pub seats: Vec<DataSeat>,
+}
+
+renderer!(BubbleCard, s, {
+    seat(html! {
+        section class="ui-bubble-card" aria-labelledby=[s.title_id.as_deref()] {
+            header class="ui-bubble-card__head" {
+                strong class="ui-bubble-card__title" id=[s.title_id.as_deref()] { (&s.title) }
+                @if let Some(text) = &s.badge {
+                    (Badge {
+                        text: text.clone(),
+                        tone: s.badge_tone,
+                        pill: true,
+                        size: Some(Size::Small),
+                        outline: true,
+                        ..Badge::default()
+                    })
+                }
+            }
+            div class="ui-bubble-card__body" { (&s.body) }
+        }
+    }, &s.seats)
+}, plain);
 
 /// The reading at or above which a tile takes the warning state, unless set.
 pub const DEFAULT_THRESHOLD: u8 = 90;
