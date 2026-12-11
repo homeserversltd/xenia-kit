@@ -685,6 +685,8 @@ renderer!(Card, s, {
 #[derive(Clone, Default)]
 pub struct Toggle {
     pub label: Option<String>,
+    /// Place the optional label before the switch instead of after it.
+    pub label_before: bool,
     pub name: Option<String>,
     pub value: Option<String>,
     pub size: Option<Size>,
@@ -708,12 +710,17 @@ control_renderer!(
                 aria-label=[s.aria_label.as_deref()] data-ui-toggle[s.delegated];
         }, &s.input_seats);
         crate::fragment::seat(html! {
-            label class=(classes("ui-toggle", &[s.size.map(Size::name), s.disabled.then_some("disabled")])) {
+            label class=(classes("ui-toggle", &[s.size.map(Size::name)])) {
+                @if let (true, Some(label)) = (s.label_before, &s.label) {
+                    span class="ui-toggle__label" { (label) }
+                }
                 span class="ui-toggle__switch" {
                     (input)
                     span class="ui-toggle__slider" {}
                 }
-                @if let Some(label) = &s.label { span class="ui-toggle__label" { (label) } }
+                @if let (false, Some(label)) = (s.label_before, &s.label) {
+                    span class="ui-toggle__label" { (label) }
+                }
             }
         }, &s.seats)
     },

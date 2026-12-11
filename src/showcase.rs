@@ -1090,6 +1090,7 @@ pub fn toggle() -> Markup {
         |label: Option<&str>, size, checked, disabled, aria_label: Option<&str>, delegated| {
             Toggle {
                 label: label.map(str::to_owned),
+                label_before: false,
                 name: None,
                 value: None,
                 size,
