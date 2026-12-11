@@ -528,8 +528,9 @@ fn update_cards() -> Markup {
             })
         }),
         item("Module bubbles & Safe mode breaker", {
-            let bubble = |title: &str, summary: &str, enabled, disabled| UpdateModuleBubble {
+            let bubble = |title: &str, repo: &str, summary: &str, enabled, disabled| UpdateModuleBubble {
                 title: title.into(),
+                repo: Some(repo.into()),
                 summary: Some(summary.into()),
                 enabled,
                 disabled,
@@ -539,14 +540,14 @@ fn update_cards() -> Markup {
                 mode: UpdateSafeMode::On,
                 summary: "Safe mode is on in this example. Core update settings are read-only.".into(),
                 bubbles: vec![
-                    bubble("System components", "Updates for the base system.", true, true),
-                    bubble("Update tools", "Updates for the tools that install updates.", true, true),
+                    bubble("System components", "caduceus", "Updates for the base system.", true, true),
+                    bubble("Update tools", "harmonia", "Updates for the tools that install updates.", true, true),
                 ],
                 ..UpdateSafeBreaker::default()
             };
             let other = [
-                bubble("Calibre Web", "Updates for the ebook library.", true, false),
-                bubble("Jellyfin", "Updates for the media server.", false, false),
+                bubble("Calibre Web", "calibreweb", "Updates for the ebook library.", true, false),
+                bubble("Jellyfin", "jellyfin", "Updates for the media server.", false, false),
             ];
             maud::html! { (breaker) (update_other_modules(&other)) }
         }),

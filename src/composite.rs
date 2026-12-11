@@ -1865,6 +1865,7 @@ impl UpdateSafeMode {
 #[derive(Clone, Default)]
 pub struct UpdateModuleBubble {
     pub title: String,
+    pub repo: Option<String>,
     pub summary: Option<String>,
     pub enabled: bool,
     pub disabled: bool,
@@ -1883,7 +1884,12 @@ impl Render for UpdateModuleBubble {
         };
         seat(html! {
             article class="ui-update-module-bubble" aria-label=(&self.title) {
-                h4 class="ui-update-module-bubble__title" { (&self.title) }
+                div class="ui-update-module-bubble__head" {
+                    h4 class="ui-update-module-bubble__title" { (&self.title) }
+                    @if let Some(repo) = &self.repo {
+                        code class="ui-update-module-bubble__repo" { (repo) }
+                    }
+                }
                 @if let Some(summary) = &self.summary {
                     p class="ui-update-module-bubble__summary" { (summary) }
                 }
