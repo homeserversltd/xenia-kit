@@ -8,6 +8,7 @@ use crate::composite::{
     PaneFrame, PaneTone, SubTab, SubTabs, Switch,
 };
 use crate::fragment::DataSeat;
+use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, YourKeysBody, YourKeysModal};
 use crate::ux::{
     ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form,
     IndicatorChip, IndicatorState, LinkButton, Select, Tone,
@@ -281,6 +282,39 @@ fn settings_dialog_specimen() -> Markup {
     };
     let dialog = Dialog::new(id, "Settings Dialog", DialogSize::Medium, form.render());
     html! { div data-catalog-specimen="anatomy" { (opener) (dialog) } }
+}
+
+fn your_keys_specimen() -> Markup {
+    let id = DialogId::new("test-your-keys").expect("static dialog id");
+    let form = || KeyFormTarget { submit_label: "Save".into(), ..KeyFormTarget::default() };
+    let secret = || KeyFormKind::SecretValue { value_name: "value".into(), value_label: "New Key Value".into(), verify_label: "Verify New Key Value".into(), minlength: None, maxlength: None };
+    let entry = |id: &str, label: &str, state, form_kind| KeyEntry {
+        id: id.into(), label: label.into(), about: Some("Example only; nothing is saved.".into()), state,
+        status_label: None, prompt: None, form_kind, form: form(), delete: None, tile_seats: vec![],
+    };
+    let pia = entry("pia", "PIA VPN", KeyEntryState::Set, KeyFormKind::Credentials {
+        username_name: "username".into(), password_name: "password".into(), username_label: "New Username".into(),
+        password_label: "New Password".into(), verify_label: "Verify New Password".into(),
+    });
+    let admin = entry("admin", "Admin Password", KeyEntryState::Set, KeyFormKind::PasswordChange {
+        old_name: "current".into(), new_name: "new".into(), old_label: "Current Password".into(),
+        new_label: "New Password".into(), verify_label: "Verify New Password".into(),
+    });
+    let forgejo = entry("forgejo", "Forgejo token", KeyEntryState::Unset, secret());
+    let mut backup = entry("backup", "my_backup_key", KeyEntryState::Set, secret());
+    backup.delete = Some(KeyDeleteAction { label: "Delete".into(), confirm: Some("Delete this key?".into()), ..KeyDeleteAction::default() });
+    let add = entry("add", "Add a key", KeyEntryState::Unset, KeyFormKind::AddKey {
+        name_field: "name".into(), about_field: "about".into(), value_field: "value".into(), name_pattern: None,
+    });
+    let modal = YourKeysModal::new(id.clone(), YourKeysBody {
+        blurb: "Keep the keys your services need here. Values are never shown back to you.".into(),
+        cli_hint: Some("cli.py keyman secret get <name> --raw".into()),
+        entries: vec![pia, admin, forgejo, backup], add_entry: Some(add), ..YourKeysBody::default()
+    });
+    html! { div data-keys-specimen data-catalog-specimen="anatomy" {
+        (Button { crown_dialog_open: Some(id), tone: Some(ButtonTone::Secondary), ..Button::new("Open Your Keys") })
+        (modal)
+    } }
 }
 
 fn bubble_card_specimen() -> Markup {
@@ -700,6 +734,8 @@ pub fn test_tab() -> Markup {
                 "Open the dialog and try sample values. Cancel closes it; Save is disabled because this example does not send or save anything.".into(),
             ],
         })
+        (Exhibit { name: "Your Keys".into(), admin: false, piece: your_keys_specimen(),
+            words: vec!["Open a key to try its write-only form and live verification. This specimen never saves or sends values.".into()] })
     });
     let readbacks=[("Capabilities",[("Component catalog","Enabled"),("Health checks","Enabled")]),("Settings",[("Default section","Component Showcase"),("Refresh interval","30 seconds")])];
     let editor=ConfigEditor{name_label:"Display name".into(),name:"Test catalog".into(),selection_label:"Default section".into(),choices:["Component Showcase","How it works"].into_iter().map(|label|ConfigChoice{label:label.into()}).collect(),toggle_label:"Automatic health checks".into(),checked:true,reset_label:"Reset".into(),save_label:"Save".into()};

@@ -11,6 +11,8 @@ pub mod events;
 pub mod folder_picker;
 #[cfg(feature = "markup")]
 pub mod fragment;
+#[cfg(feature = "markup")]
+pub mod keys_modal;
 #[cfg(feature = "builders")]
 pub mod health;
 #[cfg(feature = "markup")]
@@ -52,6 +54,8 @@ pub mod ux;
 pub use folder_picker::FolderPicker;
 #[cfg(feature = "markup")]
 pub use fragment::Fragment;
+#[cfg(feature = "markup")]
+pub use keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, YourKeysBody, YourKeysModal};
 #[cfg(feature = "builders")]
 pub use manifest::{Manifest, Schemas, Style, StyleMode};
 #[cfg(feature = "markup")]

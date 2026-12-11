@@ -103,6 +103,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_key-hints.css"),
     },
     Sheet {
+        path: "library/_keys-modal.css",
+        css: include_str!("../style/library/_keys-modal.css"),
+    },
+    Sheet {
         path: "library/_loading-spinner.css",
         css: include_str!("../style/library/_loading-spinner.css"),
     },
@@ -288,6 +292,10 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
     // crown's existing external client and binds only to specimen seats.
     "\n",
     include_str!("../style/test-tab.js"),
+    "\n",
+    include_str!("../style/drilldown.js"),
+    "\n",
+    include_str!("../style/keys-modal.js"),
 );
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
@@ -299,6 +307,8 @@ pub const MODAL_DISMISS_SCRIPT: &str = include_str!("../style/modal-dismiss.js")
 /// The first direct view is the overview; `window.CrownDrilldown.reset(root)`
 /// returns to it and clears that root's history.
 pub const DRILLDOWN_SCRIPT: &str = include_str!("../style/drilldown.js");
+/// Verification and write-only input cleanup for Your Keys.
+pub const KEYS_MODAL_SCRIPT: &str = include_str!("../style/keys-modal.js");
 
 pub const CORONATIO_FAVICON_SVG: &str = include_str!("../style/favicon/coronatio.svg");
 pub const CORONATIO_FAVICON_ICO: &[u8] = include_bytes!("../style/favicon/coronatio.ico");
