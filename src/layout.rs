@@ -452,7 +452,7 @@ impl Render for UpstreamResolvers {
                     label class="ui-upstream-resolver__row" { input type="checkbox" data-upstream-custom-toggle; " Add your own" }
                 }
                 label class="ui-upstream-resolver__custom" data-upstream-custom hidden {
-                    (&self.custom_label) input class="ui-input" data-upstream-custom-addresses placeholder=(&self.custom_placeholder);
+                    (&self.custom_label) input class="ui-input" data-upstream-custom-addresses placeholder=(&self.custom_placeholder) data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";
                 }
                 label class="ui-toggle ui-toggle--medium" {
                     span class="ui-toggle__switch" { input class="ui-toggle__input" type="checkbox" data-upstream-dot; span class="ui-toggle__slider" {} }

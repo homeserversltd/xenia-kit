@@ -1275,6 +1275,7 @@ impl Render for SettingRow {
             div class="ui-setting-row__control" {
                 @if let Some(field) = &self.field {
                     input class="ui-input ui-setting-row__field" type="password" name=(&field.name)
+                        data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                         aria-label=(&self.label) required minlength=[field.minlength] maxlength=[field.maxlength]
                         autocomplete=(if field.new_password { "new-password" } else { "off" });
                 }
@@ -1478,6 +1479,7 @@ impl Render for SecretTile {
                     label class="ui-secret-tile__field" {
                         @if let Some(label) = &control.label { span class="ui-input-label" { (label) } }
                         input class="ui-input" type=(kind) name=(&field.name)
+                            data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                             aria-label=[control.label.is_none().then_some(self.label.as_str())]
                             required minlength=[field.minlength] maxlength=[field.maxlength]
                             pattern=[pattern] autocomplete=(autocomplete);

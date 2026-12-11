@@ -24,8 +24,8 @@ pub struct ConfigEditor {
 }
 impl Render for ConfigEditor {
     fn render(&self) -> Markup { html! {
-        label class="ui-input-label" { (&self.name_label) input class="ui-input" value=(&self.name); }
-        label class="ui-select-label" { (&self.selection_label) select class="ui-select" { @for choice in &self.choices { option { (&choice.label) } } } }
+        label class="ui-input-label" { (&self.name_label) input class="ui-input" value=(&self.name) data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"; }
+        label class="ui-select-label" { (&self.selection_label) select class="ui-select" data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true" { @for choice in &self.choices { option { (&choice.label) } } } }
         label class="ui-toggle" { span class="ui-toggle__switch" { input class="ui-toggle__input" type="checkbox" checked[self.checked]; span class="ui-toggle__slider" {} } span class="ui-toggle__label" { (&self.toggle_label) } }
         div class="test-config-actions" { button type="reset" class="ui-button ui-button--secondary" { (&self.reset_label) } button type="button" class="ui-button ui-button--primary" data-test-config-save { (&self.save_label) } }
     } }

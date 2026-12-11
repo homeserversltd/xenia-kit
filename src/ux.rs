@@ -859,6 +859,8 @@ pub struct Input {
     pub placeholder: Option<String>,
     pub kind: Option<String>,
     pub autocomplete: Option<String>,
+    /// Permit password managers to offer autofill for this input.
+    pub allow_password_manager: bool,
     pub min: Option<String>,
     pub max: Option<String>,
     pub step: Option<String>,
@@ -889,6 +891,9 @@ control_renderer!(
                 type=[s.kind.as_deref()] name=[s.name.as_deref()] required[s.required]
                 placeholder=[s.placeholder.as_deref()] value=[s.value.as_deref()] disabled[s.disabled]
                 readonly[s.readonly] data-ui-input[s.delegated] autocomplete=[s.autocomplete.as_deref()]
+                data-bwignore[!s.allow_password_manager] data-1p-ignore[!s.allow_password_manager]
+                data-lpignore=[(!s.allow_password_manager).then_some("true")]
+                data-protonpass-ignore=[(!s.allow_password_manager).then_some("true")]
                 min=[s.min.as_deref()] max=[s.max.as_deref()] step=[s.step.as_deref()]
                 minlength=[s.minlength] maxlength=[s.maxlength] pattern=[s.pattern.as_deref()]
                 aria-label=[s.aria_label.as_deref()] aria-describedby=[s.aria_describedby.as_deref()]
@@ -929,6 +934,7 @@ control_renderer!(
     {
         let field = crate::fragment::seat(html! {
             textarea class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.size.map(Size::name)]))
+                data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                 id=[s.id.as_deref()] name=[s.name.as_deref()] placeholder=[s.placeholder.as_deref()]
                 rows=[s.rows] cols=[s.cols] required[s.required] disabled[s.disabled] readonly[s.readonly]
                 maxlength=[s.maxlength] aria-label=[s.aria_label.as_deref()] {
@@ -979,6 +985,7 @@ control_renderer!(
     {
         let field = crate::fragment::seat(html! {
             select class="ui-select" id=[s.id.as_deref()] aria-label=[s.aria_label.as_deref()]
+                data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                 name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled] {
                 @if s.choices.is_empty() {
                     @for option in &s.options { option { (option) } }
@@ -1098,7 +1105,7 @@ pub struct TimePicker {
     pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(TimePicker, s, {
-    crate::fragment::seat(html! {input class="time-picker" type=[(!s.disabled).then_some("time")] value=(&s.value) disabled[s.disabled] data-ui-time-picker[s.delegated];}, &s.seats)
+    crate::fragment::seat(html! {input class="time-picker" type=[(!s.disabled).then_some("time")] value=(&s.value) disabled[s.disabled] data-ui-time-picker[s.delegated] data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";}, &s.seats)
 });
 #[derive(Clone)]
 pub struct Breadcrumb {
@@ -1139,10 +1146,10 @@ pub struct Calendar {
 renderer!(Calendar, s, {
     match &s.mode {
         CalendarMode::Weekdays(days) => {
-            html! {select class="calendar-picker" data-ui-calendar{@for day in days{option{(day)}}}}
+            html! {select class="calendar-picker" data-ui-calendar data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true" {@for day in days{option{(day)}}}}
         }
         CalendarMode::Disabled(value) => {
-            html! {input class="calendar-picker" value=(value) disabled;}
+            html! {input class="calendar-picker" value=(value) disabled data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";}
         }
         CalendarMode::Monthly {
             previous,
@@ -1216,7 +1223,7 @@ renderer!(FileInput, s, {
     crate::fragment::seat(html! {label class="ui-file-input" data-test-file-input[s.delegated]{span class="ui-file-input__label"{(&s.label)}span class="ui-file-input__controls"{
     @if !s.disabled && s.error.is_none(){input class="ui-file-input__input" type="file" multiple[s.multiple] data-ui-file-input[s.delegated] aria-label=(&s.input_label);}
     button type="button" class="ui-button ui-file-input__button" disabled[s.disabled || s.error.is_some()]{(&s.button)}
-    input class=(if s.error.is_some(){"ui-file-input__display ui-input--error"}else if s.disabled{"ui-file-input__display"}else{"ui-file-input__display ui-file-input__display--medium"}) value=(&s.display) data-file-input-label[s.delegated] aria-invalid=[s.error.as_ref().map(|_|"true")] readonly[!s.disabled] disabled[s.disabled] aria-label=(&s.display_label);
+    input class=(if s.error.is_some(){"ui-file-input__display ui-input--error"}else if s.disabled{"ui-file-input__display"}else{"ui-file-input__display ui-file-input__display--medium"}) value=(&s.display) data-file-input-label[s.delegated] aria-invalid=[s.error.as_ref().map(|_|"true")] readonly[!s.disabled] disabled[s.disabled] aria-label=(&s.display_label) data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";
     }@if let Some(error)=&s.error{span class="error-message"{(error)}}}}, &s.seats)
 });
 #[derive(Clone, Copy)]
@@ -1371,6 +1378,7 @@ renderer!(EditableTextBox, s, {
     // HTML discards the first line feed after the textarea's opening tag.
     let content = html! {
         textarea class="ui-text-box__content" rows=(s.rows.unwrap_or(8))
+            data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
             spellcheck=(if s.spellcheck { "true" } else { "false" })
             placeholder=[s.placeholder.as_deref()] aria-label=[s.aria_label.as_deref()] {
             "\n" (&s.value)

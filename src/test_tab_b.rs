@@ -573,7 +573,13 @@ fn modals() -> Markup {
         div class="ui-schedule-modal__fields" {
             label class="ui-input-wrapper" {
                 span class="ui-input-label" { "Calendar expression" }
-                input class="ui-input" type="text" id=(schedule_input) value=(schedule_start) readonly;
+                (Input {
+                    id: Some(schedule_input.into()),
+                    kind: Some("text".into()),
+                    value: Some(schedule_start.into()),
+                    readonly: true,
+                    ..Input::default()
+                })
             }
             div {
                 (Button {

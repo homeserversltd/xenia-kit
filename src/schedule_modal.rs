@@ -50,7 +50,7 @@ impl Render for ScheduleModal {
             div class="ui-schedule-modal__fields" {
                 label class="ui-schedule-modal__field" {
                     span class="ui-select-label" { "Frequency" }
-                    select class="ui-select" data-schedule-frequency {
+                    select class="ui-select" data-schedule-frequency data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true" {
                         option value="hourly" { "Every hour" }
                         option value="daily" { "Every day" }
                         option value="weekly" { "Once a week" }
@@ -59,7 +59,7 @@ impl Render for ScheduleModal {
                 }
                 label class="ui-schedule-modal__field" data-schedule-weekday-row hidden {
                     span class="ui-select-label" { "Day of the week" }
-                    select class="ui-select" data-schedule-weekday {
+                    select class="ui-select" data-schedule-weekday data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true" {
                         @for (day, name) in weekdays {
                             option value=(day) selected[day == "Sun"] { (name) }
                         }
@@ -67,7 +67,7 @@ impl Render for ScheduleModal {
                 }
                 label class="ui-schedule-modal__field" data-schedule-monthday-row hidden {
                     span class="ui-select-label" { "Day of the month" }
-                    select class="ui-select" data-schedule-monthday {
+                    select class="ui-select" data-schedule-monthday data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true" {
                         @for day in 1..=28 {
                             option value=(day) { (day) }
                         }
@@ -75,7 +75,7 @@ impl Render for ScheduleModal {
                 }
                 label class="ui-schedule-modal__field" data-schedule-time-row hidden {
                     span class="ui-input-label" { "Time" }
-                    input class="ui-input" type="time" value="03:00" data-schedule-time;
+                    input class="ui-input" type="time" value="03:00" data-schedule-time data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";
                 }
                 p class="ui-schedule-modal__summary" data-schedule-summary aria-live="polite" {}
             }

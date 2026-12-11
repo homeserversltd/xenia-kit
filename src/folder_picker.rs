@@ -63,6 +63,7 @@ impl Render for FolderPicker {
             div class="ui-folder-picker-field" {
                 label class="ui-input-label" for=(&input_id) { (&self.label) }
                 input class="ui-input" type="text" name=(&self.input_name) id=(&input_id)
+                    data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                     value=[self.value.as_deref()] placeholder=[self.placeholder.as_deref()];
                 button class="ui-button ui-button--secondary" type="button"
                     data-folder-picker-open=(id) aria-haspopup="dialog" aria-controls=(id) {
@@ -78,6 +79,7 @@ impl Render for FolderPicker {
                 label class="ui-folder-picker__new" {
                     span class="ui-input-label" { "New subfolder name (optional)" }
                     input class="ui-input" type="text" data-folder-picker-new
+                        data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                         autocomplete="off" aria-describedby=(&status_id);
                 }
             }

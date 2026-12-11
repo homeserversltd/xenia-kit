@@ -449,6 +449,17 @@ pub fn test_tab() -> Markup {
                 content: html! {
                     (content)
                     @match id {
+                        "inputs" => { (ShowcaseGrid { content: html! {
+                            (ShowcaseItem {
+                                title: "Password manager opt-in".into(),
+                                content: Input {
+                                    label: Some("Vault passphrase (autofill allowed)".into()),
+                                    kind: Some("password".into()),
+                                    allow_password_manager: true,
+                                    ..Input::default()
+                                }.render(),
+                            })
+                        } }) }
                         "cards" => { (bubble_card_specimen()) (pane_frame_specimen()) }
                         "textbox" => { (editable_text_box_specimen()) }
                         _ => {}
