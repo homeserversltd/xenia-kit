@@ -5,7 +5,7 @@ use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, com
 use crate::composite::{
     BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
-    SubTab, SubTabs, Switch,
+    PaneFrame, PaneTone, SubTab, SubTabs, Switch,
 };
 use crate::fragment::DataSeat;
 use crate::ux::{
@@ -152,8 +152,6 @@ fn tabbed_manage_dialog_specimen() -> Markup {
             (CollapsibleBubble {
                 title: "Need to build one?".into(),
                 line: "Ask your assistant".into(),
-                open: false,
-                seats: vec![],
                 body: html! {
                     (Input {
                         label: Some("Prompt".into()),
@@ -163,6 +161,7 @@ fn tabbed_manage_dialog_specimen() -> Markup {
                     })
                     (sample_action("Copy", ButtonTone::Secondary))
                 },
+                ..CollapsibleBubble::default()
             })
         }),
         ..Card::default()
@@ -312,62 +311,43 @@ fn bubble_card_specimen() -> Markup {
     .render()
 }
 
-struct PaneFrameSpecimen {
-    tone: &'static str,
-    title: &'static str,
-    description: &'static str,
-    actions: &'static [(&'static str, ButtonTone)],
-}
-
-impl Render for PaneFrameSpecimen {
-    fn render(&self) -> Markup {
-        html! {
-            div class="ui-pane-frame" data-pane-tone=(self.tone) {
-                div class="ui-pane-frame__head" {
-                    h5 class="ui-pane-frame__title" { (self.title) }
-                }
-                div class="ui-pane-frame__body" {
-                    p { (self.description) }
-                    @for &(label, tone) in self.actions {
-                        (Button {
-                            tone: Some(tone),
-                            button_type: true,
-                            ..Button::new(label)
-                        })
-                    }
-                }
-            }
-        }
-    }
-}
-
 fn pane_frame_specimen() -> Markup {
-    let panes = [
-        PaneFrameSpecimen {
-            tone: "accent",
-            title: "Accent",
-            description: "A general-purpose frame with the main action and its alternative.",
-            actions: &[("Primary", ButtonTone::Primary), ("Secondary", ButtonTone::Secondary)],
-        },
-        PaneFrameSpecimen {
-            tone: "success",
-            title: "Success",
-            description: "A green tint marks a successful state.",
-            actions: &[("Success", ButtonTone::Success)],
-        },
-        PaneFrameSpecimen {
-            tone: "info",
-            title: "Info",
-            description: "An informational frame can still hold cautionary and destructive actions.",
-            actions: &[("Warning", ButtonTone::Warning), ("Danger", ButtonTone::Danger)],
-        },
+    let button = |label, tone| Button {
+        tone: Some(tone),
+        size: Some(Size::Small),
+        button_type: true,
+        ..Button::new(label)
+    };
+    let tones = [
+        (PaneTone::Success, "Success", "A green tint marks a successful state."),
+        (PaneTone::Info, "Info", "A cool tint groups information."),
+        (PaneTone::Warning, "Warning", "An amber tint calls for attention."),
+        (PaneTone::Error, "Error", "A red tint marks a fault."),
     ];
     ShowcaseItem {
         title: "Pane frames".into(),
         content: html! {
             div class="ui-bubble-stack" data-catalog-specimen="anatomy" {
                 p { "Compare the frame tints and hover or focus the pill buttons. The sample buttons do not take action." }
-                @for pane in &panes { (pane) }
+                (PaneFrame {
+                    title: Some("Accent".into()),
+                    head_actions: Some(ActionRow::new(
+                        button("Secondary", ButtonTone::Secondary),
+                        button("Primary", ButtonTone::Primary),
+                    ).render()),
+                    body: html! { p { "A general-purpose frame with actions in its header." } },
+                    ..PaneFrame::default()
+                })
+                @for (tone, title, description) in tones {
+                    (PaneFrame {
+                        tone, title: Some(title.into()), body: html! { p { (description) } },
+                        ..PaneFrame::default()
+                    })
+                }
+                (PaneFrame {
+                    body: html! { p { "A frame without a title or header actions opens directly on its content." } },
+                    ..PaneFrame::default()
+                })
             }
         },
     }
@@ -544,10 +524,16 @@ pub fn test_tab() -> Markup {
             words: vec!["A link can look like a button without submitting a form. This one jumps to the Accent button above.".into()],
         })
         (Exhibit{name:"Key hints".into(),admin:true,piece:crate::review::KeyHints {
-            label:"Keys on the Linker tab".into(), rows:vec![
-                [("h","up",true),("j/k","move",false),("l/Enter","open",false),("space","gather",false),("d","drop",true)].into_iter().map(|(key,word,button)| crate::review::KeyHint { key:key.into(), word:word.into(), button, seats:vec![] }).collect(),
-                [("del","delete",true),("r","rename",true),("n","new folder",true),("Esc","close",false)].into_iter().map(|(key,word,button)| crate::review::KeyHint { key:key.into(), word:word.into(), button, seats:vec![] }).collect(),
-            ],
+            label: "Keys on the Linker tab".into(),
+            rows: [
+                &[("h", "up", true, None), ("j/k", "move", false, None),
+                  ("l/Enter", "open", false, None), ("space", "gather", false, None),
+                  ("d", "drop", true, Some(ButtonTone::Primary))][..],
+                &[("del", "delete", true, Some(ButtonTone::Danger)), ("r", "rename", true, None),
+                  ("n", "new folder", true, None), ("Esc", "close", false, None)][..],
+            ].into_iter().map(|row| row.iter().map(|&(key, word, button, tone)| crate::review::KeyHint {
+                key: key.into(), word: word.into(), button, tone, ..Default::default()
+            }).collect()).collect(),
         }.render(),words:vec![
             "Key hints name the keys a page answers to. Some are also buttons, for a mouse or a finger. The ones shown here are for looking at; on the Linker tab the keys and the buttons act.".into(),
             "The arrow keys move and open too, as j, k, h and l do.".into(),
@@ -762,7 +748,18 @@ pub fn test_tab() -> Markup {
             "You will meet it in Admin Mode on the Linker tab.".into(),
         ] })
         (Exhibit { name:"Path line".into(), admin:true, piece:html! {
-            (crate::listing::PathLine { label:"Where you are".into(), trail:[("nas",false),("torrents",false),("complete",true)].into_iter().map(|(text,current)|crate::listing::Crumb{text:text.into(),current,seats:vec![]}).collect(), pocket:["/mnt/nas/torrents/complete/Show S01","/mnt/nas/torrents/complete/movie.mkv"].into_iter().map(|path|crate::listing::PocketItem{path:path.into(),seats:vec![]}).collect(), seats:Default::default() })
+            (crate::listing::PathLine {
+                label: "Where you are".into(),
+                trail: [("nas", false), ("torrents", false), ("complete", true)].into_iter()
+                    .map(|(text, current)| crate::listing::Crumb { text: text.into(), current, ..Default::default() }).collect(),
+                pocket: ["/mnt/nas/torrents/complete/Show S01", "/mnt/nas/torrents/complete/movie.mkv"].into_iter()
+                    .map(|path| crate::listing::PocketItem { path: path.into(), ..Default::default() }).collect(),
+                seats: crate::listing::PathLineSeats {
+                    pocket_summary: vec![DataSeat::new("data-explain-part", Some("pocket".into()))
+                        .expect("static pocket summary seat name")],
+                    ..Default::default()
+                },
+            })
             (crate::listing::PathLine { label:"Where you are".into(), trail:vec![crate::listing::Crumb{text:"nas".into(),current:true,seats:vec![]}], pocket:vec![], seats:Default::default() })
         }, words:vec![
             "A path line says where you stand, and holds the pocket. The one shown here is for looking at; on the Linker tab, pressing a folder in it goes back there.".into(),

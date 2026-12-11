@@ -28,8 +28,10 @@ pub struct ListingRow {
 
 impl Render for ListingRow {
     fn render(&self) -> Markup {
+        let folder = matches!(self.kind, ListingKind::Folder);
         seat(html! {
-            li class=(if self.cursor { "ui-listing-row cursor" } else { "ui-listing-row" }) tabindex="-1" {
+            li class=(if self.cursor { "ui-listing-row cursor" } else { "ui-listing-row" })
+                data-kind=(if folder { "folder" } else { "file" }) tabindex="-1" {
                 span class="ui-listing-row__cursor" aria-hidden="true" { "›" }
                 label class="ui-checkbox" {
                     (seat(html! { input type="checkbox" class="ui-checkbox__input" name=[self.input_name.as_deref()] value=[self.input_value.as_deref()] checked[self.checked] aria-label=(format!("Select {}", self.name)); }, &self.seats.input))
@@ -37,8 +39,8 @@ impl Render for ListingRow {
                         svg class="ui-checkbox__icon" viewBox="0 0 24 24" aria-hidden="true" { path d="M5 12l5 5 9-9" fill="none" {} }
                     }
                 }
-                (seat(html! { span class="ui-listing-row__name" { (&self.name) @if matches!(self.kind, ListingKind::Folder) { "/" } } }, &self.seats.name))
-                @if matches!(self.kind, ListingKind::File) {
+                (seat(html! { span class="ui-listing-row__name" { (&self.name) @if folder { "/" } } }, &self.seats.name))
+                @if !folder {
                     @if let Some(count) = self.count.filter(|count| *count > 1) {
                         span class="ui-listing-row__linked" { "LINKED ×" (count) }
                     }
@@ -65,6 +67,8 @@ pub struct PathLineSeats {
     pub line: Vec<DataSeat>,
     pub nav: Vec<DataSeat>,
     pub pocket: Vec<DataSeat>,
+    /// Delegated attributes on the pocket's summary control.
+    pub pocket_summary: Vec<DataSeat>,
     pub empty: Vec<DataSeat>,
 }
 #[derive(Clone, Default)]
@@ -102,7 +106,14 @@ impl Render for PathLine {
                         }
                     }
                 } }, &self.seats.nav))
-                (CollapsibleBubble { title:"Pocket".into(), line:self.pocket.len().to_string(), open:false, seats:self.seats.pocket.clone(), body })
+                (CollapsibleBubble {
+                    title: "Pocket".into(),
+                    line: self.pocket.len().to_string(),
+                    seats: self.seats.pocket.clone(),
+                    header_seats: self.seats.pocket_summary.clone(),
+                    body,
+                    ..CollapsibleBubble::default()
+                })
             }
         }, &self.seats.line)
     }

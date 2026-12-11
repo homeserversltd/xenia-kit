@@ -1,5 +1,6 @@
 //! Inline results, reviews and keyboard hints with delegated seats.
 use crate::{html, Markup, Render, fragment::{seat, DataSeat}};
+use crate::ux::ButtonTone;
 
 #[derive(Clone, Copy)]
 pub enum ResultMark { Done, Refused, Unknown }
@@ -54,7 +55,14 @@ impl Render for InlineReview {
 }
 
 #[derive(Clone, Default)]
-pub struct KeyHint { pub key: String, pub word: String, pub button: bool, pub seats: Vec<DataSeat> }
+pub struct KeyHint {
+    pub key: String,
+    pub word: String,
+    pub button: bool,
+    /// Button tone, if this hint is actionable. Defaults to Secondary.
+    pub tone: Option<ButtonTone>,
+    pub seats: Vec<DataSeat>,
+}
 #[derive(Clone, Default)]
 pub struct KeyHints { pub label: String, pub rows: Vec<Vec<KeyHint>> }
 impl Render for KeyHints {
@@ -63,7 +71,8 @@ impl Render for KeyHints {
             @for row in &self.rows { div class="ui-key-hints__row" {
                 @for hint in row {
                     @if hint.button {
-                        (seat(html! { button type="button" class="ui-button ui-button--secondary ui-button--small" aria-label=(&hint.word) { kbd aria-hidden="true" { (&hint.key) } (&hint.word) } }, &hint.seats))
+                        @let tone = hint.tone.unwrap_or(ButtonTone::Secondary);
+                        (seat(html! { button type="button" class=(format!("ui-button ui-button--{} ui-button--small", tone.name())) aria-label=(&hint.word) { kbd aria-hidden="true" { (&hint.key) } (&hint.word) } }, &hint.seats))
                     } @else { span class="ui-key-hints__hint" { kbd { (&hint.key) } (&hint.word) } }
                 }
             } }

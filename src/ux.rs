@@ -251,7 +251,7 @@ pub enum ButtonTone {
     Danger,
 }
 impl ButtonTone {
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Primary => "primary",
             Self::Secondary => "secondary",

@@ -121,6 +121,8 @@ pub struct CollapsibleBubble {
     pub line: String,
     pub open: bool,
     pub seats: Vec<DataSeat>,
+    /// Delegated attributes on the native disclosure control, not the outer details.
+    pub header_seats: Vec<DataSeat>,
     pub body: Markup,
 }
 
@@ -128,12 +130,68 @@ impl Render for CollapsibleBubble {
     fn render(&self) -> Markup {
         seat(html! {
             details class="ui-collapsible ui-collapsible--bubble" open[self.open] {
-                summary class="ui-collapsible__header" {
-                    span class="ui-collapsible__title" { (&self.title) }
-                    span class="ui-collapsible__line" { (&self.line) }
-                    i class="ui-collapsible__icon fas fa-chevron-down" aria-hidden="true" {}
-                }
+                (seat(html! {
+                    summary class="ui-collapsible__header" {
+                        span class="ui-collapsible__title" { (&self.title) }
+                        span class="ui-collapsible__line" { (&self.line) }
+                        i class="ui-collapsible__icon fas fa-chevron-down" aria-hidden="true" {}
+                    }
+                }, &self.header_seats))
                 div class="ui-collapsible__content" { (&self.body) }
+            }
+        }, &self.seats)
+    }
+}
+
+/// Role tint for a top-level pane frame.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum PaneTone {
+    #[default]
+    Accent,
+    Success,
+    Info,
+    Warning,
+    Error,
+}
+
+impl PaneTone {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Accent => "accent",
+            Self::Success => "success",
+            Self::Info => "info",
+            Self::Warning => "warning",
+            Self::Error => "error",
+        }
+    }
+}
+
+/// A role-tinted pane section with independent seats on its frame and body.
+#[derive(Clone, Default)]
+pub struct PaneFrame {
+    pub tone: PaneTone,
+    pub title: Option<String>,
+    pub head_actions: Option<Markup>,
+    pub body: Markup,
+    pub seats: Vec<DataSeat>,
+    pub body_seats: Vec<DataSeat>,
+}
+
+impl Render for PaneFrame {
+    fn render(&self) -> Markup {
+        seat(html! {
+            div class="ui-pane-frame" data-pane-tone=(self.tone.name()) {
+                @if self.title.is_some() || self.head_actions.is_some() {
+                    div class="ui-pane-frame__head" {
+                        @if let Some(title) = &self.title {
+                            h5 class="ui-pane-frame__title" { (title) }
+                        }
+                        @if let Some(actions) = &self.head_actions {
+                            (actions)
+                        }
+                    }
+                }
+                (seat(html! { div class="ui-pane-frame__body" { (&self.body) } }, &self.body_seats))
             }
         }, &self.seats)
     }
