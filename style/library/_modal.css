@@ -420,8 +420,9 @@ body.crown-dialog-open { overflow: hidden; }
   overscroll-behavior: contain;
 }
 
-/* The rounded field skin belongs to text-bearing inputs in dialogs and cards. */
-:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], :not([type])) {
+/* Rounded fields in dialogs and cards keep their own control decorations. */
+:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="time"], :not([type])),
+:is(dialog.crown-dialog, .ui-card) select.ui-select {
   border-radius: 12px;
   background-color: var(--hiddenTabBackground);
   border: 1px solid color-mix(in srgb, var(--border) 85%, var(--accent) 15%);
@@ -429,13 +430,23 @@ body.crown-dialog-open { overflow: hidden; }
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], :not([type])):focus {
+:is(dialog.crown-dialog, .ui-card) select.ui-select:hover:not(:disabled) {
+  background-color: var(--hiddenTabBackground);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="time"], :not([type])):focus,
+:is(dialog.crown-dialog, .ui-card) select.ui-select:focus,
+:is(dialog.crown-dialog, .ui-card) select.ui-select:focus:hover:not(:disabled) {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
-/* Keep the error border even when the accent focus ring is shown. */
-:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], :not([type])).ui-input--error {
+/* Keep the error border on focus and hover, including both together. */
+:is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="time"], :not([type])).ui-input--error,
+:is(dialog.crown-dialog, .ui-card) select.ui-select.ui-select--error,
+:is(dialog.crown-dialog, .ui-card) select.ui-select.ui-select--error:hover:not(:disabled),
+:is(dialog.crown-dialog, .ui-card) select.ui-select.ui-select--error:focus:hover:not(:disabled) {
   border-color: var(--error);
 }
 
@@ -546,7 +557,8 @@ body.crown-dialog-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-managed-row,
-  :is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], :not([type])) {
+  :is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="time"], :not([type])),
+  :is(dialog.crown-dialog, .ui-card) select.ui-select {
     transition: none;
   }
 }
