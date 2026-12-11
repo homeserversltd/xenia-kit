@@ -451,6 +451,14 @@ pub fn test_tab() -> Markup {
                     @match id {
                         "inputs" => { (ShowcaseGrid { content: html! {
                             (ShowcaseItem {
+                                title: "Password manager ignored by default".into(),
+                                content: Input {
+                                    label: Some("Passphrase (autofill ignored)".into()),
+                                    kind: Some("password".into()),
+                                    ..Input::default()
+                                }.render(),
+                            })
+                            (ShowcaseItem {
                                 title: "Password manager opt-in".into(),
                                 content: Input {
                                     label: Some("Vault passphrase (autofill allowed)".into()),
