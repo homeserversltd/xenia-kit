@@ -155,6 +155,7 @@ fn device_tiles() -> Markup {
             DeviceTile { label: "Sample phone, 192.168.123.101, on a lease, not pinned yet".into(), tone: MarkTone::Moving, pinned: false, claim: Some("Claim".into()), ..DeviceTile::new("Sample phone", ".101") },
             DeviceTile { line: "sample-device-with-a-long-name.home.arpa".into(), label: "Sample device with a long name, 192.168.123.240, here now, pinned".into(), tone: MarkTone::Good, gauge: Some(DeviceTileGauge { label: "/".into(), level: 8, band: Some(Band::Hot) }), ..DeviceTile::new("Sample device with a deliberately long name that extends past the available tile space", ".240") },
         ],
+        seats: vec![DataSeat::new("data-test-device-list", None).expect("valid specimen seat")],
     }.render()
 }
 
@@ -187,6 +188,8 @@ fn utility_rows() -> Markup {
             },
             UtilityRow {
                 label: "Health".into(), state: "Sample readings".into(),
+                state_markup: Some(StatusMark::new(MarkTone::Good, "Answered").render()),
+                note: Some("Sample readings".into()), note_hidden: true,
                 body: Some(StatusMark::new(MarkTone::Good, "Answered").render()),
                 ..UtilityRow::default()
             },
@@ -230,6 +233,7 @@ fn choice() -> Markup {
                 checked: true,
                 seats: vec![DataSeat::new("data-test-choice-option", None).expect("valid specimen seat")],
                 input_seats: vec![DataSeat::new("data-test-choice-input", None).expect("valid specimen seat")],
+                ..ChoiceOption::default()
             },
             ChoiceOption {
                 value: "manual".into(),
@@ -238,6 +242,16 @@ fn choice() -> Markup {
                 line: "Check for updates only when requested.".into(),
                 ..ChoiceOption::default()
             },
+        ],
+        ..Choice::default()
+    }.render()), item("Upstream resolver", Choice {
+        name: "test-inline-resolver".into(),
+        label: "Upstream resolver".into(),
+        inline: true,
+        options: vec![
+            ChoiceOption { value: "quad9".into(), title: "Quad9".into(), line: "9.9.9.9, 149.112.112.112".into(), checked: true, ..ChoiceOption::default() },
+            ChoiceOption { value: "cloudflare".into(), title: "Cloudflare".into(), line: "1.1.1.1, 1.0.0.1".into(), trailing: Some(crate::explain_dot!("Upstream resolver", "Choose one or more public upstreams.", Does, "This specimen composes addresses and encrypted-DNS state without changing resolver settings.").render()), seats: vec![DataSeat::new("data-explain-part", Some("resolver".into())).expect("valid specimen seat")], ..ChoiceOption::default() },
+            ChoiceOption { value: "google".into(), title: "Google".into(), line: "8.8.8.8, 8.8.4.4".into(), disabled: true, ..ChoiceOption::default() },
         ],
         ..Choice::default()
     }.render())])

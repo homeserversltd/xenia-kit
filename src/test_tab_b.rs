@@ -42,6 +42,7 @@ fn slider(min: i64, max: i64, value: i64, step: Option<u64>, disabled: bool, dhc
         dhcp_boundary: dhcp,
         hx: Hx::default(),
         seats: Vec::new(),
+        ..Slider::default()
     }
     .render()
 }
@@ -284,6 +285,7 @@ fn slider_category() -> Markup {
         item("Slider with Step", html!{(slider(0,100,75,Some(5),false,false))(readout("75"))}),
         item("Disabled Slider", html!{(slider(0,100,75,None,true,false))(readout("75"))}),
         item("DHCP Reservation Example", html!{(slider(8,247,50,None,false,true))(readout("50"))(AddressBoundaryReadouts{reserved_prefix:"192.168.123.2 - 192.168.123.".into(),reserved_end:"51".into(),pool_prefix:"192.168.123.".into(),pool_start:"52".into(),pool_suffix:" - 192.168.123.250".into()})}),
+        item("Range slider", Slider { id: Some("test-range-slider".into()), aria_label: Some("Range slider".into()), min: 0, max: 100, value: 50, input_seats: vec![crate::fragment::DataSeat::new("data-test-range-input", None).expect("valid specimen seat")], ..Slider::default() }.render()),
     ])])
 }
 

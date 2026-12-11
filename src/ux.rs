@@ -768,13 +768,14 @@ pub struct Table {
     pub initial_sort: Option<(usize, SortDir)>,
     pub hx: Hx,
     pub seats: Vec<crate::fragment::DataSeat>,
+    pub thead_seats: Vec<DataSeat>,
 }
 renderer!(Table, s, {
     let sortable = (0..s.headers.len()).any(|idx| !s.unsortable_columns.contains(&idx));
     crate::fragment::seat(html! {
         div class="ui-table-container" {
             table class="ui-table" data-ui-sortable-table[sortable] {
-                thead {
+                (seat(html! { thead {
                     tr {
                         @for (idx, header) in s.headers.iter().enumerate() {
                             @if s.unsortable_columns.contains(&idx) {
@@ -793,7 +794,7 @@ renderer!(Table, s, {
                             }
                         }
                     }
-                }
+                } }, &s.thead_seats))
                 tbody {
                     @for row in &s.rows {
                         tr { @for cell in row { td { (cell) } } }
@@ -1171,7 +1172,7 @@ pub struct IpCalendar {
 renderer!(IpCalendar, s, {
     html! {div class="ui-lan-ip-calendar"{div class="ui-lan-ip-calendar__chrome"{span class="ui-lan-ip-calendar__prefix"{(&s.prefix)}div class="ui-lan-ip-calendar__pager"{button type="button" class="ui-button ui-button--secondary ui-button--small" data-lan-ip-prev aria-label=(&s.previous_label){(&s.previous)}strong data-lan-ip-range{(&s.range)}button type="button" class="ui-button ui-button--secondary ui-button--small" data-lan-ip-next aria-label=(&s.next_label){(&s.next)}}}div class="ui-lan-ip-calendar__grid" role="grid" aria-label=(&s.grid_label) data-lan-ip-grid{}p class="ui-lan-ip-calendar__readout" data-lan-ip-readout aria-live="polite"{(&s.readout)}}}
 });
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct Slider {
     pub min: i64,
     pub max: i64,
@@ -1179,6 +1180,9 @@ pub struct Slider {
     pub step: Option<u64>,
     pub disabled: bool,
     pub dhcp_boundary: bool,
+    pub id: Option<String>,
+    pub aria_label: Option<String>,
+    pub input_seats: Vec<DataSeat>,
     pub hx: Hx,
     pub seats: Vec<crate::fragment::DataSeat>,
 }
@@ -1192,7 +1196,7 @@ renderer!(Slider, s, {
         .trim_end_matches('0')
         .trim_end_matches('.')
         .to_string();
-    crate::fragment::seat(html! {div class="ui-slider__container"{div class="ui-slider__track"{}div class="ui-slider__fill" data-slider-fill style=(format!("width:{pct}%")){}input class="ui-slider__input" type="range" min=(s.min) max=(s.max) step=[s.step] value=(s.value) data-ui-slider disabled[s.disabled] data-dhcp-example-boundary[s.dhcp_boundary];}}, &s.seats)
+    crate::fragment::seat(html! {div class="ui-slider__container"{div class="ui-slider__track"{}div class="ui-slider__fill" data-slider-fill style=(format!("width:{pct}%")){}(seat(html! { input class="ui-slider__input" type="range" id=[s.id.as_deref()] aria-label=[s.aria_label.as_deref()] min=(s.min) max=(s.max) step=[s.step] value=(s.value) data-ui-slider disabled[s.disabled] data-dhcp-example-boundary[s.dhcp_boundary]; }, &s.input_seats))}}, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct FileInput {

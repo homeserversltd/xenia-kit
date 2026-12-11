@@ -20,6 +20,8 @@ pub struct ChoiceOption {
     pub title: String,
     pub line: String,
     pub checked: bool,
+    pub disabled: bool,
+    pub trailing: Option<Markup>,
     /// Delegated attributes on this option's label.
     pub seats: Vec<DataSeat>,
     /// Delegated attributes on this option's radio input.
@@ -32,6 +34,7 @@ pub struct Choice {
     pub name: String,
     pub label: String,
     pub options: Vec<ChoiceOption>,
+    pub inline: bool,
     pub seats: Vec<DataSeat>,
 }
 
@@ -39,31 +42,47 @@ impl Render for Choice {
     fn render(&self) -> Markup {
         let selected = self.options.iter().position(|option| option.checked);
         let current = selected.and_then(|i| self.options.get(i)).or_else(|| self.options.first());
-        seat(html! {
-            details class="ui-choice" data-ui-choice {
+        let list = html! {
+            div class="ui-choice__list" role="radiogroup" aria-label=(&self.label) {
+                @for (index, option) in self.options.iter().enumerate() {
+                    @let label = html! {
+                        label class="ui-choice__option" {
+                            (seat(html! {
+                                input class="ui-choice__input" type="radio" name=(&self.name)
+                                    value=(&option.value) checked[selected == Some(index)] disabled[option.disabled];
+                            }, &option.input_seats))
+                            @if !self.inline || !option.icon.is_empty() {
+                                i class=(format!("ui-choice__icon fas {}", option.icon)) aria-hidden="true" {}
+                            }
+                            span class="ui-choice__title" { (&option.title) }
+                            span class="ui-choice__line" { (&option.line) }
+                        }
+                    };
+                    @if let Some(trailing) = &option.trailing {
+                        (seat(html! { div class="ui-choice__row" {
+                            (label)
+                            div class="ui-choice__trailing" { (trailing) }
+                        } }, &option.seats))
+                    } @else {
+                        (seat(label, &option.seats))
+                    }
+                }
+            }
+        };
+        let root = if self.inline {
+            html! { div class="ui-choice ui-choice--inline" { (list) } }
+        } else {
+            html! { details class="ui-choice" data-ui-choice {
                 summary class="ui-choice__current" data-ui-choice-current {
                     @if let Some(option) = current {
                         i class=(format!("ui-choice__icon fas {}", option.icon)) aria-hidden="true" {}
                         span class="ui-choice__title" { (&option.title) }
                     }
                 }
-                div class="ui-choice__list" role="radiogroup" aria-label=(&self.label) {
-                    @for (index, option) in self.options.iter().enumerate() {
-                        (crate::fragment::seat(html! {
-                            label class="ui-choice__option" {
-                                (crate::fragment::seat(html! {
-                                    input class="ui-choice__input" type="radio" name=(&self.name)
-                                        value=(&option.value) checked[selected == Some(index)];
-                                }, &option.input_seats))
-                                i class=(format!("ui-choice__icon fas {}", option.icon)) aria-hidden="true" {}
-                                span class="ui-choice__title" { (&option.title) }
-                                span class="ui-choice__line" { (&option.line) }
-                            }
-                        }, &option.seats))
-                    }
-                }
-            }
-        }, &self.seats)
+                (list)
+            } }
+        };
+        seat(root, &self.seats)
     }
 }
 
@@ -833,11 +852,11 @@ impl Render for DeviceTile {
 
 /// A labelled, wrapping grid of devices.
 #[derive(Clone, Default)]
-pub struct DeviceTiles { pub label: String, pub tiles: Vec<DeviceTile> }
+pub struct DeviceTiles { pub label: String, pub tiles: Vec<DeviceTile>, pub seats: Vec<DataSeat> }
 
 impl Render for DeviceTiles {
     fn render(&self) -> Markup {
-        html! { ul class="ui-device-tiles" aria-label=(&self.label) { @for tile in &self.tiles { (tile) } } }
+        seat(html! { ul class="ui-device-tiles" aria-label=(&self.label) { @for tile in &self.tiles { (tile) } } }, &self.seats)
     }
 }
 
@@ -854,8 +873,10 @@ pub struct UtilityRowSeats {
 pub struct UtilityRow {
     pub label: String,
     pub state: String,
+    pub state_markup: Option<Markup>,
     pub sub: Option<String>,
     pub note: Option<String>,
+    pub note_hidden: bool,
     pub actions: Option<Markup>,
     pub body: Option<Markup>,
     pub seats: UtilityRowSeats,
@@ -867,12 +888,12 @@ impl Render for UtilityRow {
             div class="ui-utility-row" {
                 (seat(html! { span class="ui-utility-row__label" { (&self.label) } }, &self.seats.label))
                 div class="ui-utility-row__state" {
-                    (seat(html! { span class="ui-utility-row__text" { (&self.state) } }, &self.seats.state))
+                    (seat(html! { span class="ui-utility-row__text" { @if let Some(markup) = &self.state_markup { (markup) } @else { (&self.state) } } }, &self.seats.state))
                     @if self.sub.is_some() || !self.seats.sub.is_empty() {
                         (seat(html! { p class="ui-utility-row__sub" { (self.sub.as_deref().unwrap_or("")) } }, &self.seats.sub))
                     }
                     @if self.note.is_some() || !self.seats.note.is_empty() {
-                        (seat(html! { p class="ui-utility-row__note" role="status" aria-live="polite" { (self.note.as_deref().unwrap_or("")) } }, &self.seats.note))
+                        (seat(html! { p class="ui-utility-row__note" role="status" aria-live="polite" hidden[self.note_hidden] { (self.note.as_deref().unwrap_or("")) } }, &self.seats.note))
                     }
                 }
                 @if self.actions.is_some() || !self.seats.actions.is_empty() {

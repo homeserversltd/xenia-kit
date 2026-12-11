@@ -14,7 +14,8 @@
 .ui-detail-sheet__meter::-webkit-meter-optimum-value, .ui-detail-sheet__meter::-webkit-meter-suboptimum-value, .ui-detail-sheet__meter::-webkit-meter-even-less-good-value { height: 10px; border-radius: 5px; background: var(--accent); }
 .ui-detail-sheet__meter::-moz-meter-bar { height: 10px; border-radius: 5px; background: var(--accent); }
 .ui-detail-sheet__detail { grid-column: 2; grid-row: 1; justify-self: end; text-align: end; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-secondary); overflow-wrap: anywhere; }
-.ui-detail-sheet__group { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--surface-soft) 55%, transparent); border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); min-width: 0; }
+.ui-detail-sheet__group { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(170deg, color-mix(in srgb, var(--surface-soft) 94%, white), var(--surface) 48%, color-mix(in srgb, var(--surface) 76%, var(--background))); border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 9%, transparent); min-width: 0; }
+.ui-detail-sheet__group:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--accent) 64%, var(--border)); box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent), 0 4px 18px color-mix(in srgb, var(--accent) 20%, transparent); }
 .ui-detail-sheet__group-label { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
 .ui-detail-sheet__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); row-gap: 12px; column-gap: 16px; margin: 0; min-width: 0; }
 .ui-detail-sheet__fact { min-width: 0; }

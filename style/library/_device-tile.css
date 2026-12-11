@@ -23,11 +23,27 @@ button.ui-device-tile__face {
   min-height: 104px;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-soft) 55%, var(--background));
+  border-radius: 16px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--surface-soft) 94%, white), var(--surface) 48%, color-mix(in srgb, var(--surface) 76%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: border-color .24s ease, box-shadow .24s ease;
   color: var(--text);
 }
-.ui-device-tile button.ui-device-tile__face:hover { border-color: var(--accent); }
+button.ui-device-tile__face::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%, white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  background-size: 220% 100%; background-position: 100% center; opacity: .10;
+  transition: background-position .65s ease, opacity .24s ease;
+}
+button.ui-device-tile__face > * { position: relative; z-index: 1; }
+.ui-device-tile button.ui-device-tile__face:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent), 0 4px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+button.ui-device-tile__face:is(:hover, :focus-visible)::before { background-position: 0% center; opacity: .20; }
 button.ui-device-tile__face:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .ui-device-tile__head { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline-end: 22px; }
 .ui-device-tile__dot {
@@ -45,12 +61,12 @@ button.ui-device-tile__face:focus-visible { outline: 2px solid var(--text); outl
 .ui-device-tile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 20px; }
 .ui-device-tile__number { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; font-weight: 600; line-height: 30px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ui-device-tile__line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--secondary); }
-.ui-device-tile[data-pinned="false"] .ui-device-tile__face { border: 1.5px dashed var(--secondary); background: var(--background); }
+.ui-device-tile[data-pinned="false"] .ui-device-tile__face { border: 1.5px dashed var(--secondary); }
 .ui-device-tile[data-pinned="false"] .ui-device-tile__line { padding-inline-end: 5rem; }
 .ui-device-tile__pin { position: absolute; top: 12px; right: 12px; width: 16px; height: 16px; color: var(--error); pointer-events: none; }
 .ui-device-tile__claim { position: absolute; right: 8px; bottom: 8px; display: flex; }
-.ui-device-tile__claim .ui-button { transform: none; transition: none; box-shadow: none; }
-.ui-device-tile__claim .ui-button:hover:not(:disabled), .ui-device-tile__claim .ui-button:active:not(:disabled) { transform: none; box-shadow: none; }
+.ui-device-tile__claim .ui-button { transition: none; box-shadow: none; }
+.ui-device-tile__claim .ui-button:hover:not(:disabled), .ui-device-tile__claim .ui-button:active:not(:disabled) { box-shadow: none; }
 .ui-device-tile__pin[hidden] { display: none; }
 .ui-device-tile__claim[hidden] { display: none; }
 .ui-device-tile__claim .ui-button[hidden] { display: none; }
@@ -86,4 +102,7 @@ button.ui-device-tile__face:focus-visible { outline: 2px solid var(--text); outl
   button.ui-device-tile__face { padding: 10px; min-height: 96px; }
   .ui-device-tile .ui-device-tile__face:has(> .ui-device-tile__gauge:not([hidden])) { padding-inline-start: 7px; }
   .ui-device-tile[data-pinned="false"] .ui-device-tile__face:has(> .ui-device-tile__gauge:not([hidden])) { padding-inline-start: 7.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.ui-device-tile__face, button.ui-device-tile__face::before { transition: none; }
 }

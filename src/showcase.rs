@@ -843,6 +843,7 @@ pub fn slider() -> Markup {
         dhcp_boundary,
         hx: Hx::default(),
         seats: Vec::new(),
+        ..Slider::default()
     };
     rendered(vec![
         make(0, 100, 50, None, false, false).render(),
@@ -888,6 +889,7 @@ pub fn table() -> Markup {
             ],
         ],
         unsortable_columns: vec![3],
+        thead_seats: vec![crate::fragment::DataSeat::new("data-test-table-head", None).expect("valid specimen seat")],
         ..Table::default()
     }
     .render()])
