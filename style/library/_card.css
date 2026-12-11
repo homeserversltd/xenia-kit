@@ -1,4 +1,111 @@
-/* LIBRARY band: og styles/common/ui/_card.css */ /* UI Card Component Styles */  .ui-card { position: relative; background: var(--background); border-radius: var(--border-radius, 8px); border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; overflow: hidden; }  /* Card Variants */ .ui-card--clickable { cursor: pointer; }  .ui-card--clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); border-color: var(--primary); }  .ui-card--clickable:active { transform: translateY(0); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }  .ui-card--active { border-color: var(--success); background-color: color-mix(in srgb, var(--success) 5%, transparent); }  .ui-card--inactive { opacity: 0.7; border-color: var(--border); }  .ui-card--error { border-color: var(--error); background-color: color-mix(in srgb, var(--error) 5%, transparent); }  /* Card Sections */ .ui-card__header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 1.1rem; color: var(--text); }  .ui-card__body { padding: 1.25rem; flex: 1; color: var(--text); }  .ui-card__footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); background-color: color-mix(in srgb, var(--background) 50%, var(--primary)); }  /* Card without explicit sections */ .ui-card > :not(.ui-card__header):not(.ui-card__body):not(.ui-card__footer) { padding: 1.25rem; }  /* Card with only body content */ .ui-card:not(:has(.ui-card__header)):not(:has(.ui-card__footer)) { padding: 1.25rem; }  /* 3D Depth Effect */ .ui-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient( to bottom right, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.05) 100% ); border-radius: inherit; z-index: -1; transition: all 0.3s ease; pointer-events: none; }  .ui-card--clickable:hover::before { transform: translateZ(4px); }  /* Mobile adjustments */ @media (max-width: 768px) { .ui-card__header, .ui-card__body, .ui-card__footer { padding: 1rem; } }  
+/* LIBRARY band: Tier 2 cards. */
+.ui-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--surface-soft) 94%, white),
+    var(--surface) 48%,
+    color-mix(in srgb, var(--surface) 76%, var(--background)));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+
+/* The sheen moves; the card and its contents do not. */
+.ui-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%,
+    white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  background-size: 220% 100%;
+  background-position: 100% center;
+  opacity: .10;
+  transition: background-position .65s ease, opacity .24s ease;
+}
+
+.ui-card > * { z-index: 1; }
+
+.ui-card:where(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent),
+    0 4px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.ui-card:is(:hover, :focus-within)::before {
+  background-position: 0% center;
+  opacity: .20;
+}
+
+.ui-card--clickable { cursor: pointer; }
+.ui-card--clickable:active {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 2px 4px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.ui-card--active {
+  border-color: var(--success);
+  background-image: linear-gradient(170deg,
+    color-mix(in srgb, var(--success) 8%, var(--surface-soft)), var(--surface));
+}
+
+.ui-card--inactive { opacity: 0.7; border-color: var(--border); }
+
+.ui-card--error {
+  border-color: var(--error);
+  background-image: linear-gradient(170deg,
+    color-mix(in srgb, var(--error) 8%, var(--surface-soft)), var(--surface));
+}
+
+.ui-card__header {
+  padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-soft));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text);
+  transition: color .24s ease;
+}
+
+.ui-card:is(:hover, :focus-within) > .ui-card__header {
+  color: color-mix(in srgb, var(--accent) 72%, var(--text));
+}
+
+[data-theme="light"] .ui-card:is(:hover, :focus-within) > .ui-card__header {
+  color: color-mix(in srgb, var(--accent) 28%, var(--text));
+}
+
+.ui-card__body { padding: 1.25rem; flex: 1; color: var(--text); }
+.ui-card__footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+/* Preserve the layout for cards without explicit sections. */
+.ui-card > :not(.ui-card__header):not(.ui-card__body):not(.ui-card__footer) { padding: 1.25rem; }
+.ui-card:not(:has(.ui-card__header)):not(:has(.ui-card__footer)) { padding: 1.25rem; }
+
+@media (max-width: 768px) {
+  .ui-card__header, .ui-card__body, .ui-card__footer { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-card,
+  .ui-card::before,
+  .ui-card__header { transition: none; }
+}
+
 /* Plain panel surfaces */
 .ui-panel { background-color: var(--background); color: var(--text); border-radius: var(--border-radius, 8px); box-shadow: 0 2px 4px var(--primary), 0 2px 4px var(--border); }
 .ui-panel--filled { background-color: var(--primary); box-shadow: 0 2px 4px var(--border); }
