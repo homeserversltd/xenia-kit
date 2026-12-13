@@ -94,7 +94,7 @@
 
 /* Preserve the layout for cards without explicit sections. */
 .ui-card > :not(.ui-card__header):not(.ui-card__body):not(.ui-card__footer) { padding: 1.25rem; }
-.ui-card:not(:has(.ui-card__header)):not(:has(.ui-card__footer)) { padding: 1.25rem; }
+.ui-card:not(:has(.ui-card__header)):not(:has(.ui-card__body)):not(:has(.ui-card__footer)) { padding: 1.25rem; }
 
 @media (max-width: 768px) {
   .ui-card__header, .ui-card__body, .ui-card__footer { padding: 1rem; }

@@ -381,24 +381,24 @@ dialog.crown-dialog {
     0 12px 32px color-mix(in srgb, var(--text) 12%, transparent);
   overflow: visible;
 }
-dialog.crown-dialog[open] { display: flex; flex-direction: column; }
+dialog.crown-dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; }
 dialog.crown-dialog::backdrop { background: rgba(0,0,0,.55); }
 dialog.crown-dialog[data-size="small"] { width: min(400px, calc(100vw - 2rem)); }
 dialog.crown-dialog[data-size="medium"] { width: min(640px, calc(100vw - 2rem)); }
 dialog.crown-dialog[data-size="large"] { width: min(960px, calc(100vw - 2rem)); }
 dialog.crown-dialog[data-size="full"] { width: calc(100vw - 2rem); height: calc(100svh - 2rem); }
-.crown-dialog__title { flex: none; margin: 0 2rem .75rem 0; }
-.crown-dialog__close { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; }
-.crown-dialog__body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
-.crown-dialog__actions { flex: none; display: flex; justify-content: flex-end; gap: .75rem; padding-top: 1rem; }
+.crown-dialog__title { grid-column: 1; grid-row: 1; min-width: 0; align-self: center; margin: 0 0 .75rem 0; }
+.crown-dialog__close { position: static; grid-column: 2; grid-row: 1; align-self: start; justify-self: end; margin-inline-start: .75rem; margin-block-end: .75rem; }
+.crown-dialog__body { grid-column: 1 / -1; grid-row: 2; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.crown-dialog__actions { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: flex-end; gap: .75rem; padding-top: 1rem; }
 .ui-action-row { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .75rem; }
 body.crown-dialog-open { overflow: hidden; }
 @media (max-width: 640px) {
   dialog.crown-dialog[data-size] { width: 100vw; height: 100svh; max-height: 100svh; margin: 0; border-radius: 0; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
   .crown-dialog__actions { flex-direction: column; }
-  .crown-dialog__actions button { width: 100%; }
+  .crown-dialog__actions button { width: 100%; min-height: 44px; }
   .ui-action-row { flex-direction: column; }
-  .ui-action-row > button { width: 100%; }
+  .ui-action-row > button { width: 100%; min-height: 44px; }
 }
 
 /* A mixed-field form can keep its action row in the form, outside the fields' scroll area. */
