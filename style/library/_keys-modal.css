@@ -1,6 +1,5 @@
 .ui-keys-overview, .ui-keys-detail { display: grid; gap: 1rem; min-width: 0; color: var(--text); }
-.ui-keys-blurb, .ui-keys-cli-hint, .ui-keys-prompt, .ui-keys-status { margin: 0; color: var(--text); }
-.ui-keys-cli-hint code { overflow-wrap: anywhere; }
+.ui-keys-blurb, .ui-keys-prompt, .ui-keys-status { margin: 0; color: var(--text); }
 .ui-keys-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: 12px; }
 .ui-key-tile {
   position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: start; gap: 8px;

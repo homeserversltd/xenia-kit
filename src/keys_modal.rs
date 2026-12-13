@@ -37,7 +37,7 @@ pub struct KeyEntry {
 }
 #[derive(Clone, Debug, Default)]
 pub struct YourKeysBody {
-    pub blurb: String, pub cli_hint: Option<String>, pub status_message: Option<String>, pub status_error: bool,
+    pub blurb: String, pub status_message: Option<String>, pub status_error: bool,
     pub entries: Vec<KeyEntry>, pub add_entry: Option<KeyEntry>, pub seats: Vec<DataSeat>,
 }
 #[derive(Clone)]
@@ -127,7 +127,6 @@ impl Render for YourKeysBody {
         DrillDown { overview: html! { div class="ui-keys-overview" {
             @if let Some(status) = &self.status_message { p role="status" class=(if self.status_error { "ui-keys-status ui-keys-status--error" } else { "ui-keys-status" }) { (status) } }
             p class="ui-keys-blurb" { (&self.blurb) }
-            @if let Some(hint) = &self.cli_hint { p class="ui-keys-cli-hint" { code { (hint) } } }
             div class="ui-keys-grid" role="group" aria-label="Keys" { @for entry in &self.entries { (tile(entry, false)) } @if let Some(add) = &self.add_entry { (tile(add, true)) } }
         } }, views: self.entries.iter().chain(self.add_entry.iter()).map(|entry| DrillDownView {
             title: entry.label.clone(), body: detail(entry), seats: DrillDownViewSeats {

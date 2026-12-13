@@ -309,7 +309,6 @@ fn your_keys_specimen() -> Markup {
     });
     let modal = YourKeysModal::new(id.clone(), YourKeysBody {
         blurb: "Keep the keys your services need here. Values are never shown back to you.".into(),
-        cli_hint: Some("cli.py keyman secret get <name> --raw".into()),
         entries: vec![pia, admin, forgejo, backup], add_entry: Some(add), ..YourKeysBody::default()
     });
     html! { div data-keys-specimen data-catalog-specimen="anatomy" {
