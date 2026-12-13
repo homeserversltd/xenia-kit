@@ -251,6 +251,14 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_detail-sheet.css"),
     },
     Sheet {
+        path: "library/_step-strip.css",
+        css: include_str!("../style/library/_step-strip.css"),
+    },
+    Sheet {
+        path: "library/_drive-chiplet.css",
+        css: include_str!("../style/library/_drive-chiplet.css"),
+    },
+    Sheet {
         path: "library/_notification-tile.css",
         css: include_str!("../style/library/_notification-tile.css"),
     },

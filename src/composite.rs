@@ -459,6 +459,123 @@ impl Render for StatusMark {
     }
 }
 
+/// The live presentation state of one step.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum StepState { Done, Active, #[default] Pending, Error }
+
+impl StepState {
+    pub fn as_str(self) -> &'static str {
+        match self { Self::Done => "done", Self::Active => "active", Self::Pending => "pending", Self::Error => "error" }
+    }
+}
+
+/// A stable step identity and its visible number and label.
+#[derive(Clone, Debug)]
+pub struct StepItem {
+    pub id: &'static str,
+    pub number: u8,
+    pub label: String,
+    pub state: StepState,
+}
+
+/// Optional delegated attribute name on the ordered list (for example `data-steps`).
+#[derive(Clone, Default)]
+pub struct StepStripSeats { pub root: Option<&'static str> }
+
+/// Compact, live-updatable ordered progress.
+#[derive(Clone, Default)]
+pub struct StepStrip { pub items: Vec<StepItem>, pub seats: StepStripSeats }
+
+impl Render for StepStrip {
+    fn render(&self) -> Markup {
+        let seats: Vec<DataSeat> = self.seats.root.map(|name| DataSeat::new(name, None).expect("StepStrip root must be a valid delegated data-* attribute")).into_iter().collect();
+        seat(html! {
+            ol class="ui-step-strip" role="list" {
+                @for item in &self.items {
+                    li class="ui-step-strip__item" data-step-id=(item.id) data-step-state=(item.state.as_str()) {
+                        span class="ui-step-strip__num" { (item.number) }
+                        span class="ui-step-strip__label" { (&item.label) }
+                    }
+                }
+            }
+        }, &seats)
+    }
+}
+
+/// Delegated attributes on each independently hydratable part of a drive card.
+#[derive(Clone, Default)]
+pub struct DriveChipletSeats {
+    pub root: Vec<DataSeat>, pub header: Vec<DataSeat>, pub title: Vec<DataSeat>,
+    pub subtitle: Vec<DataSeat>, pub status: Vec<DataSeat>, pub meter: Vec<DataSeat>,
+    pub usage_text: Vec<DataSeat>, pub meta: Vec<DataSeat>, pub actions: Vec<DataSeat>,
+}
+
+/// A native usage reading. Values are clamped to the finite, positive maximum.
+#[derive(Clone, Default)]
+pub struct DriveChipletUsage { pub value: f64, pub max: f64, pub text: String }
+
+/// A bubbly drive card. The native face button and footer actions are siblings.
+#[derive(Clone, Default)]
+pub struct DriveChiplet {
+    pub title: String,
+    pub subtitle: Option<String>,
+    pub status: Option<StatusMark>,
+    pub usage: Option<DriveChipletUsage>,
+    pub meta: Option<String>,
+    pub actions: Option<Markup>,
+    pub clickable: bool,
+    pub seats: DriveChipletSeats,
+}
+
+impl DriveChiplet {
+    pub fn new(title: impl Into<String>) -> Self { Self { title: title.into(), ..Self::default() } }
+}
+
+impl Render for DriveChiplet {
+    fn render(&self) -> Markup {
+        let parts = html! {
+            (seat(html! { span class="ui-drive-chiplet__head" {
+                span class="ui-drive-chiplet__glyph" aria-hidden="true" { "▣" }
+                span class="ui-drive-chiplet__identity" {
+                    (seat(html! { span class="ui-drive-chiplet__title" { (&self.title) } }, &self.seats.title))
+                    @if self.subtitle.is_some() || !self.seats.subtitle.is_empty() {
+                        (seat(html! { span class="ui-drive-chiplet__subtitle" { (self.subtitle.as_deref().unwrap_or("")) } }, &self.seats.subtitle))
+                    }
+                }
+                (seat(html! { span class="ui-drive-chiplet__status" { @if let Some(status) = &self.status { (status) } } }, &self.seats.status))
+            } }, &self.seats.header))
+            @if self.usage.is_some() || !self.seats.meter.is_empty() || !self.seats.usage_text.is_empty() {
+                @let usage = self.usage.clone().unwrap_or_default();
+                @let max = if usage.max.is_finite() && usage.max > 0.0 { usage.max } else { 1.0 };
+                @let value = if usage.value.is_finite() { usage.value.clamp(0.0, max) } else { 0.0 };
+                span class="ui-drive-chiplet__usage" {
+                    @if self.usage.is_some() || !self.seats.meter.is_empty() {
+                        (seat(html! { meter class="ui-drive-chiplet__meter" min="0" max=(max) value=(value) aria-label=(&self.title) {} }, &self.seats.meter))
+                    }
+                    @if self.usage.is_some() || !self.seats.usage_text.is_empty() {
+                        (seat(html! { span class="ui-drive-chiplet__usage-text" { (&usage.text) } }, &self.seats.usage_text))
+                    }
+                }
+            }
+            @if self.meta.is_some() || !self.seats.meta.is_empty() {
+                (seat(html! { span class="ui-drive-chiplet__meta" { (self.meta.as_deref().unwrap_or("")) } }, &self.seats.meta))
+            }
+        };
+        seat(html! {
+            article class="ui-drive-chiplet" data-clickable=(self.clickable.to_string()) {
+                @if self.clickable {
+                    button class="ui-drive-chiplet__face" type="button" { (parts) }
+                } @else {
+                    div class="ui-drive-chiplet__face" { (parts) }
+                }
+                @if self.actions.is_some() || !self.seats.actions.is_empty() {
+                    (seat(html! { div class="ui-drive-chiplet__actions" { @if let Some(actions) = &self.actions { (actions) } } }, &self.seats.actions))
+                }
+            }
+        }, &self.seats.root)
+    }
+}
+
 /// The colour and accompanying word of a notification.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum NoticeTone { Red, Amber, Blue, #[default] None }

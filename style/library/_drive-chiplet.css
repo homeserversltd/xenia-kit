@@ -1,0 +1,60 @@
+/* LIBRARY band: a drive card with a separately operable face and actions. */
+.ui-drive-chiplet {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text);
+  background: linear-gradient(170deg, var(--surface-soft), var(--surface) 48%, color-mix(in srgb, var(--surface) 76%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 18%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: border-color .24s ease, box-shadow .24s ease;
+}
+.ui-drive-chiplet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 18%, var(--accent) 36%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  background-size: 220% 100%;
+  background-position: 100% center;
+  opacity: .10;
+  transition: background-position .65s ease, opacity .24s ease;
+}
+.ui-drive-chiplet > * { position: relative; z-index: 1; }
+.ui-drive-chiplet__face {
+  appearance: none;
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+button.ui-drive-chiplet__face { cursor: pointer; }
+.ui-drive-chiplet[data-clickable="true"]:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 26%, transparent), 0 4px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.ui-drive-chiplet[data-clickable="true"]:is(:hover, :focus-within)::before { background-position: 0% center; opacity: .20; }
+.ui-drive-chiplet[data-clickable="true"] .ui-drive-chiplet__face:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; border-radius: 16px; }
+.ui-drive-chiplet__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-drive-chiplet__glyph { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 20px; }
+.ui-drive-chiplet__identity { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.ui-drive-chiplet__title { color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.ui-drive-chiplet__subtitle, .ui-drive-chiplet__meta, .ui-drive-chiplet__usage-text { display: block; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.ui-drive-chiplet__usage { display: grid; gap: 5px; min-width: 0; }
+.ui-drive-chiplet__meter { appearance: none; display: block; width: 100%; height: 10px; margin: 0; border: 0; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.ui-drive-chiplet__meter::-webkit-meter-bar { height: 10px; border: 0; border-radius: 999px; background: var(--surface-soft); }
+.ui-drive-chiplet__meter::-webkit-meter-optimum-value, .ui-drive-chiplet__meter::-webkit-meter-suboptimum-value, .ui-drive-chiplet__meter::-webkit-meter-even-less-good-value { border-radius: 999px; background: var(--accent); }
+.ui-drive-chiplet__meter::-moz-meter-bar { border-radius: 999px; background: var(--accent); }
+.ui-drive-chiplet__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+@media (prefers-reduced-motion: reduce) { .ui-drive-chiplet, .ui-drive-chiplet::before { transition: none; } }
