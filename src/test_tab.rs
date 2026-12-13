@@ -745,6 +745,37 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
+            name: "Step modal".into(), admin: false,
+            piece: {
+                let id = DialogId::new("test-step-modal").expect("static step modal id");
+                let steps = StepStrip {
+                    items: [
+                        ("pick", 1, "Pick drive", StepState::Done),
+                        ("pin", 2, "Box PIN", StepState::Active),
+                        ("waiting", 3, "Waiting for Yes", StepState::Pending),
+                        ("pool", 4, "In the pool", StepState::Pending),
+                    ].into_iter().map(|(id, number, label, state)| StepItem {
+                        id, number, label: label.into(), state,
+                    }).collect(),
+                    ..StepStrip::default()
+                };
+                let dialog = Dialog::new(id.clone(), "Connect a drive", DialogSize::Medium, html! {
+                    (steps)
+                    p { "Enter the box PIN to continue. This is an example; nothing is sent." }
+                }).with_action_row(ActionRow::new(
+                    Button::dismiss("Close"),
+                    Button { disabled: true, ..Button::new("Continue") },
+                ));
+                html! {
+                    (Button { crown_dialog_open: Some(id), tone: Some(ButtonTone::Secondary), ..Button::new("Open step modal") })
+                    (dialog)
+                }
+            },
+            words: vec![
+                "Open the window to see the stages of a job above its status and actions. This example does not connect a drive.".into(),
+            ],
+        })
+        (Exhibit {
             name: "Drive chiplet".into(), admin: true,
             piece: html! { div data-catalog-specimen="anatomy" {
                 (DriveChiplet {
