@@ -5,7 +5,8 @@ use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, com
 use crate::composite::{
     BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
-    PaneFrame, PaneTone, SubTab, SubTabs, Switch,
+    PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
+    DriveChiplet, DriveChipletUsage,
 };
 use crate::fragment::DataSeat;
 use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, YourKeysBody, YourKeysModal};
@@ -726,6 +727,41 @@ pub fn test_tab() -> Markup {
             "Open Dangerous actions to see the sample reformat button. It stays separate from Eject safely.".into(),
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
+        (Exhibit {
+            name: "Step strip".into(), admin: false,
+            piece: StepStrip {
+                items: [
+                    ("plugged", 1, "Plugged in", StepState::Done),
+                    ("unlocked", 2, "Unlocking", StepState::Active),
+                    ("paired", 3, "Pair", StepState::Pending),
+                    ("checked", 4, "Check drive", StepState::Error),
+                ].into_iter().map(|(id, number, label, state)| StepItem {
+                    id, number, label: label.into(), state,
+                }).collect(),
+                ..StepStrip::default()
+            }.render(),
+            words: vec![
+                "A step strip shows the stages of a job in order. These examples show done, active, pending and error states together for comparison.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Drive chiplet".into(), admin: true,
+            piece: html! { div data-catalog-specimen="anatomy" {
+                (DriveChiplet {
+                    title: "Backup drive".into(),
+                    subtitle: Some("Living room · USB · 4 TB".into()),
+                    status: Some(StatusMark::new(MarkTone::Good, "Healthy / In pool")),
+                    usage: Some(DriveChipletUsage { value: 1.5, max: 4.0, text: "1.5 TB used of 4 TB".into() }),
+                    meta: Some("Last copy: today".into()),
+                    actions: Some(html! { (sample_button("Copy now")) (sample_button("Eject safely")) }),
+                    clickable: true,
+                    ..DriveChiplet::default()
+                })
+            } },
+            words: vec![
+                "A drive chiplet puts a backup drive's state, space and last copy together with its actions. The card and buttons shown here are examples and do nothing.".into(),
+            ],
+        })
         (Exhibit {
             name: "Drill-down".into(), admin: false,
             piece: drill_down_specimen(),
