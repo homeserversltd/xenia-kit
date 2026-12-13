@@ -399,6 +399,8 @@ body.crown-dialog-open { overflow: hidden; }
   .crown-dialog__actions button { width: 100%; min-height: 44px; }
   .ui-action-row { flex-direction: column; }
   .ui-action-row > button { width: 100%; min-height: 44px; }
+  dialog.crown-dialog[open] .crown-dialog__actions button,
+  dialog.crown-dialog[open] .ui-action-row > button { min-height: 44px; }
 }
 
 /* A mixed-field form can keep its action row in the form, outside the fields' scroll area. */
