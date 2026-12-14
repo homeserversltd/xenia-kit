@@ -115,13 +115,12 @@
     if (target.form && hasNativeSubmitter(target.form)) return;
 
     const visibleConfirm = selector => Array.from(modal.querySelectorAll(selector)).find(btn =>
-      !btn.hidden && btn.offsetParent !== null && !btn.hasAttribute('data-modal-dismiss'));
+      !btn.hidden && btn.offsetParent !== null && !btn.matches(':disabled') &&
+      !btn.hasAttribute('data-modal-dismiss'));
     const button = visibleConfirm('button[data-modal-confirm]') ||
       visibleConfirm('.crown-dialog__actions button.ui-button--primary:not([data-modal-dismiss])');
-    if (button) {
-      event.preventDefault();
-      if (!button.disabled) button.click();
-    }
+    event.preventDefault();
+    if (button) button.click();
   });
   document.addEventListener('close', event => {
     // A queued native close may arrive after the same dialog has reopened.
