@@ -423,6 +423,56 @@ fn collapsible() -> Markup {
     grid([showcase::collapsible()])
 }
 
+fn services_status_specimen() -> Markup {
+    let id = DialogId::new("test-services-status-modal").expect("valid specimen dialog id");
+    let grid = || html! {
+        div class="services-status-modal" {
+            ul class="service-status-list" {
+                @for (state, description, name, enabled, pills) in [
+                    ("up", "Media server", "Jellyfin", Some(true), vec![]),
+                    ("up", "E-Book manager", "Calibre Web", Some(false), vec![]),
+                    ("down", "BitTorrent client", "Transmission", Some(true), vec![]),
+                    ("up", "Hermes Management Dashboard", "hermes", None, vec![]),
+                    ("up", "Web interface", "Noesis", None, vec![(":80", "service-meta-pill--mono")]),
+                    ("up", "jan-code-4b-q8_0.gguf", "brain", None, vec![(":8100", "service-meta-pill--mono"), ("text-to-text", ""), ("LAN", "service-meta-pill--lan")]),
+                    ("partial", "Photo library", "Photos", None, vec![]),
+                    ("unknown", "Music library", "Music", None, vec![]),
+                ] {
+                    li class=(format!("service-status-item {state}")) aria-label=(format!("{name}, {description}, {state}")) {
+                        div class="service-item-content" {
+                            div class="service-item-info" {
+                                span class="service-description" { (description) }
+                                @if !pills.is_empty() {
+                                    div class="service-meta-pills" {
+                                        @for (text, modifier) in pills {
+                                            span class=(format!("service-meta-pill {modifier}")) { (text) }
+                                        }
+                                    }
+                                }
+                            }
+                            div class="service-item-anchor" {
+                                span class="service-name" { (name) }
+                                @if let Some(enabled) = enabled {
+                                    span class="service-enabled-status" data-enabled=(enabled) {
+                                        (if enabled { "enabled" } else { "disabled" })
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
+    let mut dialog = Dialog::new(id.clone(), "Services Status", DialogSize::Large, grid());
+    dialog.actions = Some(Button::dismiss("Close").render());
+    item("Services Status modal", html! {
+        (Button { tone: Some(ButtonTone::Secondary), crown_dialog_open: Some(id), ..Button::new("Open Services Status") })
+        (grid())
+        (dialog)
+    })
+}
+
 fn modals() -> Markup {
     let [small, medium, large, full, form, stacked_parent_id, stacked_confirm_id] = [
         "test-small-modal",
@@ -600,6 +650,7 @@ fn modals() -> Markup {
         (form_dialog)
         (stacked_parent)
         (stacked_confirm)
+        (services_status_specimen())
         (item("Action row", actions.render()))
         (item("Folder picker modal", folders.render()))
         (item("Schedule modal", schedule_specimen))
