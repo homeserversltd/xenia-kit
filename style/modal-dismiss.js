@@ -115,8 +115,8 @@
     if (target.form && hasNativeSubmitter(target.form)) return;
 
     const visibleConfirm = selector => Array.from(modal.querySelectorAll(selector)).find(btn =>
-      !btn.hidden && btn.offsetParent !== null && !btn.matches(':disabled') &&
-      !btn.hasAttribute('data-modal-dismiss'));
+      !btn.hidden && btn.offsetParent !== null && window.getComputedStyle(btn).visibility === 'visible' &&
+      !btn.matches(':disabled') && !btn.hasAttribute('data-modal-dismiss'));
     const button = visibleConfirm('button[data-modal-confirm]') ||
       visibleConfirm('.crown-dialog__actions button.ui-button--primary:not([data-modal-dismiss])');
     event.preventDefault();
