@@ -358,6 +358,7 @@ pub struct Button {
     pub schedule_modal_open: Option<DialogId>,
     pub folder_picker_open: Option<DialogId>,
     pub modal_dismiss: bool,
+    pub modal_confirm: bool,
     pub interaction_result: Option<String>,
     pub aria_label: Option<String>,
     pub aria_pressed: Option<bool>,
@@ -391,7 +392,7 @@ renderer!(Button, s, {
             aria-haspopup=[dialog.map(|_| "dialog")] aria-controls=[dialog]
             disabled[s.disabled] data-ux-modal-open=[s.modal_open.as_deref()]
             data-crown-dialog-open=[crown] data-schedule-modal-open=[schedule] data-folder-picker-open=[folder]
-            data-modal-dismiss[s.modal_dismiss] data-interaction-result=[s.interaction_result.as_deref()] {
+            data-modal-dismiss[s.modal_dismiss] data-modal-confirm[s.modal_confirm] data-interaction-result=[s.interaction_result.as_deref()] {
             @if let Some(icon)=&s.left_icon {span class="ui-button__icon ui-button__icon--left" {(icon)}}
             (&s.text)
             @if let Some(icon)=&s.right_icon {" " span class="ui-button__icon ui-button__icon--right" {(icon)}}
@@ -501,6 +502,9 @@ renderer!(ActionRow, s, {
     let mut confirm = s.confirm.clone();
     if confirm.tone.is_none() {
         confirm.tone = Some(ButtonTone::Primary);
+    }
+    if !confirm.modal_dismiss {
+        confirm.modal_confirm = true;
     }
     crate::fragment::seat(html! { div class="ui-action-row" {
         (crate::fragment::seat(s.back.render(), &s.seats.back))

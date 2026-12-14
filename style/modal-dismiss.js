@@ -92,6 +92,28 @@
 
   document.addEventListener('focusin', track, true);
   document.addEventListener('input', track, true);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.keyCode === 229 || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    const target = event.target;
+    if (!(target instanceof Element) || !target.matches('input') || !isTextControl(target)) return;
+    const modal = target.closest('dialog.crown-dialog[open]');
+    if (!modal) return;
+    if (target.value.trim() === '') {
+      event.preventDefault();
+      return;
+    }
+    if (target.form) return;
+
+    const visibleConfirm = selector => Array.from(modal.querySelectorAll(selector)).find(btn =>
+      !btn.hidden && btn.offsetParent !== null && !btn.hasAttribute('data-modal-dismiss'));
+    const button = visibleConfirm('button[data-modal-confirm]') ||
+      visibleConfirm('.crown-dialog__actions button.ui-button--primary:not([data-modal-dismiss])');
+    if (button) {
+      event.preventDefault();
+      if (!button.disabled) button.click();
+    }
+  });
   document.addEventListener('close', event => {
     // A queued native close may arrive after the same dialog has reopened.
     const dialog = event.target;

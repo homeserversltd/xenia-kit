@@ -488,7 +488,7 @@ fn modals() -> Markup {
         DialogSize::Medium,
         Form::render_dialog(form_id, html! {
             div data-dialog-form-fields {
-                (Paragraph { text: "Save or press Enter to close this example. Nothing is sent or stored.".into() })
+                (Paragraph { text: "Press Enter in a field with text to save; Enter in a blank field does not save. Nothing is sent or stored.".into() })
                 (Input {
                     label: Some("Name".into()),
                     name: Some("name".into()),
