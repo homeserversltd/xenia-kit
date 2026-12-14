@@ -90,6 +90,15 @@
     return false;
   }
 
+  function hasNativeSubmitter(form) {
+    // form.elements omits input[type=image], so inspect associated controls in the same tree.
+    return Array.from(form.getRootNode().querySelectorAll('button, input')).some(control =>
+      control.form === form && (
+        (control instanceof HTMLButtonElement && control.type === 'submit') ||
+        (control instanceof HTMLInputElement && (control.type === 'submit' || control.type === 'image'))
+      ));
+  }
+
   document.addEventListener('focusin', track, true);
   document.addEventListener('input', track, true);
   document.addEventListener('keydown', event => {
@@ -103,7 +112,7 @@
       event.preventDefault();
       return;
     }
-    if (target.form) return;
+    if (target.form && hasNativeSubmitter(target.form)) return;
 
     const visibleConfirm = selector => Array.from(modal.querySelectorAll(selector)).find(btn =>
       !btn.hidden && btn.offsetParent !== null && !btn.hasAttribute('data-modal-dismiss'));
