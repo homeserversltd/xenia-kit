@@ -7,7 +7,7 @@ use crate::{
         update_other_modules,
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
         Choice, ChoiceOption,
-        EmptyState, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
+        EmptyState, LineChart, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UpdateHistoryFailure, UpdateHistoryList, UpdateModuleBubble,
         UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone, UpdateReceiptItem, UpdateRunItem,
@@ -620,9 +620,27 @@ fn block_gauge() -> Markup {
     ])
 }
 
+fn line_chart() -> Markup {
+    let populated = LineChart {
+        title: "Power · 60s".into(),
+        subtitle: Some("Last 60s".into()),
+        label: "Power consumption over the last 60 seconds".into(),
+        points: vec![42.1, 44.2, 43.8, 46.5, 48.0, 47.4, 50.6, 54.0, 52.5, 55.9, 58.1, 61.2, 57.8, 60.0, 64.2, 68.4, 74.3, 70.1, 67.2, 65.0, 61.4, 59.0, 62.1, 58.7],
+        ..LineChart::default()
+    };
+    let waiting = LineChart {
+        title: "Waiting for samples".into(),
+        label: "Waiting for power samples".into(),
+        points: vec![],
+        ..LineChart::default()
+    };
+    grid([item("Power · 60s", populated.render()), item("Waiting for samples", waiting.render())])
+}
+
 /// The content of one category C showcase section, by id.
 pub fn section(id: &str) -> Option<Markup> {
     Some(match id {
+        "line-chart" => line_chart(),
         "stat-tiles" => stat_tiles(),
         "status-tiles" => status_tiles(),
         "device-tiles" => device_tiles(),

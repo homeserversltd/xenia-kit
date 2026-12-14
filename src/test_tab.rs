@@ -434,9 +434,10 @@ pub fn test_tab() -> Markup {
         ("switches","Switches","Switch Rows",&["switch"]), ("empty-states","Empty States","Empty States",&["empty-state"]),
         ("update-cards","Update Cards","Update Cards",&["update-card"]), ("usage-bars","Usage Bars","Usage Bars",&["usage-bar"]),
         ("block-gauge","Block Gauge","Block Gauge",&["block-gauge","role-mark"]),
+        ("line-chart","Line Chart","Line Chart",&["line-chart"]),
     ];
     let chips=TabStrip{label:"Component showcase categories".into(),depth:TabDepth::Category,categories:true,tabs:categories.iter().enumerate().map(|(i,(id,name,_,_))|TabChoice{id:(*id).into(),label:(*name).into(),active:i==0}).collect()};
-    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge"];
+    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge","line-chart"];
     let sections = html! {
         @for id in section_order {
             @let (_, _, heading, _) = categories.iter().find(|(key, _, _, _)| *key == id).expect("category");

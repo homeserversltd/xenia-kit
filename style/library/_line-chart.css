@@ -1,0 +1,50 @@
+/* Tier 2 chart: its light moves, never the chart itself. */
+.ui-line-chart {
+  --line-chart-tone: var(--accent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--surface-soft) 94%, white), var(--surface) 52%, color-mix(in srgb, var(--surface) 78%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 24%, transparent), 0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.ui-line-chart[data-tone="success"] { --line-chart-tone: var(--success); }
+.ui-line-chart[data-tone="warning"] { --line-chart-tone: var(--warning); }
+.ui-line-chart[data-tone="error"] { --line-chart-tone: var(--error); }
+.ui-line-chart[data-tone="info"] { --line-chart-tone: var(--info); }
+.ui-line-chart[data-tone="muted"] { --line-chart-tone: var(--text-secondary); }
+.ui-line-chart::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 18%, var(--accent) 36%, white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
+  opacity: .08;
+}
+.ui-line-chart :is(.ui-line-chart__head, .ui-line-chart__plot, .ui-line-chart__xaxis) { position: relative; z-index: 1; }
+.ui-line-chart__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.ui-line-chart__title { color: var(--text); font-weight: 650; }
+.ui-line-chart__subtitle, .ui-line-chart__meta, .ui-line-chart__yaxis, .ui-line-chart__xaxis, .ui-line-chart__empty {
+  color: color-mix(in srgb, var(--text-secondary) 55%, var(--text));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ui-line-chart__meta { margin-left: auto; }
+.ui-line-chart__plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; min-width: 0; }
+.ui-line-chart__yaxis { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.ui-line-chart__svg { display: block; width: 100%; height: 120px; overflow: visible; }
+.ui-line-chart__grid { stroke: color-mix(in srgb, var(--text) 20%, transparent); stroke-width: 1; }
+.ui-line-chart__area { fill: color-mix(in srgb, var(--line-chart-tone) 20%, transparent); }
+.ui-line-chart__line { fill: none; stroke: var(--line-chart-tone); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ui-line-chart__dot { fill: var(--line-chart-tone); }
+.ui-line-chart__empty { display: grid; place-items: center; min-height: 120px; margin: 0; }
+.ui-line-chart__xaxis { display: flex; justify-content: space-between; }
+.ui-line-chart__svg[hidden], .ui-line-chart__empty[hidden], .ui-line-chart__dot[hidden] { display: none; }

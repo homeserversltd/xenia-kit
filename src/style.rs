@@ -239,6 +239,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_usage-bar.css"),
     },
     Sheet {
+        path: "library/_line-chart.css",
+        css: include_str!("../style/library/_line-chart.css"),
+    },
+    Sheet {
         path: "library/_block-gauge.css",
         css: include_str!("../style/library/_block-gauge.css"),
     },
@@ -304,7 +308,11 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
     include_str!("../style/drilldown.js"),
     "\n",
     include_str!("../style/keys-modal.js"),
+    "\n",
+    include_str!("../style/line-chart.js"),
 );
+/// Shared CSP-safe line and area chart renderer.
+pub const LINE_CHART_SCRIPT: &str = include_str!("../style/line-chart.js");
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
 pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");

@@ -6,6 +6,7 @@
 //! inline style, so it also renders under a `style-src 'self'` policy. Data seats
 //! let a face bind live values without writing the markup by hand.
 use maud::{html, Markup, Render};
+use std::borrow::Cow;
 
 use crate::fragment::{seat, DataSeat};
 use crate::ux::{
@@ -2090,6 +2091,109 @@ impl ScaleTone {
             Self::Primary => "primary", Self::Accent => "accent", Self::Success => "success",
             Self::Warning => "warning", Self::Error => "error", Self::Info => "info", Self::Muted => "muted",
         }
+    }
+}
+
+/// Delegated data seats on a line chart and its live parts.
+#[derive(Clone, Default)]
+pub struct LineChartSeats {
+    pub root: Vec<DataSeat>,
+    pub meta: Vec<DataSeat>,
+    pub svg: Vec<DataSeat>,
+    pub empty: Vec<DataSeat>,
+}
+
+/// A zero-dependency, server-rendered line and area chart.
+#[derive(Clone)]
+pub struct LineChart {
+    pub title: Cow<'static, str>,
+    pub subtitle: Option<Cow<'static, str>>,
+    pub label: Cow<'static, str>,
+    pub unit: Cow<'static, str>,
+    pub empty_text: Cow<'static, str>,
+    pub points: Vec<f64>,
+    pub x_start: Cow<'static, str>,
+    pub x_mid: Cow<'static, str>,
+    pub x_end: Cow<'static, str>,
+    pub tone: ScaleTone,
+    pub seats: LineChartSeats,
+}
+
+impl Default for LineChart {
+    fn default() -> Self {
+        Self {
+            title: "Power history".into(), subtitle: None, label: "Power history".into(),
+            unit: "W".into(), empty_text: "Waiting for power samples...".into(),
+            points: Vec::new(), x_start: "-60s".into(), x_mid: "-30s".into(),
+            x_end: "now".into(), tone: ScaleTone::Accent, seats: LineChartSeats::default(),
+        }
+    }
+}
+
+impl Render for LineChart {
+    fn render(&self) -> Markup {
+        let points: Vec<f64> = self.points.iter().copied().filter(|v| v.is_finite()).collect();
+        let ready = points.len() >= 2;
+        let mut line = String::new();
+        let mut area = String::new();
+        let mut dot_x = String::new();
+        let mut dot_y = String::new();
+        let mut min_label = "—".to_string();
+        let mut max_label = "—".to_string();
+        let mut meta = "—".to_string();
+        if ready {
+            let min = points.iter().copied().fold(f64::INFINITY, f64::min);
+            let max = points.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            // Scale before subtracting, so even very large finite values cannot
+            // overflow the span or lose a minimum pad to floating-point rounding.
+            let scale = min.abs().max(max.abs()).max(1.0);
+            let scaled_min = min / scale;
+            let scaled_max = max / scale;
+            let pad = ((scaled_max - scaled_min) * 0.15).max(1.0 / scale).max(1e-12);
+            let low = if min >= 0.0 { (scaled_min - pad).max(0.0) } else { scaled_min - pad };
+            let high = scaled_max + pad;
+            for (i, value) in points.iter().enumerate() {
+                let x = i as f64 * 360.0 / (points.len() - 1) as f64;
+                let y = 120.0 - (value / scale - low) / (high - low) * 120.0;
+                dot_x = format!("{x:.3}");
+                dot_y = format!("{y:.3}");
+                if !line.is_empty() { line.push(' '); }
+                line.push_str(&format!("{} {dot_x},{dot_y}", if i == 0 { "M" } else { "L" }));
+            }
+            area = format!("{line} L 360,120 L 0,120 Z");
+            min_label = format!("{min:.1}");
+            max_label = format!("{max:.1}");
+            meta = if self.unit.is_empty() { format!("{min_label}–{max_label}") } else { format!("{min_label}–{max_label} {}", self.unit) };
+        }
+        seat(html! {
+            div class="ui-line-chart" data-ui-line-chart data-tone=(self.tone.as_str()) data-unit=(&self.unit) {
+                div class="ui-line-chart__head" {
+                    span class="ui-line-chart__title" { (&self.title) }
+                    @if let Some(subtitle) = &self.subtitle { span class="ui-line-chart__subtitle" { (subtitle) } }
+                    (seat(html! { span class="ui-line-chart__meta" data-ui-line-chart-meta { (meta) } }, &self.seats.meta))
+                }
+                div class="ui-line-chart__plot" {
+                    div class="ui-line-chart__yaxis" aria-hidden="true" {
+                        span data-ui-line-chart-max { (max_label) }
+                        span data-ui-line-chart-min { (min_label) }
+                    }
+                    (seat(html! {
+                        svg class="ui-line-chart__svg" viewBox="0 0 360 120" preserveAspectRatio="none" role="img" aria-label=(&self.label) data-ui-line-chart-svg hidden[!ready] {
+                            @for y in [20, 60, 100] { line class="ui-line-chart__grid" x1="0" x2="360" y1=(y) y2=(y) vector-effect="non-scaling-stroke" {} }
+                            path class="ui-line-chart__area" data-ui-line-chart-area d=(area) {}
+                            path class="ui-line-chart__line" data-ui-line-chart-line vector-effect="non-scaling-stroke" d=(line) {}
+                            circle class="ui-line-chart__dot" data-ui-line-chart-dot r="3.5" cx=(dot_x) cy=(dot_y) hidden[!ready] {}
+                        }
+                    }, &self.seats.svg))
+                    (seat(html! { p class="ui-line-chart__empty" data-ui-line-chart-empty hidden[ready] { (&self.empty_text) } }, &self.seats.empty))
+                }
+                div class="ui-line-chart__xaxis" aria-hidden="true" {
+                    span data-ui-line-chart-x-start { (&self.x_start) }
+                    span data-ui-line-chart-x-mid { (&self.x_mid) }
+                    span data-ui-line-chart-x-end { (&self.x_end) }
+                }
+            }
+        }, &self.seats.root)
     }
 }
 
