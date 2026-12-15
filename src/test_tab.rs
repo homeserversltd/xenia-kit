@@ -6,7 +6,7 @@ use crate::composite::{
     BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
     PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
-    DriveChiplet, DriveChipletUsage,
+    DriveChiplet, DriveChipletUsage, DriveStatusSummary,
 };
 use crate::fragment::DataSeat;
 use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, YourKeysBody, YourKeysModal};
@@ -791,6 +791,43 @@ pub fn test_tab() -> Markup {
             } },
             words: vec![
                 "A drive chiplet puts a backup drive's state, space and last copy together with its actions. The card and buttons shown here are examples and do nothing.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Nominal backup drive modal".into(), admin: true,
+            piece: {
+                let id = DialogId::new("test-nominal-drive-modal").expect("static nominal drive modal id");
+                let summary = DriveStatusSummary {
+                    identity: "WDC WD40EFZZ-68CPAN0 · 4 TB · USB".into(),
+                    status: Some(StatusMark::new(MarkTone::Good, "Synced — operating normally")),
+                    connection: "Connected (ready for copies)".into(),
+                    last_sync: "Dec 14, 5:42 PM · Completed".into(),
+                    health: "Healthy".into(),
+                    space: "1.5 TB used of 4 TB · 2.5 TB free".into(),
+                    usage: Some(DriveChipletUsage { value: 1.5, max: 4.0, text: String::new() }),
+                    technical_details: Some(html! {
+                        dl class="ui-drive-status__facts" {
+                            @for (label, value) in [("Backup label", "Verified"), ("LUKS2", "Verified"), ("Unlocked", "Yes"), ("XFS", "Verified"), ("Mounted read-write", "Yes")] {
+                                div class="ui-drive-status__fact" { dt { (label) } dd { (value) } }
+                            }
+                        }
+                    }),
+                    ..DriveStatusSummary::default()
+                };
+                let dialog = Dialog::new(id.clone(), "Backup drive", DialogSize::Medium, html! {
+                    (summary)
+                    (sample_button("Eject safely"))
+                }).with_action_row(ActionRow::new(
+                    Button::dismiss("Close"),
+                    sample_button("Check now"),
+                ));
+                html! { div data-catalog-specimen="anatomy" {
+                    (Button { crown_dialog_open: Some(id), tone: Some(ButtonTone::Secondary), ..Button::new("Open backup drive modal") })
+                    (dialog)
+                } }
+            },
+            words: vec![
+                "Open the window to see a synced backup drive. Technical details opens the five checks; the sample actions do not change a drive.".into(),
             ],
         })
         (Exhibit {

@@ -58,3 +58,17 @@ button.ui-drive-chiplet__face { cursor: pointer; }
 .ui-drive-chiplet__meter::-moz-meter-bar { border-radius: 999px; background: var(--accent); }
 .ui-drive-chiplet__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
 @media (prefers-reduced-motion: reduce) { .ui-drive-chiplet, .ui-drive-chiplet::before { transition: none; } }
+
+/* Nominal drive facts use the same surface and meter vocabulary as the card. */
+.ui-drive-status { display: grid; gap: 12px; min-width: 0; }
+.ui-drive-status__identity { margin: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+.ui-drive-status__status { font-weight: 700; }
+.ui-drive-status__facts { display: grid; gap: 8px; margin: 0; }
+.ui-drive-status__fact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.ui-drive-status__fact dt { color: var(--text-secondary); }
+.ui-drive-status__fact dd { margin: 0; overflow-wrap: anywhere; }
+.ui-drive-status__meter { appearance: none; display: block; width: 100%; height: 10px; margin: 0; border: 0; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.ui-drive-status__meter[hidden] { display: none; }
+.ui-drive-status__meter::-webkit-meter-bar { height: 10px; border: 0; border-radius: 999px; background: var(--surface-soft); }
+.ui-drive-status__meter::-webkit-meter-optimum-value, .ui-drive-status__meter::-webkit-meter-suboptimum-value, .ui-drive-status__meter::-webkit-meter-even-less-good-value { border-radius: 999px; background: var(--accent); }
+.ui-drive-status__meter::-moz-meter-bar { border-radius: 999px; background: var(--accent); }

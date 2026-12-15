@@ -577,6 +577,72 @@ impl Render for DriveChiplet {
     }
 }
 
+/// Delegated attributes on the independently hydratable drive status parts.
+#[derive(Clone, Default)]
+pub struct DriveStatusSummarySeats {
+    pub root: Vec<DataSeat>,
+    pub identity: Vec<DataSeat>,
+    pub status: Vec<DataSeat>,
+    pub connection: Vec<DataSeat>,
+    pub last_sync: Vec<DataSeat>,
+    pub health: Vec<DataSeat>,
+    pub space: Vec<DataSeat>,
+    pub meter: Vec<DataSeat>,
+    pub technical_details: Vec<DataSeat>,
+}
+
+/// A drive's customer-facing status and optional troubleshooting details.
+#[derive(Clone, Default)]
+pub struct DriveStatusSummary {
+    pub identity: String,
+    pub status: Option<StatusMark>,
+    pub connection: String,
+    pub last_sync: String,
+    pub health: String,
+    pub space: String,
+    /// When usage is unknown a seated meter starts hidden until a face hydrates it.
+    pub usage: Option<DriveChipletUsage>,
+    pub technical_details: Option<Markup>,
+    pub seats: DriveStatusSummarySeats,
+}
+
+impl Render for DriveStatusSummary {
+    fn render(&self) -> Markup {
+        let meter = if self.usage.is_some() || !self.seats.meter.is_empty() {
+            let valid_usage = self.usage.as_ref().filter(|usage| {
+                usage.max.is_finite() && usage.max > 0.0 && usage.value.is_finite()
+            });
+            let max = valid_usage.map(|usage| usage.max).unwrap_or(1.0);
+            let value = valid_usage.map(|usage| usage.value.clamp(0.0, max));
+            Some(seat(html! {
+                meter class="ui-drive-status__meter" min="0" max=(max) value=[value] hidden[value.is_none()] aria-label="Space used" {}
+            }, &self.seats.meter))
+        } else { None };
+        seat(html! {
+            section class="ui-drive-status" {
+                (seat(html! { p class="ui-drive-status__identity" { (&self.identity) } }, &self.seats.identity))
+                (seat(html! { div class="ui-drive-status__status" { @if let Some(status) = &self.status { (status) } } }, &self.seats.status))
+                dl class="ui-drive-status__facts" {
+                    div class="ui-drive-status__fact" { dt { "Connection" } (seat(html! { dd { (&self.connection) } }, &self.seats.connection)) }
+                    div class="ui-drive-status__fact" { dt { "Last synced" } (seat(html! { dd { (&self.last_sync) } }, &self.seats.last_sync)) }
+                    div class="ui-drive-status__fact" { dt { "Drive health" } (seat(html! { dd { (&self.health) } }, &self.seats.health)) }
+                    div class="ui-drive-status__fact" { dt { "Space" } (seat(html! { dd { (&self.space) } }, &self.seats.space)) }
+                }
+                @if let Some(meter) = meter { (meter) }
+                @if self.technical_details.is_some() || !self.seats.technical_details.is_empty() {
+                    (CollapsibleBubble {
+                        title: "Technical details".into(),
+                        open: false,
+                        body: self.technical_details.clone().unwrap_or_else(|| html! {}),
+                        seats: self.seats.technical_details.clone(),
+                        ..CollapsibleBubble::default()
+                    })
+                }
+            }
+        }, &self.seats.root)
+    }
+}
+
 /// The colour and accompanying word of a notification.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum NoticeTone { Red, Amber, Blue, #[default] None }
