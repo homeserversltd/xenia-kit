@@ -876,6 +876,7 @@ pub struct Input {
     pub autofocus: bool,
     pub spellcheck: Option<bool>,
     pub size: Option<Size>,
+    pub compact: bool,
     pub error: Option<String>,
     pub display: bool,
     pub required: bool,
@@ -890,7 +891,7 @@ control_renderer!(
     s,
     {
         let field = crate::fragment::seat(html! {
-            input class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.display.then_some("display"), s.size.map(Size::name)]))
+            input class=(classes("ui-input", &[s.error.as_ref().map(|_| "error"), s.display.then_some("display"), s.size.map(Size::name), s.compact.then_some("compact")]))
                 id=[s.id.as_deref()]
                 type=[s.kind.as_deref()] name=[s.name.as_deref()] required[s.required]
                 placeholder=[s.placeholder.as_deref()] value=[s.value.as_deref()] disabled[s.disabled]

@@ -74,6 +74,22 @@
   min-width: 0;
 }
 
+.ui-bubble-card__body > p { margin: 0; }
+.ui-bubble-card__body > [role="status"]:empty { display: none; }
+.ui-bubble-card__body > .ui-button:not(.ui-button--full-width) { justify-self: start; }
+.ui-bubble-card__meta { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+
+.ui-inline-control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ui-inline-control-row .ui-input-label {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 0.5rem;
+  width: auto; font-size: 0.85rem; color: var(--text-secondary);
+}
+.ui-inline-control-row .ui-action-row { flex: 0 0 auto; margin-inline-start: auto; }
+@media (max-width: 640px) {
+  .ui-inline-control-row .ui-action-row { margin-inline-start: 0; width: 100%; flex-direction: row; }
+  .ui-inline-control-row .ui-action-row > button:not(.ui-button--full-width) { width: auto; }
+}
+
 .ui-bubble-card:is(:hover, :focus-within) {
   border-color: color-mix(in srgb, var(--accent) 64%, var(--border));
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent),

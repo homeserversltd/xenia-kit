@@ -224,6 +224,7 @@ pub struct BubbleCard {
     pub title_id: Option<String>,
     pub badge: Option<String>,
     pub badge_tone: Option<BadgeTone>,
+    pub badge_seats: Vec<DataSeat>,
     pub body: Markup,
     pub seats: Vec<DataSeat>,
 }
@@ -240,6 +241,7 @@ renderer!(BubbleCard, s, {
                         pill: true,
                         size: Some(Size::Small),
                         outline: true,
+                        seats: s.badge_seats.clone(),
                         ..Badge::default()
                     })
                 }
@@ -247,6 +249,17 @@ renderer!(BubbleCard, s, {
             div class="ui-bubble-card__body" { (&s.body) }
         }
     }, &s.seats)
+}, plain);
+
+/// A compact row of controls with optional delegated attributes.
+#[derive(Clone, Default)]
+pub struct InlineControlRow {
+    pub items: Markup,
+    pub seats: Vec<DataSeat>,
+}
+
+renderer!(InlineControlRow, s, {
+    seat(html! { div class="ui-inline-control-row" { (&s.items) } }, &s.seats)
 }, plain);
 
 /// The reading at or above which a tile takes the warning state, unless set.

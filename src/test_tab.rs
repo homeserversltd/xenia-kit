@@ -3,7 +3,7 @@
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
 use crate::composite::{
-    BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats,
+    BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
     PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
     DriveChiplet, DriveChipletUsage, DriveStatusSummary,
@@ -336,6 +336,31 @@ fn bubble_card_specimen() -> Markup {
                     body: html! {
                         p { "Hover over a card or focus the checkbox to see the light shift." }
                         (Checkbox { label: "Mark as reviewed".into(), ..Checkbox::default() })
+                    },
+                    ..BubbleCard::default()
+                })
+                (BubbleCard {
+                    title: "CPU calibration".into(),
+                    badge: Some("Processor default".into()),
+                    badge_seats: vec![DataSeat::new("data-power-source", None).expect("static badge seat")],
+                    body: html! {
+                        p class="ui-bubble-card__meta" { "Sample processor · Default ×1.00" }
+                        (InlineControlRow {
+                            items: html! {
+                                (Input {
+                                    label: Some("Factor".into()), kind: Some("number".into()),
+                                    value: Some("1.00".into()), min: Some("0.1".into()),
+                                    max: Some("10.0".into()), step: Some("0.01".into()),
+                                    compact: true, size: Some(Size::Small), ..Input::default()
+                                })
+                                (ActionRow::new(
+                                    Button { tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, ..Button::new("Reset") },
+                                    Button { tone: Some(ButtonTone::Primary), size: Some(Size::Small), button_type: true, ..Button::new("Save") },
+                                ))
+                            },
+                            ..InlineControlRow::default()
+                        })
+                        div role="status" {}
                     },
                     ..BubbleCard::default()
                 })
