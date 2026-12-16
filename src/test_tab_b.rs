@@ -14,9 +14,9 @@ use crate::{
         UploadProgressList, UploadProgressPlacement, UploadStatus,
     },
     ux::{
-        ActionRow, Button, ButtonTone, Dialog, DialogId, DialogSize, FileInput, Form, Hx, Input,
+        ActionRow, Badge, Button, ButtonTone, Cell, Dialog, DialogId, DialogSize, FileInput, Form, Hx, Input,
         ProgressBar, ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
-        SlotLifecycle, TextBox, TextBoxKind, Toggle,
+        SlotLifecycle, Table, TextBox, TextBoxKind, Toggle,
     },
 };
 
@@ -416,7 +416,30 @@ fn skeleton_slot() -> Markup {
 }
 
 fn table() -> Markup {
-    item("Service Table", showcase::table())
+    let stack_list = Table {
+        headers: ["Service", "Status", "Note"].map(str::to_owned).to_vec(),
+        rows: vec![
+            vec![
+                Cell::Text("Health Monitor".into()),
+                Cell::Markup(Badge::new("Running").render()),
+                Cell::Text("Ready to report".into()),
+            ],
+            vec![
+                Cell::Text("Backup Sync".into()),
+                Cell::Markup(Badge::new("Idle").render()),
+                Cell::Text("Waiting for its next run".into()),
+            ],
+        ],
+        ruled: true,
+        stack_list: true,
+        region_label: Some("Service status list".into()),
+        unsortable_columns: vec![0, 1, 2],
+        ..Table::default()
+    };
+    html! {
+        (item("Service Table", showcase::table()))
+        (item("Ruled stack-list table", stack_list.render()))
+    }
 }
 
 fn collapsible() -> Markup {

@@ -766,6 +766,9 @@ impl SortDir {
 pub struct Table {
     pub headers: Vec<String>,
     pub rows: Vec<Vec<Cell>>,
+    pub ruled: bool,
+    pub stack_list: bool,
+    pub region_label: Option<String>,
     /// Zero-based columns that should render plain headers instead of sort buttons.
     pub unsortable_columns: Vec<usize>,
     /// The column and direction already reflected in `rows`, if any.
@@ -776,8 +779,19 @@ pub struct Table {
 }
 renderer!(Table, s, {
     let sortable = (0..s.headers.len()).any(|idx| !s.unsortable_columns.contains(&idx));
+    let mut wrapper_class = String::from("ui-table-container");
+    if s.ruled || s.stack_list {
+        wrapper_class.push_str(" ui-table");
+    }
+    if s.ruled {
+        wrapper_class.push_str(" ui-table--ruled");
+    }
+    if s.stack_list {
+        wrapper_class.push_str(" ui-table--stack-list");
+    }
     crate::fragment::seat(html! {
-        div class="ui-table-container" {
+        div class=(wrapper_class) role=[s.region_label.as_ref().map(|_| "region")]
+            aria-label=[s.region_label.as_deref()] tabindex=[s.region_label.as_ref().map(|_| "0")] {
             table class="ui-table" data-ui-sortable-table[sortable] {
                 (seat(html! { thead {
                     tr {
@@ -801,7 +815,11 @@ renderer!(Table, s, {
                 } }, &s.thead_seats))
                 tbody {
                     @for row in &s.rows {
-                        tr { @for cell in row { td { (cell) } } }
+                        tr {
+                            @for (idx, cell) in row.iter().enumerate() {
+                                td data-label=[if s.stack_list { s.headers.get(idx) } else { None }] { (cell) }
+                            }
+                        }
                     }
                 }
             }
@@ -1066,6 +1084,7 @@ pub struct VisibilityToggle {
     pub visible: bool,
     pub size: Option<Size>,
     pub label: String,
+    pub title: Option<String>,
     pub tab_column: bool,
     pub hx: Hx,
     pub seats: Vec<crate::fragment::DataSeat>,
@@ -1081,7 +1100,7 @@ renderer!(VisibilityToggle, s, {
     if s.tab_column {
         class = format!("ui-tab__visibility-toggle {class}");
     }
-    crate::fragment::seat(html! {button type="button" class=(class) data-ui-visibility-toggle data-visible=(s.visible.to_string()) aria-pressed=(s.visible.to_string()) aria-label=(&s.label){i class=(if s.visible{"fas fa-eye"}else{"fas fa-eye-slash"}) aria-hidden="true"{}}}, &s.seats)
+    crate::fragment::seat(html! {button type="button" class=(class) data-ui-visibility-toggle data-visible=(s.visible.to_string()) aria-pressed=(s.visible.to_string()) aria-label=(&s.label) title=[s.title.as_deref()]{i class=(if s.visible{"fas fa-eye"}else{"fas fa-eye-slash"}) aria-hidden="true"{}}}, &s.seats)
 });
 #[derive(Clone)]
 pub struct LoadingSpinner {

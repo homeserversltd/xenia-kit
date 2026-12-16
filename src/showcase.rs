@@ -1169,6 +1169,7 @@ pub fn visibility_toggle() -> Markup {
         visible,
         size,
         label: label.into(),
+        title: Some(label.into()),
         tab_column: false,
         hx: Hx::default(),
         seats: Vec::new(),
