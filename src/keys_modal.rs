@@ -1,8 +1,8 @@
 //! Shared, write-only key-management dialog and independently swappable body.
 use maud::{html, Markup, Render};
-use crate::composite::{DrillDown, DrillDownSeats, DrillDownView, DrillDownViewSeats};
+use crate::composite::{BubbleCard, DrillDown, DrillDownSeats, DrillDownView, DrillDownViewSeats};
 use crate::fragment::{seat, DataSeat};
-use crate::ux::{Button, ButtonTone, Dialog, DialogId, DialogSeats, DialogSize, Form, Hx, Input};
+use crate::ux::{Button, ButtonTone, Dialog, DialogId, DialogSeats, DialogSize, Form, Hx, Input, Tone};
 
 #[derive(Clone, Debug, Default)]
 pub enum KeyEntryState { Set, #[default] Unset, Unavailable }
@@ -36,9 +36,28 @@ pub struct KeyEntry {
     pub form: KeyFormTarget, pub delete: Option<KeyDeleteAction>, pub tile_seats: Vec<DataSeat>,
 }
 #[derive(Clone, Debug, Default)]
+pub enum VaultAutoUnlockState { Enabled, Disabled, Unmounted, #[default] Unavailable }
+
+/// A caller-supplied mutation target owns authorization, payload and clearing the
+/// current password as soon as native FormData or HTMX has captured it. Do not
+/// attach data-keys-modal-form: that handler requires a duplicate-secret field.
+#[derive(Clone, Debug, Default)]
+pub struct VaultAutoUnlockSection {
+    pub state: VaultAutoUnlockState,
+    pub note: Option<String>,
+    pub enable_form: Option<KeyFormTarget>,
+    pub disable_form: Option<KeyFormTarget>,
+    pub password_field: String,
+    pub password_label: String,
+    pub disable_prompt: Option<String>,
+    pub seats: Vec<DataSeat>,
+}
+
+#[derive(Clone, Debug, Default)]
 pub struct YourKeysBody {
     pub blurb: String, pub status_message: Option<String>, pub status_error: bool,
     pub entries: Vec<KeyEntry>, pub add_entry: Option<KeyEntry>, pub seats: Vec<DataSeat>,
+    pub vault_auto_unlock: Option<VaultAutoUnlockSection>,
 }
 #[derive(Clone)]
 pub struct YourKeysModal {
@@ -112,6 +131,68 @@ fn detail(entry: &KeyEntry) -> Markup {
         @if let Some(delete) = delete_form { div class="ui-keys-danger-zone" { (delete) } }
     } }
 }
+fn vault_auto_unlock_card(section: &VaultAutoUnlockSection) -> Markup {
+    let (label, tone, default_note) = match section.state {
+        VaultAutoUnlockState::Enabled => ("Enabled", Tone::Success, "The vault unlocks automatically on boot."),
+        VaultAutoUnlockState::Disabled => ("Disabled", Tone::Warning, "The vault requires unlocking after boot."),
+        VaultAutoUnlockState::Unmounted => ("Unmounted", Tone::Warning, "Mount the vault to change auto-unlock."),
+        VaultAutoUnlockState::Unavailable => ("Unavailable", Tone::Secondary, "Auto-unlock status is unavailable."),
+    };
+    let action = match section.state {
+        VaultAutoUnlockState::Disabled => section.enable_form.as_ref().map(|target| Form {
+            method_post: true, action: target.action.clone(), hx: target.hx.clone().unwrap_or_default(),
+            seats: target.seats.clone(), body: html! {
+                (hidden(&target.hidden_fields))
+                div class="ui-keys-actions" {
+                    (Button { tone: Some(ButtonTone::Primary), seats: target.submit_seats.clone(), ..Button::new("Enable Auto-Unlock") })
+                }
+            }, ..Form::default()
+        }.render()),
+        VaultAutoUnlockState::Enabled => Some(html! { div class="ui-keys-actions" {
+            (Button { tone: Some(ButtonTone::Secondary), button_type: true,
+                seats: vec![data("data-ui-drilldown-open", Some("vault-auto-unlock-disable".into()))],
+                ..Button::new("Disable Auto-Unlock") })
+        } }),
+        VaultAutoUnlockState::Unmounted | VaultAutoUnlockState::Unavailable => None,
+    };
+    BubbleCard {
+        title: "Vault Auto-Unlock on Boot".into(), badge: Some(label.into()), badge_tone: Some(tone),
+        seats: section.seats.clone(), body: html! {
+            p { (section.note.as_deref().unwrap_or(default_note)) }
+            @if let Some(action) = action { (action) }
+        }, ..BubbleCard::default()
+    }.render()
+}
+
+fn vault_auto_unlock_detail(section: &VaultAutoUnlockSection) -> Markup {
+    let name = if section.password_field.is_empty() { "passphrase" } else { &section.password_field };
+    let label = if section.password_label.is_empty() { "Current Vault Password" } else { &section.password_label };
+    let target = section.disable_form.as_ref();
+    let body = html! {
+        @if let Some(target) = target { (hidden(&target.hidden_fields)) }
+        div data-dialog-form-fields {
+            (field(label, name, "password", true, "current-password", vec![], None, None, None))
+        }
+        div class="ui-keys-actions" {
+            (Button { tone: Some(ButtonTone::Secondary), button_type: true,
+                seats: vec![data("data-ui-drilldown-back", None)], ..Button::new("Cancel") })
+            (Button { tone: Some(ButtonTone::Primary), seats: target.map(|t| t.submit_seats.clone()).unwrap_or_default(),
+                ..Button::new("Confirm") })
+        }
+    };
+    let form = if let Some(target) = target {
+        Form { method_post: true, action: target.action.clone(), hx: target.hx.clone().unwrap_or_default(),
+            autocomplete: Some("off".into()), seats: target.seats.clone(), body, ..Form::default() }.render()
+    } else {
+        // With no mutation target, the specimen closes its dialog without sending a request.
+        Form::render_dialog("vault-auto-unlock-disable-preview", body)
+    };
+    html! { div class="ui-keys-detail" {
+        p class="ui-keys-prompt" { (section.disable_prompt.as_deref().unwrap_or("Enter your current vault password to disable auto-unlock.")) }
+        (form)
+    } }
+}
+
 impl Render for YourKeysBody {
     fn render(&self) -> Markup {
         let tile = |entry: &KeyEntry, add: bool| seat(html! {
@@ -124,15 +205,28 @@ impl Render for YourKeysBody {
             }
         }, &entry.tile_seats);
         let mut root = self.seats.clone(); root.push(data("data-ui-drilldown", None)); root.push(data("data-keys-modal-root", None));
-        DrillDown { overview: html! { div class="ui-keys-overview" {
-            @if let Some(status) = &self.status_message { p role="status" class=(if self.status_error { "ui-keys-status ui-keys-status--error" } else { "ui-keys-status" }) { (status) } }
-            p class="ui-keys-blurb" { (&self.blurb) }
-            div class="ui-keys-grid" role="group" aria-label="Keys" { @for entry in &self.entries { (tile(entry, false)) } @if let Some(add) = &self.add_entry { (tile(add, true)) } }
-        } }, views: self.entries.iter().chain(self.add_entry.iter()).map(|entry| DrillDownView {
+        let mut views: Vec<DrillDownView> = self.entries.iter().chain(self.add_entry.iter()).map(|entry| DrillDownView {
             title: entry.label.clone(), body: detail(entry), seats: DrillDownViewSeats {
                 section: vec![data("data-ui-drilldown-view", Some(format!("key-{}", entry.id)))],
                 back: vec![data("data-ui-drilldown-back", None)], }, ..DrillDownView::default()
-        }).collect(), seats: DrillDownSeats { root, overview: vec![data("data-ui-drilldown-view", Some("overview".into()))] }, ..DrillDown::default() }.render()
+        }).collect();
+        if let Some(section) = &self.vault_auto_unlock {
+            if matches!(section.state, VaultAutoUnlockState::Enabled) {
+                views.push(DrillDownView {
+                    title: "Disable Auto-Unlock".into(), body: vault_auto_unlock_detail(section),
+                    seats: DrillDownViewSeats {
+                        section: vec![data("data-ui-drilldown-view", Some("vault-auto-unlock-disable".into()))],
+                        back: vec![data("data-ui-drilldown-back", None)],
+                    }, ..DrillDownView::default()
+                });
+            }
+        }
+        DrillDown { overview: html! { div class="ui-keys-overview" {
+            @if let Some(status) = &self.status_message { p role="status" class=(if self.status_error { "ui-keys-status ui-keys-status--error" } else { "ui-keys-status" }) { (status) } }
+            p class="ui-keys-blurb" { (&self.blurb) }
+            @if let Some(section) = &self.vault_auto_unlock { (vault_auto_unlock_card(section)) }
+            div class="ui-keys-grid" role="group" aria-label="Keys" { @for entry in &self.entries { (tile(entry, false)) } @if let Some(add) = &self.add_entry { (tile(add, true)) } }
+        } }, views, seats: DrillDownSeats { root, overview: vec![data("data-ui-drilldown-view", Some("overview".into()))] }, ..DrillDown::default() }.render()
     }
 }
 impl Render for YourKeysModal {

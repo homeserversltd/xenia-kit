@@ -9,7 +9,7 @@ use crate::composite::{
     DriveChiplet, DriveChipletUsage, DriveStatusSummary,
 };
 use crate::fragment::DataSeat;
-use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, YourKeysBody, YourKeysModal};
+use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, VaultAutoUnlockSection, VaultAutoUnlockState, YourKeysBody, YourKeysModal};
 use crate::ux::{
     ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form,
     IndicatorChip, IndicatorState, LinkButton, Select, Tone,
@@ -309,7 +309,13 @@ fn your_keys_specimen() -> Markup {
     });
     let modal = YourKeysModal::new(id.clone(), YourKeysBody {
         blurb: "Keep the keys your services need here. Values are never shown back to you.".into(),
-        entries: vec![pia, admin, forgejo, backup], add_entry: Some(add), ..YourKeysBody::default()
+        entries: vec![pia, admin, forgejo, backup], add_entry: Some(add),
+        vault_auto_unlock: Some(VaultAutoUnlockSection {
+            state: VaultAutoUnlockState::Enabled,
+            note: Some("Example only; nothing is sent or saved.".into()),
+            ..VaultAutoUnlockSection::default()
+        }),
+        ..YourKeysBody::default()
     });
     html! { div data-keys-specimen data-catalog-specimen="anatomy" {
         (Button { crown_dialog_open: Some(id), tone: Some(ButtonTone::Secondary), ..Button::new("Open Your Keys") })
