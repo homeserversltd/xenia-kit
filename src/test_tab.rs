@@ -313,6 +313,7 @@ fn your_keys_specimen() -> Markup {
         vault_auto_unlock: Some(VaultAutoUnlockSection {
             state: VaultAutoUnlockState::Enabled,
             note: Some("Example only; nothing is sent or saved.".into()),
+            disable_prompt: Some("Example only: enter a sample password, not a real one. Nothing is sent or saved.".into()),
             ..VaultAutoUnlockSection::default()
         }),
         ..YourKeysBody::default()
