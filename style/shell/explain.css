@@ -45,10 +45,9 @@ button[data-explain-dot] {
 @media (hover: hover) and (pointer: fine) {
   [data-explain-hint] { position: relative; }
   [data-explain-hint]:hover, [data-explain-hint]:focus-visible, [data-explain-hint]:has(:focus-visible) { z-index: 10; }
-  [data-explain-hint]::after { content: attr(data-explain-hint); visibility: hidden; }
-  [data-explain-hint]:hover::after, [data-explain-hint]:focus-visible::after, [data-explain-hint]:has(:focus-visible)::after { visibility: visible; }
+  [data-explain-hint]:hover::after, [data-explain-hint]:focus-visible::after, [data-explain-hint]:has(:focus-visible)::after { content: attr(data-explain-hint); visibility: visible; }
   /* Dismiss without moving focus or waiting for the pointer to leave. */
-  [data-explain-dot][data-explain-dismissed]::after { visibility: hidden; }
+  [data-explain-dot][data-explain-dismissed]::after { content: none; }
 }
 
 [data-explain-dot][data-explain-open="true"] { z-index: 10; }
