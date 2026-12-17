@@ -587,6 +587,23 @@ pub fn test_tab() -> Markup {
                 label_before: true,
                 ..Toggle::default()
             })
+            @for checked in [false, true] {
+                (crate::composite::InformedBoolean {
+                    active_tone: crate::composite::ScaleTone::Warning,
+                    checked,
+                    ..crate::composite::InformedBoolean::new("Overwrite", crate::explain_dot!(
+                        "Overwrite", "Replaces existing files that have the same name in the selected folder.",
+                        Does, "When off, new uploads are renamed automatically so existing files stay intact."
+                    ))
+                })
+            }
+            (crate::composite::InformedBoolean {
+                icon: Some("🔒".into()), checked: true,
+                ..crate::composite::InformedBoolean::new("PIN Required", crate::explain_dot!(
+                    "PIN Required", "Asks for the household PIN before starting an upload.",
+                    Does, "When off, anyone on your home network can upload to allowed folders."
+                ))
+            })
         }},words:vec![
             "A switch shows whether one thing is on or off. Press it to flip it. The enabled ones shown here flip and change nothing else.".into(),
             "On the DNS tab, Ad blocking takes effect as soon as you press it. Encrypted DNS, further down the same tab, takes effect when you press Save resolver. On the DHCP tab, Anonymize hides device names and part of each ID tag on your screen, for screenshots; nothing changes on your network.".into(),

@@ -1174,6 +1174,62 @@ impl Render for ManagedRows {
     }
 }
 
+/// An inline setting with its explanation separate from its switch label.
+#[derive(Clone)]
+pub struct InformedBoolean {
+    pub label: String,
+    pub icon: Option<String>,
+    pub name: Option<String>,
+    pub value: Option<String>,
+    pub checked: bool,
+    pub disabled: bool,
+    pub active_tone: ScaleTone,
+    pub aria_label: Option<String>,
+    pub explain: crate::explain::Dot,
+    pub seats: Vec<DataSeat>,
+    pub input_seats: Vec<DataSeat>,
+    pub spinner_seats: Vec<DataSeat>,
+}
+
+impl InformedBoolean {
+    pub fn new(label: impl Into<String>, explain: crate::explain::Dot) -> Self {
+        Self {
+            label: label.into(), icon: None, name: None, value: None,
+            checked: false, disabled: false, active_tone: ScaleTone::Success,
+            aria_label: None, explain, seats: Vec::new(), input_seats: Vec::new(),
+            spinner_seats: Vec::new(),
+        }
+    }
+}
+
+impl Render for InformedBoolean {
+    fn render(&self) -> Markup {
+        seat(html! {
+            span class="ui-informed-boolean" data-active-tone=(self.active_tone.as_str()) {
+                label class="ui-informed-boolean__toggle ui-toggle ui-toggle--small" {
+                    @if let Some(icon) = &self.icon {
+                        span class="ui-informed-boolean__icon" aria-hidden="true" { (icon) }
+                    }
+                    span class="ui-informed-boolean__label" { (&self.label) }
+                    span class="ui-toggle__switch" {
+                        (seat(html! {
+                            input type="checkbox" role="switch" class="ui-toggle__input"
+                                name=[self.name.as_deref()] value=[self.value.as_deref()]
+                                aria-label=[self.aria_label.as_deref()]
+                                checked[self.checked] disabled[self.disabled];
+                        }, &self.input_seats))
+                        span class="ui-toggle__slider" {}
+                    }
+                    @if !self.spinner_seats.is_empty() {
+                        (seat(html! { span class="loading-spinner" hidden role="progressbar" aria-label="Saving" {} }, &self.spinner_seats))
+                    }
+                }
+                (self.explain)
+            }
+        }, &self.seats)
+    }
+}
+
 /// A labelled on/off row that applies at once, with the control on the right.
 #[derive(Clone, Default)]
 pub struct Switch {

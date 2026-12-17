@@ -223,6 +223,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_toggle.css"),
     },
     Sheet {
+        path: "library/_informed-boolean.css",
+        css: include_str!("../style/library/_informed-boolean.css"),
+    },
+    Sheet {
         path: "library/_update-card.css",
         css: include_str!("../style/library/_update-card.css"),
     },
