@@ -777,6 +777,98 @@ impl Render for NotificationTiles {
     }
 }
 
+/// Delegated attributes for the independently hydratable overview slots.
+#[derive(Clone, Default)]
+pub struct DriveOverviewCardSeats {
+    pub root: Vec<DataSeat>, pub health: Vec<DataSeat>, pub meta: Vec<DataSeat>,
+    pub meter: Vec<DataSeat>, pub space: Vec<DataSeat>,
+}
+
+/// A drive's health and capacity at a glance.
+#[derive(Clone, Default)]
+pub struct DriveOverviewCard {
+    pub health: Option<StatusMark>,
+    pub meta: Option<String>,
+    pub usage: Option<DriveChipletUsage>,
+    pub seats: DriveOverviewCardSeats,
+}
+
+impl Render for DriveOverviewCard {
+    fn render(&self) -> Markup {
+        let usage = self.usage.as_ref().filter(|usage| usage.max.is_finite() && usage.max > 0.0 && usage.value.is_finite());
+        let max = usage.map(|usage| usage.max).unwrap_or(1.0);
+        let value = usage.map(|usage| usage.value.clamp(0.0, max));
+        seat(html! { section class="ui-drive-overview" {
+            div class="ui-drive-overview__head" {
+                (seat(html! { span class="ui-drive-overview__health" { @if let Some(health) = &self.health { (health) } } }, &self.seats.health))
+                (seat(html! { span class="ui-drive-overview__meta" { (self.meta.as_deref().unwrap_or("")) } }, &self.seats.meta))
+            }
+            (seat(html! { meter class="ui-drive-overview__meter" min="0" max=(max) value=[value] hidden[value.is_none()] aria-label="Space used" {} }, &self.seats.meter))
+            (seat(html! { p class="ui-drive-overview__space" { (self.usage.as_ref().map(|usage| usage.text.as_str()).unwrap_or("")) } }, &self.seats.space))
+        } }, &self.seats.root)
+    }
+}
+
+/// Delegated attributes on the parts of an educational action.
+#[derive(Clone, Default)]
+pub struct ExplainedActionRowSeats {
+    pub row: Vec<DataSeat>, pub title: Vec<DataSeat>, pub description: Vec<DataSeat>,
+    pub control: Vec<DataSeat>, pub confirm: Vec<DataSeat>,
+}
+
+/// An action accompanied by a plain-English explanation.
+#[derive(Clone, Default)]
+pub struct ExplainedActionRow {
+    pub title: String,
+    pub description: String,
+    pub control: Option<Markup>,
+    pub confirm: Option<Markup>,
+    pub hidden: bool,
+    pub seats: ExplainedActionRowSeats,
+}
+
+impl Render for ExplainedActionRow {
+    fn render(&self) -> Markup {
+        seat(html! { div class="ui-explained-action" hidden[self.hidden] {
+            div class="ui-explained-action__main" {
+                div class="ui-explained-action__copy" {
+                    (seat(html! { strong class="ui-explained-action__title" { (&self.title) } }, &self.seats.title))
+                    (seat(html! { p class="ui-explained-action__desc" { (&self.description) } }, &self.seats.description))
+                }
+                (seat(html! { div class="ui-explained-action__control" { @if let Some(control) = &self.control { (control) } } }, &self.seats.control))
+            }
+            @if self.confirm.is_some() || !self.seats.confirm.is_empty() {
+                (seat(html! { div class="ui-explained-action__confirm" { @if let Some(confirm) = &self.confirm { (confirm) } } }, &self.seats.confirm))
+            }
+        } }, &self.seats.row)
+    }
+}
+
+/// Delegated attributes on the action list and its heading.
+#[derive(Clone, Default)]
+pub struct ExplainedActionListSeats {
+    pub root: Vec<DataSeat>, pub heading: Vec<DataSeat>, pub list: Vec<DataSeat>,
+}
+
+/// A stack of explained actions with an optional heading.
+#[derive(Clone, Default)]
+pub struct ExplainedActionList {
+    pub heading: Option<String>,
+    pub rows: Vec<ExplainedActionRow>,
+    pub seats: ExplainedActionListSeats,
+}
+
+impl Render for ExplainedActionList {
+    fn render(&self) -> Markup {
+        seat(html! { section class="ui-explained-actions" {
+            @if self.heading.is_some() || !self.seats.heading.is_empty() {
+                (seat(html! { h3 class="ui-explained-actions__heading" { (self.heading.as_deref().unwrap_or("")) } }, &self.seats.heading))
+            }
+            (seat(html! { div class="ui-explained-actions__list" { @for row in &self.rows { (row) } } }, &self.seats.list))
+        } }, &self.seats.root)
+    }
+}
+
 /// One labelled fact; seats bind its value.
 #[derive(Clone, Default)]
 pub struct DetailFact { pub label: String, pub value: String, pub seats: Vec<DataSeat> }
@@ -801,6 +893,7 @@ pub struct DetailDangerSeats {
 #[derive(Clone, Default)]
 pub struct DetailDanger {
     pub summary: String,
+    pub facts: Vec<DetailGroup>,
     pub note: Option<String>,
     pub actions: Option<Markup>,
     pub seats: DetailDangerSeats,
@@ -819,10 +912,10 @@ pub struct DetailSheetSeats {
 #[derive(Clone, Default)]
 pub struct DetailSheet {
     pub glyph: Option<String>, pub name: String, pub name_id: Option<String>, pub subtitle: Option<String>,
-    pub role: Option<StatusMark>, pub close_label: Option<String>,
+    pub role: Option<StatusMark>, pub close_label: Option<String>, pub location: Option<Markup>,
     pub reading: Option<String>, pub value: f64, pub max: f64, pub detail: Option<String>, pub usage: bool,
     pub groups: Vec<DetailGroup>, pub status: Option<DetailStatus>, pub actions: Option<Markup>,
-    pub danger: Option<DetailDanger>,
+    pub overview: Option<DriveOverviewCard>, pub action_list: Option<ExplainedActionList>, pub danger: Option<DetailDanger>,
     pub seats: DetailSheetSeats,
 }
 
@@ -841,6 +934,7 @@ impl Render for DetailSheet {
                         @if self.subtitle.is_some() || !self.seats.subtitle.is_empty() {
                             (seat(html! { p class="ui-detail-sheet__subtitle" { (self.subtitle.as_deref().unwrap_or("")) } }, &self.seats.subtitle))
                         }
+                        @if let Some(location) = &self.location { div class="ui-detail-sheet__location" { (location) } }
                     }
                     @if let Some(role) = &self.role { (seat(role.render(), &self.seats.role)) }
                     @if let Some(label) = &self.close_label {
@@ -849,6 +943,7 @@ impl Render for DetailSheet {
                         }
                     }
                 }
+                @if let Some(overview) = &self.overview { (overview) }
                 @if self.usage || !self.seats.reading.is_empty() || !self.seats.meter.is_empty() || !self.seats.detail.is_empty() {
                     div class="ui-detail-sheet__usage" {
                         (seat(html! { span class="ui-detail-sheet__reading" { (self.reading.as_deref().unwrap_or("")) } }, &self.seats.reading))
@@ -880,10 +975,22 @@ impl Render for DetailSheet {
                         }
                     } }, &self.seats.status))
                 }
+                @if let Some(action_list) = &self.action_list { (action_list) }
                 @if let Some(danger) = &self.danger {
                     (seat(html! { details class="ui-detail-sheet__danger" {
                         summary { (&danger.summary) }
                         div class="ui-detail-sheet__danger-body" {
+                            @for group in &danger.facts {
+                                (seat(html! { section class="ui-detail-sheet__group" {
+                                    p class="ui-detail-sheet__group-label" { (&group.label) }
+                                    dl class="ui-detail-sheet__facts" {
+                                        @for fact in &group.facts { div class="ui-detail-sheet__fact" {
+                                            dt { (&fact.label) }
+                                            (seat(html! { dd { (&fact.value) } }, &fact.seats))
+                                        } }
+                                    }
+                                } }, &group.seats))
+                            }
                             @if danger.note.is_some() || !danger.seats.note.is_empty() {
                                 (seat(html! { p class="ui-detail-sheet__danger-note" { (danger.note.as_deref().unwrap_or("")) } }, &danger.seats.note))
                             }

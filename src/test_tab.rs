@@ -6,7 +6,8 @@ use crate::composite::{
     BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
     PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
-    DriveChiplet, DriveChipletUsage, DriveStatusSummary,
+    DriveChiplet, DriveChipletUsage, DriveStatusSummary, DriveOverviewCard,
+    ExplainedActionList, ExplainedActionRow,
 };
 use crate::fragment::DataSeat;
 use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, VaultAutoUnlockSection, VaultAutoUnlockState, YourKeysBody, YourKeysModal};
@@ -776,6 +777,53 @@ pub fn test_tab() -> Markup {
             "Open Dangerous actions to see the sample reformat button. It stays separate from Eject safely.".into(),
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
+        (Exhibit {
+            name: "Unified drive modal".into(), admin: true,
+            piece: {
+                let id = DialogId::new("test-unified-drive-modal").expect("static unified drive modal id");
+                let action = |title: &str, description: &str, label: &str| ExplainedActionRow {
+                    title: title.into(), description: description.into(),
+                    control: Some(sample_button(label).render()), ..ExplainedActionRow::default()
+                };
+                let sheet = DetailSheet {
+                    name: "Backup drive".into(),
+                    location: Some(Badge::new("In another room · on hermes").render()),
+                    overview: Some(DriveOverviewCard {
+                        health: Some(StatusMark::new(MarkTone::Good, "Healthy")),
+                        meta: Some("Last synced: Dec 18, 3:57 AM".into()),
+                        usage: Some(DriveChipletUsage { value: 2.3, max: 3.6, text: "2.3 TB used · 1.3 TB free of 3.6 TB".into() }),
+                        ..DriveOverviewCard::default()
+                    }),
+                    action_list: Some(ExplainedActionList {
+                        heading: Some("What you can do".into()),
+                        rows: vec![
+                            action("Send a fresh copy now", "Copies new and changed files to this drive right now instead of waiting for the next schedule.", "Copy now"),
+                            action("Unplug without losing files", "Finishes saving on hermes so you can safely unplug the USB cable without corrupting files.", "Eject safely"),
+                            action("Stop syncing to this box", "Takes hermes off your backup list. Files already on that drive stay untouched.", "Remove from sync list…"),
+                        ],
+                        ..ExplainedActionList::default()
+                    }),
+                    danger: Some(DetailDanger {
+                        summary: "Advanced & destructive tools".into(),
+                        facts: vec![
+                            DetailGroup { label: "Drive".into(), facts: facts(&[("Device", "sdb"), ("Partition", "sdb1"), ("Serial", "DD5641988396B")]), seats: vec![] },
+                            DetailGroup { label: "Storage".into(), facts: facts(&[("Filesystem", "xfs"), ("Encryption", "Unlocked"), ("Mounted at", "/mnt/nas")]), seats: vec![] },
+                        ],
+                        note: Some("Wiping erases the contents of the drive.".into()),
+                        actions: Some(Button { tone: Some(ButtonTone::Danger), ..sample_button("Wipe drive") }.render()),
+                        ..DetailDanger::default()
+                    }),
+                    ..DetailSheet::default()
+                };
+                let dialog = Dialog::new(id.clone(), "Backup drive", DialogSize::Medium, sheet.render())
+                    .with_action_row(ActionRow::new(Button::dismiss("Close"), Button { disabled: true, ..Button::new("Done") }));
+                html! { div data-catalog-specimen="anatomy" {
+                    (Button { crown_dialog_open: Some(id), tone: Some(ButtonTone::Secondary), ..Button::new("Open unified drive modal") })
+                    (dialog)
+                } }
+            },
+            words: vec!["Open the window to see the drive's location, health and space, with explanations beside its actions. Advanced tools holds the hardware details. The sample actions do nothing.".into()],
+        })
         (Exhibit {
             name: "Step strip".into(), admin: false,
             piece: StepStrip {
