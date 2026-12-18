@@ -1185,6 +1185,7 @@ pub struct InformedBoolean {
     pub disabled: bool,
     pub active_tone: ScaleTone,
     pub aria_label: Option<String>,
+    pub hx: crate::ux::Hx,
     pub explain: crate::explain::Dot,
     pub seats: Vec<DataSeat>,
     pub input_seats: Vec<DataSeat>,
@@ -1196,7 +1197,7 @@ impl InformedBoolean {
         Self {
             label: label.into(), icon: None, name: None, value: None,
             checked: false, disabled: false, active_tone: ScaleTone::Success,
-            aria_label: None, explain, seats: Vec::new(), input_seats: Vec::new(),
+            aria_label: None, hx: crate::ux::Hx::default(), explain, seats: Vec::new(), input_seats: Vec::new(),
             spinner_seats: Vec::new(),
         }
     }
@@ -1212,12 +1213,12 @@ impl Render for InformedBoolean {
                     }
                     span class="ui-informed-boolean__label" { (&self.label) }
                     span class="ui-toggle__switch" {
-                        (seat(html! {
+                        (self.hx.apply_to_control(seat(html! {
                             input type="checkbox" role="switch" class="ui-toggle__input"
                                 name=[self.name.as_deref()] value=[self.value.as_deref()]
                                 aria-label=[self.aria_label.as_deref()]
                                 checked[self.checked] disabled[self.disabled];
-                        }, &self.input_seats))
+                        }, &self.input_seats), "input"))
                         span class="ui-toggle__slider" {}
                     }
                     @if !self.spinner_seats.is_empty() {
