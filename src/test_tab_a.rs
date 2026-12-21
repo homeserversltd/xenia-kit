@@ -201,7 +201,7 @@ fn category_utilities() -> Markup {
             crate::ux::PlusButton { disabled: true, ..Default::default() }.render(),
         ]),
         item("Editable Field", vec![
-            EditableField { value: "Click to edit this text".into(), size: Some(EditableSize::Medium), ..EditableField::default() }.render(),
+            EditableField { value: "Click to edit this text".into(), size: Some(EditableSize::Medium), aria_label: Some("Editable example".into()), seats: vec![crate::fragment::DataSeat::new("data-example-editable", None).expect("valid specimen seat")], ..EditableField::default() }.render(),
             EditableField { value: "Empty field - click to edit".into(), size: Some(EditableSize::Small), placeholder: true, ..EditableField::default() }.render(),
             EditableField { value: "Disabled field".into(), disabled: true, ..EditableField::default() }.render(),
         ]),

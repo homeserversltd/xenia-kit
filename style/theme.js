@@ -90,8 +90,14 @@
     saveHeaderState();
     if (themeButton) {
       const label = headerState.theme;
-      const span = themeButton.querySelector('span');
-      if (span) span.textContent = label;
+      const span = themeButton.querySelector('span:not(.ui-button__icon)');
+      if (span) {
+        span.textContent = label;
+      } else {
+        const text = Array.from(themeButton.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (text) text.textContent = label;
+        else themeButton.appendChild(document.createTextNode(label));
+      }
       themeButton.title = 'Current theme: ' + label + '. Click to switch theme.';
     }
     appliedTheme = headerState.theme;

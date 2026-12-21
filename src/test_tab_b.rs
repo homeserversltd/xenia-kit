@@ -303,6 +303,7 @@ fn textbox() -> Markup {
                 delegated: true,
                 hx: Hx::default(),
                 seats: Vec::new(),
+                copy_seats: Vec::new(),
             }
             .render(),
         ),
@@ -313,11 +314,12 @@ fn textbox() -> Markup {
                 title: None,
                 content: "function calculateTotal(items) { return items.reduce((sum, item) => sum + (item.price * item.quantity), 0); }".into(),
                 empty: false,
-                copy_label: None,
+                copy_label: Some("Copy".into()),
                 refresh_label: None,
                 delegated: false,
                 hx: Hx::default(),
                 seats: Vec::new(),
+                copy_seats: vec![crate::fragment::DataSeat::new("data-example-copy", None).expect("valid specimen seat")],
             }
             .render(),
         ),
@@ -333,6 +335,7 @@ fn textbox() -> Markup {
                 delegated: false,
                 hx: Hx::default(),
                 seats: Vec::new(),
+                copy_seats: Vec::new(),
             }
             .render(),
         ),
@@ -348,6 +351,7 @@ fn textbox() -> Markup {
                 delegated: false,
                 hx: Hx::default(),
                 seats: Vec::new(),
+                copy_seats: Vec::new(),
             }
             .render(),
         ),
@@ -356,7 +360,7 @@ fn textbox() -> Markup {
 
 fn upload_components() -> Markup {
     let file=html!{
-        (FileInput{label:"Select files".into(),button:"Choose Files".into(),display:"No files selected".into(),input_label:"Select test files".into(),display_label:"Selected test files".into(),multiple:true,delegated:true,..FileInput::default()})
+        (FileInput{label:"Select files".into(),button:"Choose Files".into(),display:"No files selected".into(),input_label:"Select test files".into(),display_label:"Selected test files".into(),multiple:true,delegated:true,input_seats:vec![crate::fragment::DataSeat::new("data-example-file-input",None).expect("valid specimen seat")],button_seats:vec![crate::fragment::DataSeat::new("data-example-file-button",None).expect("valid specimen seat")],display_seats:vec![crate::fragment::DataSeat::new("data-example-file-display",None).expect("valid specimen seat")],..FileInput::default()})
         (FileSelectionReadout{message:"No files selected".into(),submit_label:"Use selected files".into()})
         (FileInput{label:"Disabled".into(),button:"Choose File".into(),display:"Selection unavailable".into(),display_label:"Disabled file selection".into(),disabled:true,..FileInput::default()})
         (FileInput{label:"File error".into(),button:"Choose File".into(),display:"Rejected file".into(),display_label:"Rejected file selection".into(),error:Some("File type is not accepted".into()),..FileInput::default()})
@@ -544,6 +548,7 @@ fn modals() -> Markup {
             content: "{\n  \"profile\": \"Example\",\n  \"status\": \"ready\"\n}".into(),
             empty: false,
             copy_label: None,
+            copy_seats: Vec::new(),
             refresh_label: None,
             delegated: false,
             hx: Hx::default(),

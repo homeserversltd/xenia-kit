@@ -37,7 +37,7 @@
       .top-bar { align-items: stretch; flex-direction: column; padding: .75rem 1rem; }
       .header-top-row { flex-direction: column; align-items: stretch; }
       .header-left, .header-center, .header-right { justify-content: center; }
-      .theme-button, .change-admin-pin-button, .admin-button { flex: 1 1 auto; min-width: 0; }
+      .theme-button, .change-admin-pin-button, .admin-button, .header-right .ui-button { flex: 1 1 auto; min-width: 0; }
       .tab-bar, .content { padding-left: 12px; padding-right: 12px; }
       .pane-grid { grid-template-columns: 1fr; }
     }

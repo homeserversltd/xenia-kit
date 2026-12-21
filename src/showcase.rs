@@ -1060,11 +1060,11 @@ pub fn text_box() -> Markup {
                 kind: TextBoxKind::Log, title: Some("System Logs".into()),
                 content: "[2025-12-08 18:53:57] [INFO] Starting reinstallation of legacy installer tab: testTab\n[2025-12-08 18:55:28] [INFO] Legacy installer tab 'testTab' reinstalled successfully".into(),
                 empty: false, copy_label: Some("Copy".into()), refresh_label: Some("Refresh".into()), delegated: true, hx: Hx::default(),
-                seats: Vec::new(),
+                seats: Vec::new(), copy_seats: Vec::new(),
             }.render(),
-            TextBox { kind: TextBoxKind::Code, title: None, content: "function calculateTotal(items) { return items.reduce((sum, item) => sum + (item.price * item.quantity), 0); }".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
-            TextBox { kind: TextBoxKind::Terminal, title: None, content: "$ npm install -g serve\n$ serve -s build".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
-            TextBox { kind: TextBoxKind::Log, title: None, content: "No log entries yet. Logs will appear here when available.".into(), empty: true, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new() }.render(),
+            TextBox { kind: TextBoxKind::Code, title: None, content: "function calculateTotal(items) { return items.reduce((sum, item) => sum + (item.price * item.quantity), 0); }".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new(), copy_seats: Vec::new() }.render(),
+            TextBox { kind: TextBoxKind::Terminal, title: None, content: "$ npm install -g serve\n$ serve -s build".into(), empty: false, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new(), copy_seats: Vec::new() }.render(),
+            TextBox { kind: TextBoxKind::Log, title: None, content: "No log entries yet. Logs will appear here when available.".into(), empty: true, copy_label: None, refresh_label: None, delegated: false, hx: Hx::default(), seats: Vec::new(), copy_seats: Vec::new() }.render(),
         ])
 }
 

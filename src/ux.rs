@@ -867,10 +867,12 @@ pub struct EditableField {
     pub size: Option<EditableSize>,
     pub placeholder: bool,
     pub disabled: bool,
+    pub aria_label: Option<String>,
     pub hx: Hx,
+    pub seats: Vec<DataSeat>,
 }
 renderer!(EditableField, s, {
-    html! {span class=(classes("ui-editable-field",&[s.size.map(EditableSize::name),s.disabled.then_some("disabled")])) contenteditable=[(!s.disabled).then_some("true")]{@if s.disabled{(&s.value)}@else{span class=(if s.placeholder{"ui-editable-field__value ui-editable-field__placeholder"}else{"ui-editable-field__value"}){(&s.value)}}}}
+    seat(html! {span class=(classes("ui-editable-field",&[s.size.map(EditableSize::name),s.disabled.then_some("disabled")])) contenteditable=[(!s.disabled).then_some("true")] aria-label=[s.aria_label.as_deref()]{@if s.disabled{(&s.value)}@else{span class=(if s.placeholder{"ui-editable-field__value ui-editable-field__placeholder"}else{"ui-editable-field__value"}){(&s.value)}}}}, &s.seats)
 });
 #[derive(Clone, Default)]
 pub struct Input {
@@ -1241,13 +1243,16 @@ pub struct FileInput {
     pub error: Option<String>,
     pub delegated: bool,
     pub hx: Hx,
+    pub input_seats: Vec<DataSeat>,
+    pub button_seats: Vec<DataSeat>,
+    pub display_seats: Vec<DataSeat>,
     pub seats: Vec<crate::fragment::DataSeat>,
 }
 renderer!(FileInput, s, {
     crate::fragment::seat(html! {label class="ui-file-input" data-test-file-input[s.delegated]{span class="ui-file-input__label"{(&s.label)}span class="ui-file-input__controls"{
-    @if !s.disabled && s.error.is_none(){input class="ui-file-input__input" type="file" multiple[s.multiple] data-ui-file-input[s.delegated] aria-label=(&s.input_label);}
-    button type="button" class="ui-button ui-file-input__button" disabled[s.disabled || s.error.is_some()]{(&s.button)}
-    input class=(if s.error.is_some(){"ui-file-input__display ui-input--error"}else if s.disabled{"ui-file-input__display"}else{"ui-file-input__display ui-file-input__display--medium"}) value=(&s.display) data-file-input-label[s.delegated] aria-invalid=[s.error.as_ref().map(|_|"true")] readonly[!s.disabled] disabled[s.disabled] aria-label=(&s.display_label) data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";
+    @if !s.disabled && s.error.is_none(){(seat(html! {input class="ui-file-input__input" type="file" multiple[s.multiple] data-ui-file-input[s.delegated] aria-label=(&s.input_label);}, &s.input_seats))}
+    (seat(html! {button type="button" class="ui-button ui-file-input__button" disabled[s.disabled || s.error.is_some()]{(&s.button)}}, &s.button_seats))
+    (seat(html! {input class=(if s.error.is_some(){"ui-file-input__display ui-input--error"}else if s.disabled{"ui-file-input__display"}else{"ui-file-input__display ui-file-input__display--medium"}) value=(&s.display) data-file-input-label[s.delegated] aria-invalid=[s.error.as_ref().map(|_|"true")] readonly[!s.disabled] disabled[s.disabled] aria-label=(&s.display_label) data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true";}, &s.display_seats))
     }@if let Some(error)=&s.error{span class="error-message"{(error)}}}}, &s.seats)
 });
 #[derive(Clone, Copy)]
@@ -1371,14 +1376,31 @@ pub struct TextBox {
     pub content: String,
     pub empty: bool,
     pub copy_label: Option<String>,
+    pub copy_seats: Vec<DataSeat>,
     pub refresh_label: Option<String>,
     pub delegated: bool,
     pub hx: Hx,
     pub seats: Vec<crate::fragment::DataSeat>,
 }
+impl Default for TextBox {
+    fn default() -> Self {
+        Self {
+            kind: TextBoxKind::Code,
+            title: None,
+            content: String::new(),
+            empty: false,
+            copy_label: None,
+            copy_seats: Vec::new(),
+            refresh_label: None,
+            delegated: false,
+            hx: Hx::default(),
+            seats: Vec::new(),
+        }
+    }
+}
 renderer!(TextBox, s, {
     crate::fragment::seat(html! {div class=(format!("ui-text-box ui-text-box--{} ui-text-box--monospace",match s.kind{TextBoxKind::Log=>"log",TextBoxKind::Code=>"code",TextBoxKind::Terminal=>"terminal"})){
-        @if let Some(title)=&s.title{header class="ui-text-box__header"{span class="ui-text-box__header-title"{(title)}span class="ui-text-box__header-actions"{@if let Some(label)=&s.copy_label{button class="ui-button ui-button--small" data-copy-textbox{(label)}}@if let Some(label)=&s.refresh_label{button class="ui-button ui-button--secondary ui-button--small" data-refresh-log{(label)}}}}}
+        @if s.title.is_some() || s.copy_label.is_some(){header class="ui-text-box__header"{@if let Some(title)=&s.title{span class="ui-text-box__header-title"{(title)}}span class="ui-text-box__header-actions"{@if let Some(label)=&s.copy_label{(seat(html! {button type="button" class="ui-button ui-button--small" data-copy-textbox{(label)}}, &s.copy_seats))}@if let Some(label)=&s.refresh_label{button class="ui-button ui-button--secondary ui-button--small" data-refresh-log{(label)}}}}}
         div class="ui-text-box__container"{@if s.empty{div class="ui-text-box__content"{em{(&s.content)}}}@else{pre class="ui-text-box__content" data-log-content[s.delegated]{(&s.content)}}}
     }}, &s.seats)
 });
