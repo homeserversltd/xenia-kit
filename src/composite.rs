@@ -320,6 +320,22 @@ pub struct StatTile {
     pub unit: Option<String>,
     /// An explicit band for a raised tile, otherwise derived from its percent.
     pub band: Option<Band>,
+    /// Hide the whole tile until its data is available.
+    pub hidden: bool,
+    /// Optional switch in the tile header; omit for read-only views.
+    pub toggle: Option<StatTileToggle>,
+}
+
+/// A switch embedded in a stat tile's header.
+#[derive(Clone, Default)]
+pub struct StatTileToggle {
+    pub aria_label: String,
+    pub name: Option<String>,
+    pub checked: bool,
+    pub disabled: bool,
+    pub hidden: bool,
+    pub seats: Vec<DataSeat>,
+    pub wrapper_seats: Vec<DataSeat>,
 }
 
 /// Delegated data seats for a face that binds a tile's parts to live values.
@@ -363,6 +379,11 @@ impl Render for StatTile {
         } else {
             ("ui-stat-tile", None)
         };
+        let class = if self.toggle.is_some() {
+            format!("{class} ui-stat-tile--toggleable")
+        } else {
+            class.to_owned()
+        };
         let reading = seat(
             html! {span class="ui-stat-tile__reading" { (&self.reading) }},
             &self.seats.reading,
@@ -374,7 +395,7 @@ impl Render for StatTile {
             ))
         } else { None };
         let tile = html! {
-            article class=(class) data-stat-tile data-state=(state) data-band=[band] {
+            article class=(class) data-stat-tile data-state=(state) data-band=[band] hidden[self.hidden] {
                 div class="ui-stat-tile__head" {
                     span class="ui-stat-tile__label" {
                         @if let Some(glyph) = &self.glyph {
@@ -384,6 +405,16 @@ impl Render for StatTile {
                         (&self.label)
                     }
                     span class="ui-stat-tile__flag" { (flag) }
+                    @if let Some(toggle) = &self.toggle {
+                        (seat(html! {
+                            label class=(if toggle.disabled { "ui-stat-tile__toggle ui-stat-tile__toggle--disabled" } else { "ui-stat-tile__toggle" }) hidden[toggle.hidden] {
+                                (seat(html! {
+                                    input class="ui-switch__input" type="checkbox" role="switch" name=[toggle.name.as_deref()] aria-label=(&toggle.aria_label) checked[toggle.checked] disabled[toggle.disabled];
+                                }, &toggle.seats))
+                                span class="ui-switch__track" aria-hidden="true" {}
+                            }
+                        }, &toggle.wrapper_seats))
+                    }
                 }
                 @if self.unit.is_some() || !self.seats.unit.is_empty() {
                     span class="ui-stat-tile__value" {

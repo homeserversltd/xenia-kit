@@ -8,7 +8,7 @@ use crate::{
         Band, BlockGauge, BlockGaugeCell, BlockGaugeState, DeviceTile, DeviceTileGauge, DeviceTiles,
         Choice, ChoiceOption,
         EmptyState, LineChart, MarkTone, RoleMark, ScaleTone, SettingField, SettingForm, SettingRow, SettingRowSeats, SettingRows,
-        SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
+        SettingState, Segmented, SegmentedOption, StatTile, StatTileToggle, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UpdateHistoryFailure, UpdateHistoryList, UpdateModuleBubble,
         UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone, UpdateReceiptItem, UpdateRunItem,
         UpdateModeDelta, UpdateSafeBreaker, UpdateSafeMode,
@@ -106,11 +106,31 @@ fn stat_tiles() -> Markup {
             row_tile("CPU °C", "46.0", None, None),
         ],
     };
+    let toggle_tile = |label: &str, reading: &str, checked, disabled| StatTile {
+        toggle: Some(StatTileToggle {
+            aria_label: label.into(),
+            checked,
+            disabled,
+            ..StatTileToggle::default()
+        }),
+        ..StatTile::new(label, reading)
+    };
+    let toggleable = StatTiles {
+        label: "Toggleable tiles".into(),
+        row: true,
+        tiles: vec![
+            toggle_tile("Tailscale", "CONNECTED", true, false),
+            toggle_tile("Start at boot", "Enabled", true, false),
+            toggle_tile("Service", "Stopped", false, false),
+            toggle_tile("Unavailable", "Loading…", false, true),
+        ],
+    };
     grid([
         item("System readings", system_tiles().render()),
         item("States", states.render()),
         item("Raised readings", raised_readings.render()),
         item("Readings in a row", readings_in_a_row.render()),
+        item("Toggleable tiles", toggleable.render()),
     ])
 }
 

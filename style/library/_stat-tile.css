@@ -29,6 +29,7 @@
 .ui-stat-tile:hover {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
+.ui-stat-tile[hidden] { display: none; }
 .ui-stat-tile__head {
   display: flex;
   align-items: center;
@@ -55,6 +56,29 @@
   letter-spacing: .04em;
 }
 .ui-stat-tile[data-state="warning"] .ui-stat-tile__flag { display: inline; }
+.ui-stat-tile__toggle {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.ui-stat-tile__toggle[hidden] { display: none; }
+.ui-stat-tile__toggle--disabled,
+.ui-stat-tile__toggle:has(.ui-switch__input:disabled) { cursor: not-allowed; opacity: .6; }
+.ui-stat-tile__toggle:not(.ui-stat-tile__toggle--disabled):not(:has(.ui-switch__input:disabled)):hover .ui-switch__track {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface-soft, var(--hiddenTabBackground)));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.ui-stat-tile__toggle:not(.ui-stat-tile__toggle--disabled):not(:has(.ui-switch__input:disabled)):hover .ui-switch__input:checked + .ui-switch__track {
+  background: color-mix(in srgb, var(--success) 84%, white);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 36%, transparent);
+}
 .ui-stat-tile__reading {
   color: var(--text);
   font-family: system-ui, sans-serif;
