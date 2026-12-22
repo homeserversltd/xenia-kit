@@ -881,6 +881,40 @@ pub struct DetailGroup { pub label: String, pub facts: Vec<DetailFact>, pub seat
 #[derive(Clone)]
 pub struct DetailStatus { pub label: String, pub mark: StatusMark, pub action: Option<Markup> }
 
+/// Delegated attributes on the destructive warning and its copy.
+#[derive(Clone, Default)]
+pub struct DangerCalloutSeats {
+    pub root: Vec<DataSeat>,
+    pub title: Vec<DataSeat>,
+    pub body: Vec<DataSeat>,
+    pub meta: Vec<DataSeat>,
+}
+
+/// A prominent warning for destructive actions and their irreversible effects.
+#[derive(Clone, Default)]
+pub struct DangerCallout {
+    pub title: String,
+    pub body: String,
+    pub meta: Vec<Markup>,
+    pub hidden: bool,
+    pub seats: DangerCalloutSeats,
+}
+
+impl Render for DangerCallout {
+    fn render(&self) -> Markup {
+        seat(html! { div class="ui-danger-callout" role="alert" hidden[self.hidden] {
+            div class="ui-danger-callout__head" {
+                span class="ui-danger-callout__icon" aria-hidden="true" { "⚠" }
+                (seat(html! { strong class="ui-danger-callout__title" { (&self.title) } }, &self.seats.title))
+            }
+            (seat(html! { p class="ui-danger-callout__body" { (&self.body) } }, &self.seats.body))
+            @if !self.meta.is_empty() || !self.seats.meta.is_empty() {
+                (seat(html! { div class="ui-danger-callout__meta" { @for item in &self.meta { (item) } } }, &self.seats.meta))
+            }
+        } }, &self.seats.root)
+    }
+}
+
 /// Delegated attributes for a danger disclosure and its optional contents.
 #[derive(Clone, Default)]
 pub struct DetailDangerSeats {

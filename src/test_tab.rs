@@ -3,7 +3,7 @@
 #[path="test_tab_c.rs"] mod categories_c;
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
 use crate::composite::{
-    BubbleCard, CollapsibleBubble, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
+    BubbleCard, CollapsibleBubble, DangerCallout, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
     PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
     DriveChiplet, DriveChipletUsage, DriveStatusSummary, DriveOverviewCard,
@@ -823,6 +823,19 @@ pub fn test_tab() -> Markup {
                 } }
             },
             words: vec!["Open the window to see the drive's location, health and space, with explanations beside its actions. Advanced tools holds the hardware details. The sample actions do nothing.".into()],
+        })
+        (Exhibit {
+            name: "Danger callout".into(), admin: true,
+            piece: DangerCallout {
+                title: "ALL DATA WILL BE PERMANENTLY LOST".into(),
+                body: "Formatting erases EVERYTHING on this drive and cannot be undone. Back up anything you want to keep before continuing.".into(),
+                meta: vec![
+                    html! { p { "Drive: Samsung T7 · /dev/sdb · 2.0 TB" } },
+                    html! { p { "State: Has existing files — all files will be erased" } },
+                ],
+                ..DangerCallout::default()
+            }.render(),
+            words: vec!["A warning makes the permanent loss clear before formatting a drive. This example does not change a drive.".into()],
         })
         (Exhibit {
             name: "Step strip".into(), admin: false,
