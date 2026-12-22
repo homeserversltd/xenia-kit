@@ -493,12 +493,21 @@ fn update_cards() -> Markup {
                     UpdateRunItem {
                         tone: UpdateOutcomeTone::Failed,
                         time: "09:15".into(),
-                        meta: "12 seconds · 6 modules · 1 failed".into(),
+                        meta: "12 seconds · 6 modules · 2 failed".into(),
                         selected: true,
-                        failures: vec![UpdateHistoryFailure {
-                            signal: "media-library: health check did not answer".into(),
-                            ..UpdateHistoryFailure::default()
-                        }],
+                        failures: vec![
+                            UpdateHistoryFailure {
+                                module: Some("update-engine".into()),
+                                summary: Some("Could not download the update engine from any of 2 configured sources.".into()),
+                                detail: Some("#1 https://git.home.arpa/HOMESERVERSLTD/harmonia/releases: TLS certificate error; #2 https://api.github.com/repos/HOMESERVERSLTD/harmonia/releases/latest: HTTP 404 Not Found".into()),
+                                signal: "engine-artifact-candidates-exhausted count=2".into(),
+                                ..UpdateHistoryFailure::default()
+                            },
+                            UpdateHistoryFailure {
+                                signal: "coronatio: command-failed".into(),
+                                ..UpdateHistoryFailure::default()
+                            },
+                        ],
                         ..UpdateRunItem::default()
                     }.render(),
                 ],

@@ -2039,9 +2039,19 @@ fn update_history_copy_button(label: Option<&str>, seats: &[DataSeat]) -> Markup
     seat(button.render(), seats)
 }
 
-/// One failed module's signal and a Copy control for the caller to bind.
+/// Borrowed data attributes for an optional failure diagnostic seat.
+pub type Seats<'a> = &'a [DataSeat];
+
+/// One failed module's diagnostics and a Copy control for the caller to bind.
 #[derive(Clone, Default)]
-pub struct UpdateHistoryFailure {
+pub struct UpdateHistoryFailure<'a> {
+    pub module: Option<&'a str>,
+    pub module_seats: Option<Seats<'a>>,
+    pub summary: Option<&'a str>,
+    pub summary_seats: Option<Seats<'a>>,
+    pub detail: Option<&'a str>,
+    pub detail_seats: Option<Seats<'a>>,
+    pub details_container_seats: Option<Seats<'a>>,
     pub signal: String,
     pub copy_label: Option<String>,
     pub signal_seats: Vec<DataSeat>,
@@ -2049,12 +2059,38 @@ pub struct UpdateHistoryFailure {
     pub seats: Vec<DataSeat>,
 }
 
-impl Render for UpdateHistoryFailure {
+impl Render for UpdateHistoryFailure<'_> {
     fn render(&self) -> Markup {
+        let has_details = self.detail.is_some() || self.detail_seats.is_some();
+        let has_summary = self.summary.is_some() || self.summary_seats.is_some();
+        let signal_in_header = !has_details || !has_summary;
         seat(html! {
             div class="ui-update-history__failure" {
-                (seat(html! { span class="ui-update-history__signal" { (&self.signal) } }, &self.signal_seats))
-                (update_history_copy_button(self.copy_label.as_deref(), &self.copy_seats))
+                div class="ui-update-history__failure-head" {
+                    div class="ui-update-history__failure-description" {
+                        @if self.module.is_some() || self.module_seats.is_some() {
+                            (seat(html! { span class="ui-update-history__module" { (self.module.unwrap_or("")) } }, self.module_seats.unwrap_or(&[])))
+                        }
+                        @if has_summary {
+                            (seat(html! { span class="ui-update-history__summary" { (self.summary.unwrap_or("")) } }, self.summary_seats.unwrap_or(&[])))
+                        }
+                        @if signal_in_header {
+                            (seat(html! { code class="ui-update-history__signal" { (&self.signal) } }, &self.signal_seats))
+                        }
+                    }
+                    (update_history_copy_button(self.copy_label.as_deref(), &self.copy_seats))
+                }
+                @if has_details {
+                    (seat(html! {
+                        details open class="ui-update-history__details" {
+                            summary { "Technical details" }
+                            (seat(html! { pre class="ui-update-history__detail-text" { (self.detail.unwrap_or("")) } }, self.detail_seats.unwrap_or(&[])))
+                            @if !signal_in_header {
+                                (seat(html! { code class="ui-update-history__signal" { (&self.signal) } }, &self.signal_seats))
+                            }
+                        }
+                    }, self.details_container_seats.unwrap_or(&[])))
+                }
             }
         }, &self.seats)
     }
@@ -2072,19 +2108,19 @@ pub struct UpdateRunItemSeats {
 
 /// One recent update run, with optional module failures.
 #[derive(Clone, Default)]
-pub struct UpdateRunItem {
+pub struct UpdateRunItem<'a> {
     pub tone: UpdateOutcomeTone,
     pub time: String,
     pub meta: String,
     pub selected: bool,
     pub extra_badges: Vec<String>,
-    pub failures: Vec<UpdateHistoryFailure>,
+    pub failures: Vec<UpdateHistoryFailure<'a>>,
     /// Leave the status pill for the caller to insert into a cloned row.
     pub omit_status_pill: bool,
     pub seats: UpdateRunItemSeats,
 }
 
-impl Render for UpdateRunItem {
+impl Render for UpdateRunItem<'_> {
     fn render(&self) -> Markup {
         seat(html! {
             li class="ui-update-history__item" data-tone=(self.tone.as_str()) aria-current=[self.selected.then_some("true")] {
