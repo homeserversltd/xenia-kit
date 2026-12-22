@@ -2394,6 +2394,74 @@ impl Render for UpdateSafeBreaker {
     }
 }
 
+/// Delegated data seats for the update mode comparison and guide link.
+#[derive(Clone, Default)]
+pub struct UpdateModeDeltaSeats {
+    pub root: Vec<DataSeat>,
+    pub guide_wrap: Vec<DataSeat>,
+    pub guide_link: Vec<DataSeat>,
+}
+
+/// A comparison of Safe mode and Developer mode, with an optional owner's guide.
+#[derive(Clone, Default)]
+pub struct UpdateModeDelta {
+    pub manual_url: Option<String>,
+    pub seats: UpdateModeDeltaSeats,
+}
+
+impl Render for UpdateModeDelta {
+    fn render(&self) -> Markup {
+        let has_url = self.manual_url.as_deref().is_some_and(|u| !u.is_empty());
+        let has_seats = !self.seats.guide_wrap.is_empty() || !self.seats.guide_link.is_empty();
+        seat(html! {
+            div class="ui-update-mode-delta" {
+                div class="ui-update-mode-delta__grid" {
+                    section class="ui-update-mode-delta__card" data-mode="safe" {
+                        div class="ui-update-mode-delta__head" {
+                            h3 class="ui-update-mode-delta__title" { "Safe mode" }
+                            (Badge { text: "Recommended".into(), tone: Some(BadgeTone::Success), pill: true, outline: true, ..Badge::default() })
+                        }
+                        ul class="ui-update-mode-delta__list" {
+                            li { "Core updates follow the signed Fire Seal, a tested set of releases." }
+                            li { "Failed updates roll back automatically." }
+                            li { "External packages wait 7 days after release." }
+                        }
+                    }
+                    section class="ui-update-mode-delta__card" data-mode="developer" {
+                        div class="ui-update-mode-delta__head" {
+                            h3 class="ui-update-mode-delta__title" { "Developer mode" }
+                            (Badge { text: "Advanced".into(), tone: Some(BadgeTone::Warning), pill: true, outline: true, ..Badge::default() })
+                        }
+                        ul class="ui-update-mode-delta__list" {
+                            li { "Modules take their newest release right away." }
+                            li { "Failed updates do not roll back automatically." }
+                            li { "External packages update immediately." }
+                        }
+                    }
+                }
+                @if has_url || has_seats {
+                    (seat(html! {
+                        div class="ui-update-mode-delta__guide" hidden[!has_url] {
+                            p class="ui-update-mode-delta__guide-note" { "Want the full breakdown and switching steps?" }
+                            (crate::ux::LinkButton {
+                                href: self.manual_url.as_deref().unwrap_or("#").into(),
+                                text: "Read the owner's guide".into(),
+                                tone: Some(ButtonTone::Secondary),
+                                size: Some(Size::Small),
+                                target: Some("_blank".into()),
+                                rel: Some("noopener noreferrer".into()),
+                                aria_label: Some("Open the Safe mode and Developer mode owner's guide in a new tab".into()),
+                                seats: self.seats.guide_link.clone(),
+                                ..crate::ux::LinkButton::default()
+                            })
+                        }
+                    }, &self.seats.guide_wrap))
+                }
+            }
+        }, &self.seats.root)
+    }
+}
+
 /// An author-face colour role for a band of a scale strip.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScaleTone { Primary, Accent, Success, Warning, Error, Info, Muted }

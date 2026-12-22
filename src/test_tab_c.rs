@@ -11,7 +11,7 @@ use crate::{
         SettingState, Segmented, SegmentedOption, StatTile, StatTiles, StatusMark, StatusTile, StatusTiles, SubTab, SubTabs,
         Switch, UpdateCard, UpdateCards, UpdateHistoryFailure, UpdateHistoryList, UpdateModuleBubble,
         UpdateOutcomePill, UpdateOutcomeStrip, UpdateOutcomeTone, UpdateReceiptItem, UpdateRunItem,
-        UpdateSafeBreaker, UpdateSafeMode,
+        UpdateModeDelta, UpdateSafeBreaker, UpdateSafeMode,
         UsageBar, UsageBarState, UsageBars, UtilityRow, UtilityRows,
     },
     fragment::DataSeat,
@@ -560,6 +560,10 @@ fn update_cards() -> Markup {
             ];
             maud::html! { (breaker) (update_other_modules(&other)) }
         }),
+        item("Safe mode vs Developer mode", UpdateModeDelta {
+            manual_url: Some("/manual/how/update-modes/".into()),
+            ..UpdateModeDelta::default()
+        }.render()),
     ])
 }
 
