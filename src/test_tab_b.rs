@@ -455,36 +455,41 @@ fn services_status_specimen() -> Markup {
     let grid = || html! {
         div class="services-status-modal" {
             ul class="service-status-list" {
-                @for (state, description, name, enabled, pills) in [
-                    ("up", "Media server", "Jellyfin", Some(true), vec![]),
-                    ("up", "E-Book manager", "Calibre Web", Some(false), vec![]),
-                    ("down", "BitTorrent client", "Transmission", Some(true), vec![]),
-                    ("up", "Hermes Management Dashboard", "hermes", None, vec![]),
-                    ("up", "Web interface", "Noesis", None, vec![(":80", "service-meta-pill--mono")]),
-                    ("up", "jan-code-4b-q8_0.gguf", "brain", None, vec![(":8100", "service-meta-pill--mono"), ("text-to-text", ""), ("LAN", "service-meta-pill--lan")]),
-                    ("partial", "Photo library", "Photos", None, vec![]),
-                    ("unknown", "Music library", "Music", None, vec![]),
+                @for (state, description, name, enabled, pills, href) in [
+                    ("up", "Media server", "Jellyfin", Some(true), vec![], Some("https://jellyfin.home.arpa")),
+                    ("up", "E-Book manager", "Calibre Web", Some(false), vec![], Some("https://calibre.home.arpa")),
+                    ("down", "BitTorrent client", "Transmission", Some(true), vec![], None),
+                    ("up", "Hermes Management Dashboard", "hermes", None, vec![], None),
+                    ("up", "Web interface", "Noesis", None, vec![(":80", "service-meta-pill--mono")], None),
+                    ("up", "jan-code-4b-q8_0.gguf", "brain", None, vec![(":8100", "service-meta-pill--mono"), ("text-to-text", ""), ("LAN", "service-meta-pill--lan")], None),
+                    ("partial", "Photo library", "Photos", None, vec![], None),
+                    ("unknown", "Music library", "Music", None, vec![], None),
                 ] {
+                    @let content = html! {
+                        div class="service-item-info" {
+                            span class="service-description" { (description) }
+                            @if !pills.is_empty() {
+                                div class="service-meta-pills" {
+                                    @for (text, modifier) in pills {
+                                        span class=(format!("service-meta-pill {modifier}")) { (text) }
+                                    }
+                                }
+                            }
+                        }
+                        div class="service-item-anchor" {
+                            span class="service-name" { (name) }
+                            @if let Some(enabled) = enabled {
+                                span class="service-enabled-status" data-enabled=(enabled) {
+                                    (if enabled { "enabled" } else { "disabled" })
+                                }
+                            }
+                        }
+                    };
                     li class=(format!("service-status-item {state}")) aria-label=(format!("{name}, {description}, {state}")) {
-                        div class="service-item-content" {
-                            div class="service-item-info" {
-                                span class="service-description" { (description) }
-                                @if !pills.is_empty() {
-                                    div class="service-meta-pills" {
-                                        @for (text, modifier) in pills {
-                                            span class=(format!("service-meta-pill {modifier}")) { (text) }
-                                        }
-                                    }
-                                }
-                            }
-                            div class="service-item-anchor" {
-                                span class="service-name" { (name) }
-                                @if let Some(enabled) = enabled {
-                                    span class="service-enabled-status" data-enabled=(enabled) {
-                                        (if enabled { "enabled" } else { "disabled" })
-                                    }
-                                }
-                            }
+                        @if let Some(href) = href {
+                            a class="service-item-content" href=(href) target="_blank" rel="noopener noreferrer" { (content) }
+                        } @else {
+                            div class="service-item-content" { (content) }
                         }
                     }
                 }
