@@ -199,11 +199,12 @@ pub struct PaneFrame {
 
 impl Render for PaneFrame {
     fn render(&self) -> Markup {
+        let title = self.title.as_deref().filter(|title| !title.trim().is_empty());
         seat(html! {
             div class="ui-pane-frame" data-pane-tone=(self.tone.name()) {
-                @if self.title.is_some() || self.head_actions.is_some() {
+                @if title.is_some() || self.head_actions.is_some() {
                     div class="ui-pane-frame__head" {
-                        @if let Some(title) = &self.title {
+                        @if let Some(title) = title {
                             h5 class="ui-pane-frame__title" { (title) }
                         }
                         @if let Some(actions) = &self.head_actions {
@@ -230,20 +231,25 @@ pub struct BubbleCard {
 }
 
 renderer!(BubbleCard, s, {
+    let title = (!s.title.trim().is_empty()).then_some(s.title.as_str());
     seat(html! {
-        section class="ui-bubble-card" aria-labelledby=[s.title_id.as_deref()] {
-            header class="ui-bubble-card__head" {
-                strong class="ui-bubble-card__title" id=[s.title_id.as_deref()] { (&s.title) }
-                @if let Some(text) = &s.badge {
-                    (Badge {
-                        text: text.clone(),
-                        tone: s.badge_tone,
-                        pill: true,
-                        size: Some(Size::Small),
-                        outline: true,
-                        seats: s.badge_seats.clone(),
-                        ..Badge::default()
-                    })
+        section class="ui-bubble-card" aria-labelledby=[title.and(s.title_id.as_deref())] {
+            @if title.is_some() || s.badge.is_some() {
+                header class="ui-bubble-card__head" {
+                    @if let Some(title) = title {
+                        strong class="ui-bubble-card__title" id=[s.title_id.as_deref()] { (title) }
+                    }
+                    @if let Some(text) = &s.badge {
+                        (Badge {
+                            text: text.clone(),
+                            tone: s.badge_tone,
+                            pill: true,
+                            size: Some(Size::Small),
+                            outline: true,
+                            seats: s.badge_seats.clone(),
+                            ..Badge::default()
+                        })
+                    }
                 }
             }
             div class="ui-bubble-card__body" { (&s.body) }
@@ -390,13 +396,14 @@ impl Render for StatTile {
         );
         let meter = if self.percent.is_some() || !self.seats.meter.is_empty() {
             Some(seat(
-                html! {meter class="ui-stat-tile__meter" min="0" max="100" low=(threshold) high=(threshold) optimum="0" value=[self.percent.map(|v| v.min(100))] aria-label=(&self.label) {}},
+                html! {meter class="ui-stat-tile__meter" min="0" max="100" low=(threshold) high=(threshold) optimum="0" value=[self.percent.map(|v| v.min(100))] aria-label=[(!self.label.trim().is_empty()).then_some(self.label.as_str())] {}},
                 &self.seats.meter,
             ))
         } else { None };
         let tile = html! {
             article class=(class) data-stat-tile data-state=(state) data-band=[band] hidden[self.hidden] {
-                div class="ui-stat-tile__head" {
+                @if !self.label.trim().is_empty() || self.glyph.is_some() || self.toggle.is_some() || self.warning() {
+                  div class="ui-stat-tile__head" {
                     span class="ui-stat-tile__label" {
                         @if let Some(glyph) = &self.glyph {
                             span class="ui-stat-tile__glyph" aria-hidden="true" { (glyph) }
@@ -415,6 +422,7 @@ impl Render for StatTile {
                             }
                         }, &toggle.wrapper_seats))
                     }
+                  }
                 }
                 @if self.unit.is_some() || !self.seats.unit.is_empty() {
                     span class="ui-stat-tile__value" {
@@ -667,9 +675,9 @@ impl Render for DriveStatusSummary {
                 (seat(html! { p class="ui-drive-status__identity" { (&self.identity) } }, &self.seats.identity))
                 (seat(html! { div class="ui-drive-status__status" { @if let Some(status) = &self.status { (status) } } }, &self.seats.status))
                 dl class="ui-drive-status__facts" {
-                    div class="ui-drive-status__fact" { dt { "Connection" } (seat(html! { dd { (&self.connection) } }, &self.seats.connection)) }
+                    div class="ui-drive-status__fact" { dt { "Status" } (seat(html! { dd { (&self.connection) } }, &self.seats.connection)) }
                     div class="ui-drive-status__fact" { dt { "Last synced" } (seat(html! { dd { (&self.last_sync) } }, &self.seats.last_sync)) }
-                    div class="ui-drive-status__fact" { dt { "Drive health" } (seat(html! { dd { (&self.health) } }, &self.seats.health)) }
+                    div class="ui-drive-status__fact" { dt { "Condition" } (seat(html! { dd { (&self.health) } }, &self.seats.health)) }
                     div class="ui-drive-status__fact" { dt { "Space" } (seat(html! { dd { (&self.space) } }, &self.seats.space)) }
                 }
                 @if let Some(meter) = meter { (meter) }
@@ -988,18 +996,26 @@ impl Render for DetailSheet {
     fn render(&self) -> Markup {
         let max = if self.max.is_finite() { self.max.max(0.000001) } else { 0.000001 };
         let value = if self.value.is_finite() { self.value.clamp(0.0, max) } else { 0.0 };
+        let name = !self.name.trim().is_empty() || !self.seats.name.is_empty();
+        let identity = name || self.subtitle.is_some() || !self.seats.subtitle.is_empty() || self.location.is_some();
+        let head = identity || self.glyph.is_some() || !self.seats.glyph.is_empty() || self.role.is_some() || self.close_label.is_some();
         let sheet = html! {
             article class="ui-detail-sheet" {
+              @if head {
                 div class="ui-detail-sheet__head" {
                     @if self.glyph.is_some() || !self.seats.glyph.is_empty() {
                         (seat(html! { span class="ui-detail-sheet__glyph" aria-hidden="true" { (self.glyph.as_deref().unwrap_or("")) } }, &self.seats.glyph))
                     }
-                    div class="ui-detail-sheet__identity" {
-                        (seat(html! { h2 class="ui-detail-sheet__name" id=[self.name_id.as_deref()] { (&self.name) } }, &self.seats.name))
+                    @if identity {
+                      div class="ui-detail-sheet__identity" {
+                        @if name {
+                            (seat(html! { h2 class="ui-detail-sheet__name" id=[self.name_id.as_deref()] { (&self.name) } }, &self.seats.name))
+                        }
                         @if self.subtitle.is_some() || !self.seats.subtitle.is_empty() {
                             (seat(html! { p class="ui-detail-sheet__subtitle" { (self.subtitle.as_deref().unwrap_or("")) } }, &self.seats.subtitle))
                         }
                         @if let Some(location) = &self.location { div class="ui-detail-sheet__location" { (location) } }
+                      }
                     }
                     @if let Some(role) = &self.role { (seat(role.render(), &self.seats.role)) }
                     @if let Some(label) = &self.close_label {
@@ -1008,6 +1024,7 @@ impl Render for DetailSheet {
                         }
                     }
                 }
+              }
                 @if let Some(overview) = &self.overview { (overview) }
                 @if self.usage || !self.seats.reading.is_empty() || !self.seats.meter.is_empty() || !self.seats.detail.is_empty() {
                     div class="ui-detail-sheet__usage" {
@@ -1020,7 +1037,7 @@ impl Render for DetailSheet {
                 }
                 @for group in &self.groups {
                     (seat(html! { section class="ui-detail-sheet__group" {
-                        p class="ui-detail-sheet__group-label" { (&group.label) }
+                        @if !group.label.trim().is_empty() { p class="ui-detail-sheet__group-label" { (&group.label) } }
                         dl class="ui-detail-sheet__facts" {
                             @for fact in &group.facts { div class="ui-detail-sheet__fact" {
                                 dt { (&fact.label) }
@@ -1031,7 +1048,7 @@ impl Render for DetailSheet {
                 }
                 @if let Some(status) = &self.status {
                     (seat(html! { section class="ui-detail-sheet__group ui-detail-sheet__group--status" {
-                        p class="ui-detail-sheet__group-label" { (&status.label) }
+                        @if !status.label.trim().is_empty() { p class="ui-detail-sheet__group-label" { (&status.label) } }
                         div class="ui-detail-sheet__status" {
                             (&status.mark)
                             @if status.action.is_some() || !self.seats.status_action.is_empty() {
@@ -1047,7 +1064,7 @@ impl Render for DetailSheet {
                         div class="ui-detail-sheet__danger-body" {
                             @for group in &danger.facts {
                                 (seat(html! { section class="ui-detail-sheet__group" {
-                                    p class="ui-detail-sheet__group-label" { (&group.label) }
+                                    @if !group.label.trim().is_empty() { p class="ui-detail-sheet__group-label" { (&group.label) } }
                                     dl class="ui-detail-sheet__facts" {
                                         @for fact in &group.facts { div class="ui-detail-sheet__fact" {
                                             dt { (&fact.label) }

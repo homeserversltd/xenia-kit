@@ -31,6 +31,7 @@
 .ui-detail-sheet__danger-note { margin: 0; font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
 @media (max-width: 639px) { .ui-detail-sheet__actions { flex-wrap: wrap; } }
 .ui-detail-sheet__location { margin-top: 5px; }
+.ui-detail-sheet > :first-child, .ui-detail-sheet__identity > :first-child { margin-top: 0; }
 .ui-drive-overview, .ui-explained-action { min-width: 0; border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); border-radius: 14px; background: linear-gradient(170deg, color-mix(in srgb, var(--surface-soft) 94%, white), var(--surface) 48%, color-mix(in srgb, var(--surface) 76%, var(--background))); box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent), 0 4px 12px color-mix(in srgb, var(--text) 9%, transparent); }
 .ui-drive-overview { display: grid; gap: 8px; margin-top: 12px; padding: 12px 14px; }
 .ui-drive-overview__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }

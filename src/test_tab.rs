@@ -5,7 +5,7 @@ use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, com
 use crate::composite::{
     BubbleCard, CollapsibleBubble, DangerCallout, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
     DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
-    PaneFrame, PaneTone, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
+    PaneFrame, PaneTone, StatTile, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
     DriveChiplet, DriveChipletUsage, DriveStatusSummary, DriveOverviewCard,
     ExplainedActionList, ExplainedActionRow,
 };
@@ -196,9 +196,8 @@ fn tabbed_manage_dialog_specimen() -> Markup {
         tabs: vec![
             SubTab {
                 id: "list".into(),
-                label: "Additional tabs".into(),
+                label: "Installed".into(),
                 content: html! {
-                    h3 { "Additional tabs on this HomeServer" }
                     p { "These are the tabs you have added to this HomeServer." }
                     (managed)
                 },
@@ -206,7 +205,7 @@ fn tabbed_manage_dialog_specimen() -> Markup {
             },
             SubTab {
                 id: "add".into(),
-                label: "Add a tab".into(),
+                label: "Add".into(),
                 content: html! {
                     div class="ui-global-setting" { (visibility) }
                     div class="ui-stacked-cards" { (install) (connect) }
@@ -348,6 +347,11 @@ fn bubble_card_specimen() -> Markup {
                     ..BubbleCard::default()
                 })
                 (BubbleCard {
+                    title: "".into(),
+                    body: html! { p { "This card opens directly on its content." } },
+                    ..BubbleCard::default()
+                })
+                (BubbleCard {
                     title: "CPU calibration".into(),
                     badge: Some("Processor default".into()),
                     badge_seats: vec![DataSeat::new("data-power-source", None).expect("static badge seat")],
@@ -412,6 +416,7 @@ fn pane_frame_specimen() -> Markup {
                     })
                 }
                 (PaneFrame {
+                    title: Some("".into()),
                     body: html! { p { "A frame without a title or header actions opens directly on its content." } },
                     ..PaneFrame::default()
                 })
@@ -503,6 +508,15 @@ pub fn test_tab() -> Markup {
                             })
                         } }) }
                         "cards" => { (bubble_card_specimen()) (pane_frame_specimen()) }
+                        "stat-tiles" => { (ShowcaseItem {
+                            title: "Headerless reading".into(),
+                            content: StatTile {
+                                label: "".into(),
+                                reading: "CONNECTED".into(),
+                                detail: Some("72.58.114.11".into()),
+                                ..StatTile::default()
+                            }.render(),
+                        }) }
                         "textbox" => { (editable_text_box_specimen()) }
                         _ => {}
                     }
@@ -786,7 +800,7 @@ pub fn test_tab() -> Markup {
                     control: Some(sample_button(label).render()), ..ExplainedActionRow::default()
                 };
                 let sheet = DetailSheet {
-                    name: "Backup drive".into(),
+                    name: "".into(),
                     location: Some(Badge::new("In another room · on hermes").render()),
                     overview: Some(DriveOverviewCard {
                         health: Some(StatusMark::new(MarkTone::Good, "Healthy")),
