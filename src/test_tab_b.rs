@@ -470,6 +470,9 @@ fn services_status_specimen() -> Markup {
                     @let label = format!("{name}, {description}, {state}{}", enabled.map(|value| if value { ", enabled" } else { ", disabled" }).unwrap_or(""));
                     @let content = html! {
                         div class="service-item-info" {
+                            @if let Some(enabled) = enabled {
+                                span class="service-ed-badge" data-enabled=(if enabled { "true" } else { "false" }) aria-hidden="true" { (if enabled { "E" } else { "D" }) }
+                            }
                             span class="service-description" { (StatusMark::new(tone, description)) }
                         }
                         div class="service-item-anchor" {
