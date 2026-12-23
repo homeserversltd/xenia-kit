@@ -467,6 +467,7 @@ fn services_status_specimen() -> Markup {
                     ("partial", MarkTone::Moving, "Photo library", "Photos", None, None),
                     ("unknown", MarkTone::Idle, "Music library", "Music", None, None),
                 ] {
+                    @let label = format!("{name}, {description}, {state}{}", enabled.map(|value| if value { ", enabled" } else { ", disabled" }).unwrap_or(""));
                     @let content = html! {
                         div class="service-item-info" {
                             span class="service-description" { (StatusMark::new(tone, description)) }
@@ -476,9 +477,9 @@ fn services_status_specimen() -> Markup {
                             @if href.is_some() { span class="service-link-arrow" aria-hidden="true" { "↗" } }
                         }
                     };
-                    li class=(format!("service-status-item {state}")) data-enabled=[enabled.map(|value| if value { "true" } else { "false" })] aria-label=(format!("{name}, {description}, {state}{}", enabled.map(|value| if value { ", enabled" } else { ", disabled" }).unwrap_or(""))) {
+                    li class=(format!("service-status-item {state}")) data-enabled=[enabled.map(|value| if value { "true" } else { "false" })] aria-label=(&label) {
                         @if let Some(href) = href {
-                            a class="service-item-content" href=(href) target="_blank" rel="noopener noreferrer" { (content) }
+                            a class="service-item-content" href=(href) target="_blank" rel="noopener noreferrer" aria-label=(&label) { (content) }
                         } @else {
                             div class="service-item-content" { (content) }
                         }
