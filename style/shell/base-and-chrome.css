@@ -183,6 +183,8 @@
     }
     .services-status-modal .service-status-item:is(:hover, :focus-within)::before { background-position: 0% center; opacity: .20; }
     .services-status-modal .service-item-content { position: relative; z-index: 1; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+    .services-status-modal a.service-item-content { color: inherit; text-decoration: none; font-weight: inherit; min-height: 0; cursor: pointer; }
+    .services-status-modal a.service-item-content:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
     .services-status-modal .service-item-info { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
     .services-status-modal .service-description { min-width: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; color: color-mix(in srgb, var(--service-tone) 30%, var(--text)); }
     [data-theme="light"] .services-status-modal .service-description { color: color-mix(in srgb, var(--service-tone) 16%, var(--text)); }
