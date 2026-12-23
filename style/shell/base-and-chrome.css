@@ -152,10 +152,10 @@
     .tailscale-projection-facts, .tailscale-admin-details { display: grid; gap: .35rem; font-size: .85rem; }
     .tailscale-action-login { overflow-wrap: anywhere; padding: .65rem; border: 1px solid var(--border); border-radius: var(--theme-radius-md); }
     .modal-body:has(> .services-status-modal) { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
-    .services-status-modal .service-status-list { list-style: none; margin: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .services-status-modal .service-status-list { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .services-status-modal .service-status-item {
       --service-tone: var(--statusUnknown);
-      box-sizing: border-box; min-width: 0; border-radius: 18px; padding: 14px 16px;
+      box-sizing: border-box; min-width: 0; border-radius: 14px; padding: 0;
       position: relative; isolation: isolate; overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--service-tone) 42%, var(--border));
       background: linear-gradient(170deg,
@@ -168,39 +168,46 @@
     }
     .services-status-modal .service-status-item.up { --service-tone: var(--statusUp); }
     .services-status-modal .service-status-item.down { --service-tone: var(--statusDown); }
+    .services-status-modal .service-status-item.down[data-enabled="false"] { --service-tone: var(--statusUnknown); }
     .services-status-modal .service-status-item.partial { --service-tone: var(--statusPartial); }
     .services-status-modal .service-status-item.unknown { --service-tone: var(--statusUnknown); }
     .services-status-modal .service-status-item::before {
       content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
       background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%, white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
-      background-size: 220% 100%; background-position: 100% center; opacity: .10;
+      background-size: 220% 100%; background-position: 100% center; opacity: 0;
       transition: background-position .65s ease, opacity .24s ease;
     }
-    .services-status-modal .service-status-item:is(:hover, :focus-within) {
+    .services-status-modal .service-status-item:has(> a.service-item-content):is(:hover, :focus-within) {
       border-color: color-mix(in srgb, var(--service-tone) 64%, var(--border));
       box-shadow: inset 0 1px 0 color-mix(in srgb, white 54%, transparent),
         0 4px 18px color-mix(in srgb, var(--service-tone) 28%, transparent);
     }
-    .services-status-modal .service-status-item:is(:hover, :focus-within)::before { background-position: 0% center; opacity: .20; }
-    .services-status-modal .service-item-content { position: relative; z-index: 1; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
-    .services-status-modal a.service-item-content { color: inherit; text-decoration: none; font-weight: inherit; min-height: 0; cursor: pointer; }
-    .services-status-modal a.service-item-content:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+    .services-status-modal .service-status-item:has(> a.service-item-content):is(:hover, :focus-within)::before { background-position: 0% center; opacity: .20; }
+    .services-status-modal .service-item-content { position: relative; z-index: 1; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border-radius: inherit; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
+    .services-status-modal a.service-item-content { color: inherit; text-decoration: none; font-weight: inherit; cursor: pointer; border-radius: inherit; }
+    .services-status-modal a.service-item-content:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .services-status-modal .service-item-info { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
-    .services-status-modal .service-description { min-width: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; color: color-mix(in srgb, var(--service-tone) 30%, var(--text)); }
+    .services-status-modal .service-description { min-width: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: color-mix(in srgb, var(--service-tone) 30%, var(--text)); }
     [data-theme="light"] .services-status-modal .service-description { color: color-mix(in srgb, var(--service-tone) 16%, var(--text)); }
+    .services-status-modal .service-description .ui-status-mark { max-width: 100%; min-width: 0; box-sizing: border-box; }
+    .services-status-modal .service-description .ui-status-mark__word { overflow: hidden; text-overflow: ellipsis; }
+    .services-status-modal .service-status-item .ui-status-mark__dot { color: var(--service-tone); }
+    .services-status-modal .service-status-item[data-enabled="false"] .ui-status-mark__dot { background: transparent; border: 2px solid currentColor; box-sizing: border-box; }
     .services-status-modal .service-meta-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .services-status-modal .service-meta-pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: .74rem; font-weight: 500; line-height: 1.3; color: var(--text); background-color: color-mix(in srgb, var(--surface-soft) 72%, transparent); border: 1px solid color-mix(in srgb, var(--service-tone) 32%, var(--border)); white-space: nowrap; }
     .services-status-modal .service-meta-pill--mono { font-family: var(--font-mono, ui-monospace, monospace); }
     .services-status-modal .service-meta-pill--lan { background-color: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
-    .services-status-modal .service-item-anchor { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+    .services-status-modal .service-item-anchor { flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; }
     .services-status-modal .service-name { flex: 0 0 auto; color: var(--text); font-size: 1rem; font-weight: 700; line-height: 1.25; text-align: right; white-space: nowrap; }
+    .services-status-modal .service-link-arrow { color: color-mix(in srgb, var(--text) 48%, transparent); font-size: .85rem; line-height: 1; transition: color .2s ease; }
+    .services-status-modal .service-status-item:has(> a.service-item-content):is(:hover, :focus-within) .service-link-arrow { color: var(--text); }
     .services-status-modal .service-enabled-status { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 600; font-style: normal; line-height: 1.3; white-space: nowrap; color: var(--text-secondary); background-color: color-mix(in srgb, var(--surface-soft) 68%, transparent); border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
     .services-status-modal .service-enabled-status[data-enabled="false"] { color: var(--text); background-color: color-mix(in srgb, var(--warning) 26%, var(--surface)); border-color: color-mix(in srgb, var(--warning) 70%, var(--border)); }
     @media (max-width: 720px) {
       .services-status-modal .service-status-list { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .services-status-modal .service-status-item, .services-status-modal .service-status-item::before { transition: none; }
+      .services-status-modal .service-status-item, .services-status-modal .service-status-item::before, .services-status-modal .service-link-arrow { transition: none; }
     }
     .tailscale-status-modal .connection-buttons, .tailscale-status-modal .service-controls { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .5rem; }
     .tailscale-status-modal .current-tailnet { display: flex; gap: .5rem; align-items: baseline; margin-bottom: 1rem; font-size: .9rem; }

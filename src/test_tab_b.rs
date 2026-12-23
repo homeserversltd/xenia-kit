@@ -4,6 +4,7 @@
 //! the surrounding ShowcaseCategory section or its h3 heading.
 use crate::{
     html, FolderPicker, Markup, Render, ScheduleModal,
+    composite::{MarkTone, StatusMark},
     present::{Paragraph, ShowcaseArticle, ShowcaseRow, CatalogGrid, CatalogKind, Text, TextKind, SliderValue, List},
     specimen::{SliderLabels,AddressBoundaryReadouts,ScaffoldGrid,ProgressGroup,ProgressGroupKind,BreadcrumbReadout,FileSelectionReadout},
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -455,37 +456,27 @@ fn services_status_specimen() -> Markup {
     let grid = || html! {
         div class="services-status-modal" {
             ul class="service-status-list" {
-                @for (state, description, name, enabled, pills, href) in [
-                    ("up", "Media server", "Jellyfin", Some(true), vec![], Some("https://jellyfin.home.arpa")),
-                    ("up", "E-Book manager", "Calibre Web", Some(false), vec![], Some("https://calibre.home.arpa")),
-                    ("down", "BitTorrent client", "Transmission", Some(true), vec![], None),
-                    ("up", "Hermes Management Dashboard", "hermes", None, vec![], None),
-                    ("up", "Web interface", "Noesis", None, vec![(":80", "service-meta-pill--mono")], None),
-                    ("up", "jan-code-4b-q8_0.gguf", "brain", None, vec![(":8100", "service-meta-pill--mono"), ("text-to-text", ""), ("LAN", "service-meta-pill--lan")], None),
-                    ("partial", "Photo library", "Photos", None, vec![], None),
-                    ("unknown", "Music library", "Music", None, vec![], None),
+                @for (state, tone, description, name, enabled, href) in [
+                    ("up", MarkTone::Good, "Media server", "Jellyfin", Some(true), Some("https://jellyfin.home.arpa")),
+                    ("up", MarkTone::Good, "E-Book manager", "Calibre Web", Some(false), Some("https://calibre.home.arpa")),
+                    ("down", MarkTone::Stopped, "Download manager", "Downloads", Some(false), Some("https://downloads.home.arpa")),
+                    ("down", MarkTone::Stopped, "BitTorrent client", "Transmission", Some(true), Some("https://transmission.home.arpa")),
+                    ("up", MarkTone::Good, "Hermes Management Dashboard", "hermes", None, None),
+                    ("up", MarkTone::Good, "Web interface", "Noesis", None, None),
+                    ("up", MarkTone::Good, "jan-code-4b-q8_0.gguf", "brain", None, None),
+                    ("partial", MarkTone::Moving, "Photo library", "Photos", None, None),
+                    ("unknown", MarkTone::Idle, "Music library", "Music", None, None),
                 ] {
                     @let content = html! {
                         div class="service-item-info" {
-                            span class="service-description" { (description) }
-                            @if !pills.is_empty() {
-                                div class="service-meta-pills" {
-                                    @for (text, modifier) in pills {
-                                        span class=(format!("service-meta-pill {modifier}")) { (text) }
-                                    }
-                                }
-                            }
+                            span class="service-description" { (StatusMark::new(tone, description)) }
                         }
                         div class="service-item-anchor" {
                             span class="service-name" { (name) }
-                            @if let Some(enabled) = enabled {
-                                span class="service-enabled-status" data-enabled=(enabled) {
-                                    (if enabled { "enabled" } else { "disabled" })
-                                }
-                            }
+                            @if href.is_some() { span class="service-link-arrow" aria-hidden="true" { "↗" } }
                         }
                     };
-                    li class=(format!("service-status-item {state}")) aria-label=(format!("{name}, {description}, {state}")) {
+                    li class=(format!("service-status-item {state}")) data-enabled=[enabled.map(|value| if value { "true" } else { "false" })] aria-label=(format!("{name}, {description}, {state}{}", enabled.map(|value| if value { ", enabled" } else { ", disabled" }).unwrap_or(""))) {
                         @if let Some(href) = href {
                             a class="service-item-content" href=(href) target="_blank" rel="noopener noreferrer" { (content) }
                         } @else {
