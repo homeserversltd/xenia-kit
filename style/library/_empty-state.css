@@ -58,6 +58,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 76%, var(--border));
 }
+.ui-empty-state__title:last-child::after { display: none; }
 
 [data-theme="light"] .ui-empty-state__title::after {
   background: color-mix(in srgb, var(--accent) 62%, var(--text));

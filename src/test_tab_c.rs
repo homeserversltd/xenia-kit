@@ -125,12 +125,39 @@ fn stat_tiles() -> Markup {
             toggle_tile("Unavailable", "Loading…", false, true),
         ],
     };
+    let semantic = StatTiles {
+        label: "Semantic status tiles".into(),
+        tiles: vec![
+            StatTile {
+                tone: Some(ScaleTone::Success),
+                status_mark: Some(StatusMark::new(MarkTone::Good, "Connected")),
+                toggle: Some(StatTileToggle { aria_label: "Connection".into(), checked: true, ..Default::default() }),
+                seats: crate::composite::StatTileSeats {
+                    status_mark: vec![DataSeat::new("data-test-status-mark", None).expect("valid seat")],
+                    ..Default::default()
+                },
+                ..StatTile::default()
+            },
+            StatTile {
+                tone: Some(ScaleTone::Muted),
+                toggle: Some(StatTileToggle { aria_label: "Start automatically".into(), ..Default::default() }),
+                detail: Some("Start automatically".into()),
+                ..StatTile::default()
+            },
+            StatTile { tone: Some(ScaleTone::Warning), ..StatTile::new("Attention", "Pending") },
+            StatTile { tone: Some(ScaleTone::Error), ..StatTile::new("Service", "Stopped") },
+            StatTile { tone: Some(ScaleTone::Accent), ..StatTile::new("Activity", "Running") },
+            StatTile { tone: Some(ScaleTone::Info), ..StatTile::new("Queue", "Ready") },
+        ],
+        ..StatTiles::default()
+    };
     grid([
         item("System readings", system_tiles().render()),
         item("States", states.render()),
         item("Raised readings", raised_readings.render()),
         item("Readings in a row", readings_in_a_row.render()),
         item("Toggleable tiles", toggleable.render()),
+        item("Semantic tiles", semantic.render()),
     ])
 }
 

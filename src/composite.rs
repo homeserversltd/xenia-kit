@@ -330,6 +330,10 @@ pub struct StatTile {
     pub hidden: bool,
     /// Optional switch in the tile header; omit for read-only views.
     pub toggle: Option<StatTileToggle>,
+    /// Optional semantic surface tone.
+    pub tone: Option<ScaleTone>,
+    /// Optional state word and dot in the header.
+    pub status_mark: Option<StatusMark>,
 }
 
 /// A switch embedded in a stat tile's header.
@@ -352,6 +356,7 @@ pub struct StatTileSeats {
     pub unit: Vec<DataSeat>,
     pub meter: Vec<DataSeat>,
     pub detail: Vec<DataSeat>,
+    pub status_mark: Vec<DataSeat>,
 }
 
 impl StatTile {
@@ -390,10 +395,10 @@ impl Render for StatTile {
         } else {
             class.to_owned()
         };
-        let reading = seat(
+        let reading = (!self.reading.trim().is_empty() || !self.seats.reading.is_empty()).then(|| seat(
             html! {span class="ui-stat-tile__reading" { (&self.reading) }},
             &self.seats.reading,
-        );
+        ));
         let meter = if self.percent.is_some() || !self.seats.meter.is_empty() {
             Some(seat(
                 html! {meter class="ui-stat-tile__meter" min="0" max="100" low=(threshold) high=(threshold) optimum="0" value=[self.percent.map(|v| v.min(100))] aria-label=[(!self.label.trim().is_empty()).then_some(self.label.as_str())] {}},
@@ -401,15 +406,20 @@ impl Render for StatTile {
             ))
         } else { None };
         let tile = html! {
-            article class=(class) data-stat-tile data-state=(state) data-band=[band] hidden[self.hidden] {
-                @if !self.label.trim().is_empty() || self.glyph.is_some() || self.toggle.is_some() || self.warning() {
+            article class=(class) data-stat-tile data-state=(state) data-band=[band] data-tone=[self.tone.map(ScaleTone::as_str)] hidden[self.hidden] {
+                @if !self.label.trim().is_empty() || self.glyph.is_some() || self.toggle.is_some() || self.status_mark.is_some() || self.warning() {
                   div class="ui-stat-tile__head" {
-                    span class="ui-stat-tile__label" {
-                        @if let Some(glyph) = &self.glyph {
-                            span class="ui-stat-tile__glyph" aria-hidden="true" { (glyph) }
-                            " "
+                    @if !self.label.trim().is_empty() || self.glyph.is_some() {
+                        span class="ui-stat-tile__label" {
+                            @if let Some(glyph) = &self.glyph {
+                                span class="ui-stat-tile__glyph" aria-hidden="true" { (glyph) }
+                                " "
+                            }
+                            (&self.label)
                         }
-                        (&self.label)
+                    }
+                    @if let Some(mark) = &self.status_mark {
+                        (seat(mark.render(), &self.seats.status_mark))
                     }
                     span class="ui-stat-tile__flag" { (flag) }
                     @if let Some(toggle) = &self.toggle {
@@ -426,11 +436,11 @@ impl Render for StatTile {
                 }
                 @if self.unit.is_some() || !self.seats.unit.is_empty() {
                     span class="ui-stat-tile__value" {
-                        (reading)
+                        @if let Some(reading) = &reading { (reading) }
                         (seat(html! {span class="ui-stat-tile__unit" { (self.unit.as_deref().unwrap_or("")) }}, &self.seats.unit))
                     }
                 } @else {
-                    (reading)
+                    @if let Some(reading) = &reading { (reading) }
                 }
                 @if let Some(meter) = meter { (meter) }
                 @if self.detail.is_some() || !self.seats.detail.is_empty() {

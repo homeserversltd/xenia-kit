@@ -29,6 +29,28 @@
 .ui-stat-tile:hover {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
 }
+.ui-stat-tile[data-tone="success"] { --stat-tile-tone: var(--success); }
+.ui-stat-tile[data-tone="warning"] { --stat-tile-tone: var(--warning); }
+.ui-stat-tile[data-tone="error"] { --stat-tile-tone: var(--error); }
+.ui-stat-tile[data-tone="muted"] { --stat-tile-tone: var(--status-unknown); }
+.ui-stat-tile[data-tone="accent"] { --stat-tile-tone: var(--accent); }
+.ui-stat-tile[data-tone="info"] { --stat-tile-tone: var(--info); }
+.ui-stat-tile:is([data-tone="success"], [data-tone="warning"], [data-tone="error"], [data-tone="muted"], [data-tone="accent"], [data-tone="info"]) {
+  border-color: color-mix(in srgb, var(--stat-tile-tone) 42%, var(--border));
+  background: linear-gradient(170deg,
+    color-mix(in srgb, var(--stat-tile-tone) 14%, var(--surface-soft)),
+    color-mix(in srgb, var(--stat-tile-tone) 9%, var(--surface)) 52%,
+    color-mix(in srgb, var(--stat-tile-tone) 6%, var(--background)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.ui-stat-tile:is([data-tone="success"], [data-tone="warning"], [data-tone="error"], [data-tone="muted"], [data-tone="accent"], [data-tone="info"]):hover {
+  border-color: color-mix(in srgb, var(--stat-tile-tone) 58%, var(--border));
+}
+/* Secondary copy must also remain readable over the tinted surface. */
+.ui-stat-tile:is([data-tone="success"], [data-tone="warning"], [data-tone="error"], [data-tone="muted"], [data-tone="accent"], [data-tone="info"]) :is(.ui-stat-tile__label, .ui-stat-tile__detail, .ui-stat-tile__unit) {
+  color: var(--text);
+}
 .ui-stat-tile[hidden] { display: none; }
 .ui-stat-tile__head {
   display: flex;
@@ -63,6 +85,7 @@
   width: 44px;
   height: 24px;
   margin: 0;
+  margin-left: auto;
   cursor: pointer;
   user-select: none;
 }
