@@ -32,8 +32,9 @@
 .ui-keys-vault-copy { flex: 1 1 auto; min-width: 0; display: grid; gap: .25rem; }
 .ui-keys-vault-head { justify-content: flex-start; flex-wrap: wrap; gap: .5rem; }
 .ui-keys-vault-note { margin: 0; font-size: .85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
-.ui-keys-vault-action { flex: 0 0 auto; align-self: center; max-width: 100%; }
+.ui-keys-vault-action { flex: 0 0 auto; align-self: center; min-width: 0; max-width: 100%; }
 .ui-keys-vault-action .ui-keys-actions { margin-top: 0; }
+.ui-keys-vault-action .ui-button { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .ui-keys-vault-copy { flex-basis: 100%; } }
 .ui-keys-danger-zone { border-top: 1px solid var(--border); padding-top: 1rem; }
 @media (prefers-reduced-motion: reduce) { .ui-key-tile, .ui-key-tile::before { transition: none; } }
