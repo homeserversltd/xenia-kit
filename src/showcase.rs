@@ -523,17 +523,41 @@ pub fn loading_spinner() -> Markup {
 
 /// Render the modal specimens.
 pub fn modal() -> Markup {
-    rendered(vec![Modal {
-        title: "Medium modal".into(),
-        title_id: "ux-modal-demo-title".into(),
-        body: "Regular dialog body.".into(),
-        cancel: "Cancel".into(),
-        confirm: "Confirm".into(),
-        close_label: "Close modal".into(),
-        hidden: true,
-        hx: Hx::default(),
-    }
-    .render()])
+    let id = DialogId::new("ux-dialog-form-rhythm").expect("static dialog id");
+    let form = Form::render_dialog("ux-dialog-form-rhythm-form", html! {
+            (Select {
+                label: "List".into(),
+                options: vec!["Allowed websites".into(), "Blocked websites".into()],
+                ..Select::default()
+            })
+            div class="ui-inline-add-row" {
+                (Input {
+                    label: Some("Website".into()),
+                    placeholder: Some("example.com".into()),
+                    ..Input::default()
+                })
+                (Button { button_type: true, size: Some(Size::Medium), ..Button::new("Add") })
+            }
+            p { "Example only. Nothing is sent or saved." }
+    });
+    rendered(vec![
+        Modal {
+            title: "Medium modal".into(),
+            title_id: "ux-modal-demo-title".into(),
+            body: "Regular dialog body.".into(),
+            cancel: "Cancel".into(),
+            confirm: "Confirm".into(),
+            close_label: "Close modal".into(),
+            hidden: true,
+            hx: Hx::default(),
+        }.render(),
+        Button {
+            crown_dialog_open: Some(id.clone()),
+            tone: Some(ButtonTone::Secondary),
+            ..Button::new("Open form rhythm dialog")
+        }.render(),
+        Dialog::new(id, "Form rhythm", DialogSize::Medium, form).render(),
+    ])
 }
 
 /// Render the plus-button specimens.

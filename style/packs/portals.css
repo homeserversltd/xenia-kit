@@ -318,9 +318,13 @@
   padding: 24px;
 }
 
+dialog.crown-dialog .portal-form { padding: 0; }
+
 .form-group {
   margin-bottom: 20px;
 }
+
+dialog.crown-dialog [data-dialog-form-fields] .form-group { margin-bottom: 0; }
 
 .form-group label {
   display: block;
@@ -329,6 +333,8 @@
   color: var(--text);
   font-size: 0.9rem;
 }
+
+dialog.crown-dialog [data-dialog-form-fields] .form-group label:is(.ui-input-label, .ui-select-label) { margin-bottom: 0; }
 
 .form-group input,
 .form-group select {
@@ -377,6 +383,8 @@
   padding-top: 20px;
   border-top: 1px solid var(--border);
 }
+
+dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding-top: 1rem; }
 
 .cancel-button {
   padding: 10px 20px;

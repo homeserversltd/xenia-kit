@@ -170,6 +170,8 @@
 .crown-dialog__close {
   min-width: 2rem;
   min-height: 2rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
   display: inline-grid;
   place-items: center;
   padding: 0;
@@ -442,15 +444,46 @@ dialog.crown-dialog [data-dialog-form-fields] .form-group {
 }
 dialog.crown-dialog [data-dialog-form-fields] .form-group label { margin-bottom: 0; }
 
-dialog.crown-dialog label.ui-input-label:has(> .ui-input, > .ui-select):not(.ui-inline-control-row .ui-input-label) {
+dialog.crown-dialog .crown-dialog__body > p { margin: 0; }
+dialog.crown-dialog .crown-dialog__body:has(> p):not(:has(> form > [data-dialog-form-fields])) {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+/* The mixed-field grid above owns its scrollable fields and footer. */
+dialog.crown-dialog form:not(:has(> [data-dialog-form-fields])) {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  min-width: 0;
+}
+dialog.crown-dialog form:not(:has(> [data-dialog-form-fields])) > button:not(.ui-button--full-width) { align-self: flex-start; }
+dialog.crown-dialog form:not(:has(> [data-dialog-form-fields])) > p { margin: 0; }
+
+dialog.crown-dialog label:is(.ui-input-label, .ui-select-label):has(> .ui-input, > .ui-select):not(.ui-inline-control-row *) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.375rem;
 }
-dialog.crown-dialog label.ui-input-label:has(> .ui-input, > .ui-select):not(.ui-inline-control-row .ui-input-label) > :is(.ui-input:not(.ui-input--compact), .ui-select) {
+dialog.crown-dialog label:is(.ui-input-label, .ui-select-label):has(> .ui-input, > .ui-select):not(.ui-inline-control-row *) > :is(.ui-input:not(.ui-input--compact), .ui-select) {
   align-self: stretch;
 }
+
+/* Plain divs holding adjacent labels do not have a form's stack gap. */
+dialog.crown-dialog div:not([data-dialog-form-fields]):not(.ui-inline-control-row) > label:is(.ui-input-label, .ui-select-label) + label:is(.ui-input-label, .ui-select-label) {
+  margin-block-start: .75rem;
+}
+
+.ui-inline-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+}
+.ui-inline-add-row > .ui-input-label { flex: 1 1 12rem; min-width: 0; }
+.ui-inline-add-row > button { flex: 0 0 auto; }
 
 /* Rounded fields in dialogs and cards keep their own control decorations. */
 :is(dialog.crown-dialog, .ui-card) input.ui-input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="time"], :not([type])),
