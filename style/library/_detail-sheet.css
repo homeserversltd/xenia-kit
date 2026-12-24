@@ -44,6 +44,7 @@
 .ui-drive-overview__meter::-moz-meter-bar { height: 10px; border-radius: 5px; background: var(--accent); }
 .ui-drive-overview__space { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-secondary); overflow-wrap: anywhere; }
 .ui-explained-actions { margin-top: 12px; }
+.ui-explained-actions:not(:has(.ui-explained-action:not([hidden]))) { display: none; }
 .ui-explained-actions__heading { margin: 0 0 7px; font-size: 12px; font-weight: 600; text-transform : uppercase; letter-spacing: .06em; color: var(--text-secondary); }
 .ui-explained-actions__list { display: grid; gap: 8px; }
 .ui-explained-action { padding: 10px 12px; }

@@ -2,7 +2,7 @@
 use maud::{html, Markup, Render};
 use crate::composite::{BubbleCard, DrillDown, DrillDownSeats, DrillDownView, DrillDownViewSeats};
 use crate::fragment::{seat, DataSeat};
-use crate::ux::{Button, ButtonTone, Dialog, DialogId, DialogSeats, DialogSize, Form, Hx, Input, Tone};
+use crate::ux::{Badge, Button, ButtonTone, Dialog, DialogId, DialogSeats, DialogSize, Form, Hx, Input, Size, Tone};
 
 #[derive(Clone, Debug, Default)]
 pub enum KeyEntryState { Set, #[default] Unset, Unavailable }
@@ -156,10 +156,18 @@ fn vault_auto_unlock_card(section: &VaultAutoUnlockSection) -> Markup {
         VaultAutoUnlockState::Unmounted | VaultAutoUnlockState::Unavailable => None,
     };
     BubbleCard {
-        title: "Vault Auto-Unlock on Boot".into(), badge: Some(label.into()), badge_tone: Some(tone),
         seats: section.seats.clone(), body: html! {
-            p { (section.note.as_deref().unwrap_or(default_note)) }
-            @if let Some(action) = action { (action) }
+            div class="ui-keys-vault-row" {
+                div class="ui-keys-vault-copy" {
+                    header class="ui-bubble-card__head ui-keys-vault-head" {
+                        strong class="ui-bubble-card__title" { "Vault Auto-Unlock on Boot" }
+                        (Badge { text: label.into(), tone: Some(tone), pill: true,
+                            size: Some(Size::Small), outline: true, ..Badge::default() })
+                    }
+                    p class="ui-keys-vault-note" { (section.note.as_deref().unwrap_or(default_note)) }
+                }
+                @if let Some(action) = action { div class="ui-keys-vault-action" { (action) } }
+            }
         }, ..BubbleCard::default()
     }.render()
 }
