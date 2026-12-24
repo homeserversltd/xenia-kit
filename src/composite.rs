@@ -1322,6 +1322,14 @@ pub struct ManagedRowSeats {
     pub action: Vec<DataSeat>,
 }
 
+/// An inline provenance or companion link rendered inside a managed row's source line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ManagedRowLink {
+    pub label: String,
+    pub href: String,
+    pub new_tab: bool,
+}
+
 /// A list item with a name, an optional source, and one action.
 /// Render it on its own inside a template to bind its parts after cloning.
 #[derive(Clone)]
@@ -1329,6 +1337,7 @@ pub struct ManagedRow {
     pub name: String,
     /// A source seat keeps the source element present even with no initial text.
     pub source: Option<String>,
+    pub source_links: Vec<ManagedRowLink>,
     pub action: Button,
     pub seats: ManagedRowSeats,
 }
@@ -1340,8 +1349,18 @@ impl Render for ManagedRow {
                 li class="ui-managed-row" {
                     span class="ui-managed-row__meta" {
                         (seat(html! { strong class="ui-managed-row__name" { (&self.name) } }, &self.seats.name))
-                        @if self.source.is_some() || !self.seats.source.is_empty() {
-                            (seat(html! { small class="ui-managed-row__source" { (self.source.as_deref().unwrap_or("")) } }, &self.seats.source))
+                        @if self.source.is_some() || !self.source_links.is_empty() || !self.seats.source.is_empty() {
+                            (seat(html! {
+                                small class="ui-managed-row__source" {
+                                    @if let Some(source) = &self.source { (source) }
+                                    @for (index, link) in self.source_links.iter().enumerate() {
+                                        @if self.source.as_ref().is_some_and(|source| !source.is_empty()) || index > 0 { " · " }
+                                        a class="ui-managed-row__link" href=(&link.href)
+                                            target=[link.new_tab.then_some("_blank")]
+                                            rel=[link.new_tab.then_some("noopener noreferrer")] { (&link.label) }
+                                    }
+                                }
+                            }, &self.seats.source))
                         }
                     }
                     (seat(self.action.render(), &self.seats.action))
@@ -1349,6 +1368,21 @@ impl Render for ManagedRow {
             },
             &self.seats.row,
         )
+    }
+}
+
+/// Quiet helper note or footer line inside a modal card (trust hint, pipeline pointer).
+#[derive(Clone, Default)]
+pub struct CardNote {
+    pub body: Markup,
+    pub footer: bool,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for CardNote {
+    fn render(&self) -> Markup {
+        let class = if self.footer { "ui-card-note ui-card-note--footer" } else { "ui-card-note" };
+        seat(html! { p class=(class) { (&self.body) } }, &self.seats)
     }
 }
 

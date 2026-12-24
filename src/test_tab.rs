@@ -4,7 +4,7 @@
 use crate::{html, Markup, Fragment, Render, layout::*, status::*, motion::*, composite::{Guide, GuideLine, Exhibit, DetailFact, DetailGroup, DetailStatus, DetailSheet, MarkTone, StatusMark, NotificationTile, NotificationTiles, NoticeTone}, ux::{Badge, Button, ButtonTone, Toggle, Size, IconButton, Icon, Shape, LoadingSpinner, ToastKind, VisibleToast, Input}};
 use crate::composite::{
     BubbleCard, CollapsibleBubble, DangerCallout, DetailDanger, DrillDown, DrillDownRow, DrillDownRowSeats, InlineControlRow,
-    DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRows,
+    DrillDownSeats, DrillDownView, DrillDownViewSeats, HeadlessDisconnect, ManagedRow, ManagedRowLink, ManagedRows, CardNote,
     PaneFrame, PaneTone, StatTile, SubTab, SubTabs, Switch, StepItem, StepState, StepStrip,
     DriveChiplet, DriveChipletUsage, DriveStatusSummary, DriveOverviewCard,
     ExplainedActionList, ExplainedActionRow,
@@ -103,11 +103,15 @@ fn tabbed_manage_dialog_specimen() -> Markup {
     };
     let managed = ManagedRows {
         label: "Additional tabs on this HomeServer".into(),
-        rows: [("Test", "Installed repo"), ("testing", "Running service")]
+        rows: [("Test", "Built from main · 2d ago"), ("testing", "Running service")]
             .into_iter()
             .map(|(name, source)| ManagedRow {
                 name: name.into(),
                 source: Some(source.into()),
+                source_links: if name == "Test" { vec![
+                    ManagedRowLink { label: "View code".into(), href: "https://git.home.arpa/you/cartridge-test".into(), new_tab: true },
+                    ManagedRowLink { label: "View build".into(), href: "https://ci.home.arpa/".into(), new_tab: true },
+                ] } else { vec![] },
                 action: Button {
                     aria_label: Some(format!("Remove {name}")),
                     size: Some(Size::Small),
@@ -148,9 +152,10 @@ fn tabbed_manage_dialog_specimen() -> Markup {
                 kind: Some("url".into()),
                 ..Input::default()
             })
+            (CardNote { body: html! { "Only install a repository you trust." }, ..CardNote::default() })
             (ActionRow::new(
                 sample_action("Check", ButtonTone::Secondary),
-                sample_action("Add", ButtonTone::Primary),
+                sample_action("Install tab", ButtonTone::Primary),
             ))
             (CollapsibleBubble {
                 title: "Need to build one?".into(),
@@ -165,6 +170,11 @@ fn tabbed_manage_dialog_specimen() -> Markup {
                     (sample_action("Copy", ButtonTone::Secondary))
                 },
                 ..CollapsibleBubble::default()
+            })
+            (CardNote {
+                body: html! { "Find code on " a href="https://git.home.arpa/" { "Git" } " and builds on " a href="https://ci.home.arpa/" { "CI" } "." },
+                footer: true,
+                ..CardNote::default()
             })
         }),
         ..Card::default()
@@ -184,7 +194,7 @@ fn tabbed_manage_dialog_specimen() -> Markup {
                 placeholder: Some("http://home.arpa:8096/web/".into()),
                 ..Input::default()
             })
-            (sample_action("Add", ButtonTone::Primary))
+            (sample_action("Add web app", ButtonTone::Primary))
         }),
         ..Card::default()
     };

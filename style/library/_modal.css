@@ -564,6 +564,44 @@ dialog.crown-dialog div:not([data-dialog-form-fields]):not(.ui-inline-control-ro
   color: var(--text-secondary);
 }
 
+.ui-managed-row__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ui-managed-row__link:is(:hover, :focus-visible) {
+  color: var(--text);
+  text-decoration-thickness: 2px;
+}
+
+.ui-card-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.ui-card-note a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ui-card-note a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+.ui-card-note--footer {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Card-body paragraph spacing must not override note spacing. */
+.ui-card__body > p.ui-card-note { margin: 0.45rem 0 0; }
+.ui-card__body > p.ui-card-note--footer { margin-top: 0.85rem; }
+
 .ui-stacked-cards {
   display: flex;
   flex-direction: column;
