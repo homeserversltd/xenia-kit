@@ -441,9 +441,27 @@ fn table() -> Markup {
         unsortable_columns: vec![0, 1, 2],
         ..Table::default()
     };
+    let scroll_grid = Table {
+        headers: ["Date", "Backup", "Status", "Size"].map(str::to_owned).to_vec(),
+        rows: (1..=10)
+            .map(|day| vec![
+                Cell::Text(format!("December {day}")),
+                Cell::Text("Daily backup".into()),
+                Cell::Text("Complete".into()),
+                Cell::Text("1 GB".into()),
+            ])
+            .collect(),
+        ruled: true,
+        stack_grid: true,
+        scroll_y: true,
+        region_label: Some("Backup history example".into()),
+        unsortable_columns: vec![0, 1, 2, 3],
+        ..Table::default()
+    };
     html! {
         (item("Service Table", showcase::table()))
         (item("Ruled stack-list table", stack_list.render()))
+        (item("Scrollable ruled stack-grid table", scroll_grid.render()))
     }
 }
 

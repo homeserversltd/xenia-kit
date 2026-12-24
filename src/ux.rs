@@ -768,6 +768,8 @@ pub struct Table {
     pub rows: Vec<Vec<Cell>>,
     pub ruled: bool,
     pub stack_list: bool,
+    pub stack_grid: bool,
+    pub scroll_y: bool,
     pub region_label: Option<String>,
     /// Zero-based columns that should render plain headers instead of sort buttons.
     pub unsortable_columns: Vec<usize>,
@@ -776,11 +778,12 @@ pub struct Table {
     pub hx: Hx,
     pub seats: Vec<crate::fragment::DataSeat>,
     pub thead_seats: Vec<DataSeat>,
+    pub tbody_seats: Vec<DataSeat>,
 }
 renderer!(Table, s, {
     let sortable = (0..s.headers.len()).any(|idx| !s.unsortable_columns.contains(&idx));
     let mut wrapper_class = String::from("ui-table-container");
-    if s.ruled || s.stack_list {
+    if s.ruled || s.stack_list || s.stack_grid || s.scroll_y {
         wrapper_class.push_str(" ui-table");
     }
     if s.ruled {
@@ -788,6 +791,12 @@ renderer!(Table, s, {
     }
     if s.stack_list {
         wrapper_class.push_str(" ui-table--stack-list");
+    }
+    if s.stack_grid {
+        wrapper_class.push_str(" ui-table--stack-grid");
+    }
+    if s.scroll_y {
+        wrapper_class.push_str(" ui-table--scroll-y");
     }
     crate::fragment::seat(html! {
         div class=(wrapper_class) role=[s.region_label.as_ref().map(|_| "region")]
@@ -813,15 +822,15 @@ renderer!(Table, s, {
                         }
                     }
                 } }, &s.thead_seats))
-                tbody {
+                (seat(html! { tbody {
                     @for row in &s.rows {
                         tr {
                             @for (idx, cell) in row.iter().enumerate() {
-                                td data-label=[if s.stack_list { s.headers.get(idx) } else { None }] { (cell) }
+                                td data-label=[if s.stack_list || s.stack_grid { s.headers.get(idx) } else { None }] { (cell) }
                             }
                         }
                     }
-                }
+                } }, &s.tbody_seats))
             }
         }
     }, &s.seats)

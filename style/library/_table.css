@@ -77,3 +77,9 @@ th[aria-sort="descending"] .ui-table__sort-indicator::after {
 }
 [data-theme="light"] .ui-table th[aria-sort="ascending"],
 [data-theme="light"] .ui-table th[aria-sort="descending"] { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 55%, var(--text)); }
+
+.ui-table--scroll-y { min-width: 0; max-width: 100%; min-height: 12rem; max-height: min(24rem, 42svh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.ui-table--scroll-y[role="region"] { overflow-x: hidden; }
+.ui-table--scroll-y table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.ui-table--scroll-y thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+.ui-table--scroll-y thead th[aria-sort] { background: var(--surface); }
