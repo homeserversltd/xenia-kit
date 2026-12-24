@@ -100,7 +100,10 @@
     if (save) save.disabled = !ready;
     const summary = dialog.querySelector('[data-schedule-summary]');
     const label = ready ? format(build(values)) : 'Choose a time.';
-    if (summary && summary.textContent !== label) summary.textContent = label;
+    if (summary) {
+      summary.hidden = ready && preset === 'hourly';
+      if (summary.textContent !== label) summary.textContent = label;
+    }
   }
 
   document.addEventListener('click', event => {
