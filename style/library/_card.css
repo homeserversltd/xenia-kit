@@ -86,6 +86,9 @@
 }
 
 .ui-card__body { padding: 1.25rem; flex: 1; color: var(--text); }
+.ui-card__body > p { margin: 0; }
+.ui-card__body > p + *,
+.ui-card__body > * + p { margin-top: 0.5rem; }
 .ui-card__footer {
   padding: 1rem 1.25rem;
   border-top: 1px solid var(--border);

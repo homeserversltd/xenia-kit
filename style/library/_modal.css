@@ -392,6 +392,15 @@ dialog.crown-dialog[data-size="full"] { width: calc(100vw - 2rem); height: calc(
 .crown-dialog__close { position: static; grid-column: 2; grid-row: 1; align-self: start; justify-self: end; margin-inline-start: .75rem; margin-block-end: .75rem; }
 .crown-dialog__body { grid-column: 1 / -1; grid-row: 2; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
 .crown-dialog__actions { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: flex-end; gap: .75rem; padding-top: 1rem; }
+dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding-top: 1rem; }
+.crown-dialog__body > p { margin: 0; }
+.crown-dialog__body > p + *,
+.crown-dialog__body > * + p { margin-top: 0.5rem; }
+dialog.crown-dialog form,
+dialog.crown-dialog .portal-form { padding: 0; }
+dialog.crown-dialog .ui-card__header { padding: 0.65rem 0.9rem; }
+dialog.crown-dialog .ui-card__body { padding: 0.85rem 0.95rem; }
+dialog.crown-dialog .ui-card__footer { padding: 0.65rem 0.9rem; }
 .ui-action-row { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: .75rem; }
 body.crown-dialog-open { overflow: hidden; }
 @media (max-width: 640px) {
@@ -425,6 +434,13 @@ body.crown-dialog-open { overflow: hidden; }
 
 .crown-dialog__body [data-dialog-form-fields] > p { margin: 0; }
 .crown-dialog__body [data-dialog-form-fields] > [role="status"]:empty { display: none; }
+dialog.crown-dialog [data-dialog-form-fields] .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 0;
+}
+dialog.crown-dialog [data-dialog-form-fields] .form-group label { margin-bottom: 0; }
 
 dialog.crown-dialog label.ui-input-label:has(> .ui-input, > .ui-select):not(.ui-inline-control-row .ui-input-label) {
   display: flex;

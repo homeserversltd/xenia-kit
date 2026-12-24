@@ -60,6 +60,7 @@
   gap: var(--theme-spacing-sm, 8px);
   min-width: 0;
 }
+.ui-pane-frame__body > p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-pane-frame { transition: none; }
