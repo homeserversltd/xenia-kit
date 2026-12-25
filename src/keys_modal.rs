@@ -115,7 +115,7 @@ fn detail(entry: &KeyEntry) -> Markup {
             }
         }, ..Form::default() };
     // Callers must only supply a delete action for user-managed, deletable keys.
-    let delete_form = entry.delete.as_ref().filter(|_| matches!(entry.form_kind, KeyFormKind::SecretValue { .. })).map(|delete| {
+    let delete_form = entry.delete.as_ref().filter(|_| matches!(entry.form_kind, KeyFormKind::SecretValue { .. } | KeyFormKind::Credentials { .. })).map(|delete| {
         let mut hx = delete.hx.clone().unwrap_or_default();
         let confirm = delete.confirm.clone().or_else(|| hx.confirm.clone()).unwrap_or_else(|| "Delete this key?".into());
         if hx.confirm.is_none() { hx.confirm = Some(confirm.clone()); }

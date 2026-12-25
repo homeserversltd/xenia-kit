@@ -307,6 +307,11 @@ fn your_keys_specimen() -> Markup {
         username_name: "username".into(), password_name: "password".into(), username_label: "New Username".into(),
         password_label: "New Password".into(), verify_label: "Verify New Password".into(),
     });
+    let mut recipya = entry("recipya", "Recipya", KeyEntryState::Set, KeyFormKind::Credentials {
+        username_name: "email".into(), password_name: "value".into(), username_label: "Email".into(),
+        password_label: "New Password".into(), verify_label: "Verify New Password".into(),
+    });
+    recipya.delete = Some(KeyDeleteAction { label: "Delete".into(), confirm: Some("Delete the saved Recipya login?".into()), ..KeyDeleteAction::default() });
     let admin = entry("admin", "Admin Password", KeyEntryState::Set, KeyFormKind::PasswordChange {
         old_name: "current".into(), new_name: "new".into(), old_label: "Current Password".into(),
         new_label: "New Password".into(), verify_label: "Verify New Password".into(),
@@ -319,7 +324,7 @@ fn your_keys_specimen() -> Markup {
     });
     let modal = YourKeysModal::new(id.clone(), YourKeysBody {
         blurb: "Keep the keys your services need here. Values are never shown back to you.".into(),
-        entries: vec![pia, admin, forgejo, backup], add_entry: Some(add),
+        entries: vec![pia, admin, forgejo, recipya, backup], add_entry: Some(add),
         vault_auto_unlock: Some(VaultAutoUnlockSection {
             state: VaultAutoUnlockState::Enabled,
             note: Some("Example only; nothing is sent or saved.".into()),
