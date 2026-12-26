@@ -2517,7 +2517,7 @@ impl Render for UpdateModeDelta {
                             (Badge { text: "Recommended".into(), tone: Some(BadgeTone::Success), pill: true, outline: true, ..Badge::default() })
                         }
                         ul class="ui-update-mode-delta__list" {
-                            li { "Core updates follow the signed Fire Seal, a tested set of releases." }
+                            li { "Core updates follow a verified, tested set of releases." }
                             li { "Failed updates roll back automatically." }
                             li { "External packages wait 7 days after release." }
                         }
