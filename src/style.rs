@@ -267,6 +267,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_drive-chiplet.css"),
     },
     Sheet {
+        path: "library/_backup-topology.css",
+        css: include_str!("../style/library/_backup-topology.css"),
+    },
+    Sheet {
         path: "library/_notification-tile.css",
         css: include_str!("../style/library/_notification-tile.css"),
     },
