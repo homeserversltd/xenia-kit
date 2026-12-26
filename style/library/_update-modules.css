@@ -82,10 +82,9 @@
 
 .ui-update-module-bubble__head {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .ui-update-module-bubble__repo {
@@ -97,8 +96,12 @@
   border: 1px solid var(--border);
   background: var(--surface-soft);
   color: var(--text-muted, var(--text));
+  min-inline-size: 0;
+  max-inline-size: 55%;
+  flex: 0 0 auto;
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ui-update-module-bubble .ui-update-module-bubble__title {
@@ -106,6 +109,7 @@
   color: var(--text);
   font-size: 1rem;
   font-weight: 650;
+  min-inline-size: 0;
   overflow-wrap: anywhere;
   transition: color .24s ease;
 }

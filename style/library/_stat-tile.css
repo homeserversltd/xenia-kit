@@ -111,6 +111,7 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.ui-stat-tile__value { white-space: nowrap; }
 .ui-stat-tile[data-state="warning"] .ui-stat-tile__reading { color: color-mix(in srgb, var(--warning) 30%, var(--text)); }
 .ui-stat-tile__meter {
   -webkit-appearance: none;
@@ -158,9 +159,7 @@
   font-size: 12px;
   font-weight: 400;
 }
-.ui-stat-tile--raised .ui-stat-tile__value { white-space: nowrap; }
 .ui-stat-tile--raised .ui-stat-tile__unit {
-  margin-left: 4px;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 400;

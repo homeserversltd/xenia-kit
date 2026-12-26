@@ -436,7 +436,7 @@ impl Render for StatTile {
                 }
                 @if self.unit.is_some() || !self.seats.unit.is_empty() {
                     span class="ui-stat-tile__value" {
-                        @if let Some(reading) = &reading { (reading) }
+                        @if let Some(reading) = &reading { (reading) " " }
                         (seat(html! {span class="ui-stat-tile__unit" { (self.unit.as_deref().unwrap_or("")) }}, &self.seats.unit))
                     }
                 } @else {
@@ -2033,13 +2033,16 @@ impl Render for UpdateCard {
                     (seat(html! { p class="ui-update-card__sentence" { (self.sentence.as_deref().unwrap_or("")) } }, &self.seats.sentence))
                 }
                 @if let Some(diff) = &self.diff {
-                    (seat(html! { pre class="ui-update-card__diff" {
-                        @for (index, line) in diff.lines().enumerate() {
-                            @if index > 0 { "\n" }
-                            @let kind = if line.starts_with("+++") || line.starts_with("---") { "context" } else if line.starts_with('+') { "added" } else if line.starts_with('-') { "removed" } else { "context" };
-                            span class=(format!("ui-update-card__line ui-update-card__line--{kind}")) { (line) }
-                        }
-                    } }, &self.seats.diff))
+                    details class="ui-update-card__diff-disclosure" {
+                        summary class="ui-update-card__diff-summary" { "View technical diff" }
+                        (seat(html! { pre class="ui-update-card__diff" {
+                            @for (index, line) in diff.lines().enumerate() {
+                                @if index > 0 { "\n" }
+                                @let kind = if line.starts_with("+++") || line.starts_with("---") { "context" } else if line.starts_with('+') { "added" } else if line.starts_with('-') { "removed" } else { "context" };
+                                span class=(format!("ui-update-card__line ui-update-card__line--{kind}")) { (line) }
+                            }
+                        } }, &self.seats.diff))
+                    }
                 } @else { p class="ui-update-card__diff-missing" { "Diff unavailable" } }
                 div class="ui-update-card__actions" {
                     @if self.silenced { (update_action("Unsilence", "unsilence", false)) }
@@ -2410,7 +2413,7 @@ impl Render for UpdateModuleBubble {
                 div class="ui-update-module-bubble__head" {
                     h4 class="ui-update-module-bubble__title" { (&self.title) }
                     @if let Some(repo) = &self.repo {
-                        code class="ui-update-module-bubble__repo" { (repo) }
+                        code class="ui-update-module-bubble__repo" title=(repo) { (repo) }
                     }
                 }
                 @if let Some(summary) = &self.summary {

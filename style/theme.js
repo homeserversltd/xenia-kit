@@ -89,7 +89,7 @@
     applyThemeStyles(themeToCss(theme));
     saveHeaderState();
     if (themeButton) {
-      const label = headerState.theme;
+      const label = headerState.theme.replace(/(^|\s)(\S)/g, (_, space, first) => space + first.toUpperCase());
       const span = themeButton.querySelector('span:not(.ui-button__icon)');
       if (span) {
         span.textContent = label;
