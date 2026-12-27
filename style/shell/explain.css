@@ -34,7 +34,7 @@ button[data-explain-dot] {
   padding: .5em;
   border: 0;
   background: transparent;
-  color: var(--secondary);
+  color: var(--text);
   font: inherit;
   font-weight: normal;
   cursor: help;
