@@ -115,11 +115,28 @@
   }
   themeButton?.addEventListener('click', cycleTheme);
 
+  function readEmbeddedThemeCatalog() {
+    const script = document.querySelector('script[type="application/json"][data-theme-catalog]');
+    if (!script) return null;
+    try {
+      const catalog = JSON.parse(script.textContent);
+      const entries = catalog?.themes;
+      if (entries && typeof entries === 'object' && !Array.isArray(entries) &&
+          Object.keys(entries).includes(catalog.default)) return catalog;
+    } catch (_) {
+      // Malformed embedded data is equivalent to no embedded catalog.
+    }
+    return null;
+  }
+
   async function loadThemeCatalog() {
     try {
-      const response = await fetch('/api/themes');
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const catalog = await response.json();
+      let catalog = readEmbeddedThemeCatalog();
+      if (!catalog) {
+        const response = await fetch('/api/themes');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        catalog = await response.json();
+      }
       if (!catalog.themes || Object.keys(catalog.themes).length === 0) throw new Error('empty theme catalog');
       themeCatalog = catalog;
       themes = Object.keys(catalog.themes);
