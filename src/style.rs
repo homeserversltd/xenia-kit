@@ -327,6 +327,8 @@ pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js
 pub const TABLE_SORT_SCRIPT: &str = include_str!("../style/table-sort.js");
 /// Shared typed-text guard for the host's backdrop dismissal path.
 pub const MODAL_DISMISS_SCRIPT: &str = include_str!("../style/modal-dismiss.js");
+/// Shared notification engine for the document's `ux::ToastStack`.
+pub const TOAST_SCRIPT: &str = include_str!("../style/toast.js");
 /// Delegated navigation for drilldowns seated with `data-ui-drilldown`.
 /// The first direct view is the overview; `window.CrownDrilldown.reset(root)`
 /// returns to it and clears that root's history.

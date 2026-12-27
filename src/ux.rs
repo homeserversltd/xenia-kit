@@ -196,6 +196,9 @@ impl ToastKind {
 #[derive(Clone, Copy, Debug)]
 pub struct ToastTimeout(u64);
 impl ToastTimeout {
+    // Keep Toast's public Option field: None still means the default lifetime.
+    const PERSISTENT: Self = Self(0);
+
     pub fn new(milliseconds: u64) -> Result<Self, String> {
         if !(1..=2_147_483_647).contains(&milliseconds) {
             return Err("toast timeout must be between 1 and 2147483647 milliseconds".into());
@@ -203,6 +206,7 @@ impl ToastTimeout {
         Ok(Self(milliseconds))
     }
 
+    /// Returns zero only for the timeout of a persistent request.
     pub fn milliseconds(self) -> u64 {
         self.0
     }
@@ -226,15 +230,23 @@ impl Toast {
         self.timeout = Some(timeout);
         self
     }
+
+    /// Build an out-of-band toast request with no automatic dismissal.
+    pub fn persistent(kind: ToastKind, message: impl Into<String>) -> Self {
+        Self::new(kind, message).with_timeout(ToastTimeout::PERSISTENT)
+    }
 }
 impl Render for Toast {
     fn render(&self) -> Markup {
         if self.message.is_empty() {
             return html! {};
         }
+        let milliseconds = self.timeout.map(ToastTimeout::milliseconds);
         html! {
             div hx-swap-oob="beforeend:[data-coronatio-toast-stack]" {
-                span hidden data-coronatio-toast-request data-toast-kind=(self.kind.name()) data-toast-timeout-ms=[self.timeout.map(ToastTimeout::milliseconds)] {
+                span hidden data-coronatio-toast-request data-toast-kind=(self.kind.name())
+                    data-toast-timeout-ms=[milliseconds.filter(|ms| *ms != 0)]
+                    data-toast-persistent=[(milliseconds == Some(0)).then_some("")] {
                     (&self.message)
                 }
             }
@@ -1822,6 +1834,23 @@ fn render_skeleton_child(child: &SkeletonChild, guest_id: &str) -> Markup {
     }
 }
 
+/// The document's toast stack and templates, driven by `style::TOAST_SCRIPT`.
+pub struct ToastStack;
+
+impl Render for ToastStack {
+    fn render(&self) -> Markup {
+        html! {
+            div class="toast-container" popover="manual" data-coronatio-toast-stack
+                aria-live="polite" aria-atomic="false" {}
+            @for kind in [ToastKind::Info, ToastKind::Success, ToastKind::Warning, ToastKind::Error] {
+                template data-coronatio-toast-template=(kind.name()) {
+                    (VisibleToast { kind, message: String::new() })
+                }
+            }
+        }
+    }
+}
+
 /// A visible notification element, distinct from a toast request.
 #[derive(Clone, Debug)]
 pub struct VisibleToast {
@@ -1836,14 +1865,15 @@ impl VisibleToast {
     }
 
     fn render_with_marker(&self, host_managed: bool) -> Markup {
-        let (kind, icon) = match self.kind {
-            ToastKind::Info => ("info", "ℹ️"),
-            ToastKind::Success => ("success", "✅"),
-            ToastKind::Warning => ("warning", "⚠️"),
-            ToastKind::Error => ("error", "❌"),
+        let (role, icon) = match self.kind {
+            ToastKind::Info => ("status", "ℹ️"),
+            ToastKind::Success => ("status", "✅"),
+            ToastKind::Warning => ("alert", "⚠️"),
+            ToastKind::Error => ("alert", "❌"),
         };
         html! {
-            div class=(format!("toast {kind}")) data-coronatio-toast=[host_managed.then_some("")] role="alert" {
+            div class=(format!("toast {}", self.kind.name())) data-coronatio-toast=[host_managed.then_some("")]
+                tabindex=[host_managed.then_some("0")] role=(role) {
                 span class="toast-icon" aria-hidden="true" { (icon) }
                 span class="toast-message" { (&self.message) }
             }

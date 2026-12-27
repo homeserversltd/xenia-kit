@@ -18,6 +18,52 @@ use crate::ux::{
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
 
+fn toast_specimen() -> Markup {
+    let variants = [
+        ("Info", ToastKind::Info, ToastSpawnKind::Info, "Checking for updates"),
+        ("Success", ToastKind::Success, ToastSpawnKind::Success, "Settings saved"),
+        ("Warning", ToastKind::Warning, ToastSpawnKind::Warning, "Storage is nearly full"),
+        ("Error", ToastKind::Error, ToastSpawnKind::Error, "Could not save settings"),
+    ];
+    let dialog = DialogId::new("test-toast-dialog").expect("static toast specimen dialog id");
+    let spawn = |label: &str, message: &str, kind| ToastSpawn {
+        label: label.into(),
+        message: message.into(),
+        kind,
+    };
+    let persistent = Button {
+        button_type: true,
+        tone: Some(ButtonTone::Secondary),
+        seats: [
+            ("data-coronatio-toast-spawn", None),
+            ("data-toast-variant", Some("info")),
+            ("data-toast-message", Some("Dismiss this toast when you are ready")),
+            ("data-toast-persistent", None),
+        ].into_iter().map(|(name, value)| {
+            DataSeat::new(name, value.map(str::to_owned)).expect("static toast spawn seat")
+        }).collect(),
+        ..Button::new("Persistent")
+    };
+    // The face supplies its single ToastStack and its regular dialog opener.
+    html! {
+        div class="ui-exhibit__variants" data-catalog-specimen="anatomy" {
+            @for (_, kind, _, message) in variants {
+                (VisibleToast { kind, message: message.into() }.render_inert())
+            }
+        }
+        div class="ui-exhibit__variants" {
+            @for (label, _, kind, message) in variants {
+                (spawn(label, message, kind))
+            }
+            (spawn("Repeat (×N)", "Checking for updates", ToastSpawnKind::Stack))
+            (persistent)
+            (Button { crown_dialog_open: Some(dialog.clone()), tone: Some(ButtonTone::Secondary), ..Button::new("Open dialog") })
+        }
+        (Dialog::new(dialog, "Toast over a dialog", DialogSize::Small,
+            spawn("Show toast above dialog", "This toast is above the dialog", ToastSpawnKind::Success).render()))
+    }
+}
+
 fn actions() -> Markup {
     let rows = [[("Start","Start service"),("Stop","Stop service"),("Restart","Restart service")],[("Enable","Enable service at boot"),("Disable","Disable service at boot"),("Status","Check service status")]].into_iter().map(|row| row.into_iter().map(|(label,title)| ServiceAction { label:label.into(), title:title.into(), action:None }).collect()).collect();
     ServiceActions { rows, gate:None, services_json:None }.render()
@@ -708,13 +754,9 @@ pub fn test_tab() -> Markup {
                 "In the top bar, pressing an indicator opens its details. These examples only show the four states.".into(),
             ],
         })
-        (Exhibit{name:"Toast".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
-            (VisibleToast{kind:ToastKind::Success,message:"Successfully uploaded 2 file(s)".into()}.render_inert())
-            (VisibleToast{kind:ToastKind::Warning,message:"Uploaded 2 file(s), 1 failed".into()}.render_inert())
-        }},words:vec![
-            "A toast is a short message that appears near the top of the page after something happens. It stays a few seconds, longer while the pointer rests on it, and then goes away. The ones shown here stay put.".into(),
-            "Its colour is a hint: green for good news, orange for a warning, red for a failure. After an upload that worked you get one saying how many files went up.".into(),
-            "You will meet it on the Upload tab, and in Admin Mode on tabs such as DNS and DHCP.".into(),
+        (Exhibit{name:"Toast".into(),admin:false,piece:toast_specimen(),words:vec![
+            "Try a toast to see how it appears below the top bar. Hover over it or focus it to pause the timer. Click it or press Enter, Space, or Escape while focused to dismiss it.".into(),
+            "Press Repeat several times to count the same message without stacking copies. Persistent stays until you dismiss it. Open the dialog to try a toast above it.".into(),
         ]})
         (Exhibit{name:"Loading spinner".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
             @for (size,label) in [(Size::Medium,"Loading network activity"),(Size::Small,"Loading")] {
