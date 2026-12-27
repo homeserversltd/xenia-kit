@@ -12,10 +12,12 @@
   display: flex;
   margin-bottom: 0;
 }
-.ui-switch--disabled { cursor: not-allowed; opacity: .6; }
+.ui-switch--disabled, .ui-switch:has(.ui-switch__input:disabled) { cursor: not-allowed; }
+.ui-switch--disabled .ui-switch__track,
+.ui-switch__input:disabled + .ui-switch__track { opacity: .6; }
 .ui-switch__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-switch__label { color: var(--text); font-size: 14px; font-weight: 500; line-height: 20px; }
-.ui-switch__description { color: var(--secondary); font-size: 13px; line-height: 18px; }
+.ui-switch__description { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
 .ui-switch__control { position: relative; flex-shrink: 0; width: 44px; height: 24px; }
 .ui-switch__input {
   position: absolute;

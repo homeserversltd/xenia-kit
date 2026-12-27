@@ -292,20 +292,21 @@
   display: inline-grid;
   place-items: center;
   padding: 0;
-  background: color-mix(in srgb, var(--error) 12%, transparent);
+  /* Back the wash with surface-1 so the dialog gradient cannot lower glyph contrast. */
+  background: color-mix(in srgb, var(--error) 10%, var(--theme-surface-1, var(--background)));
   border: 1px solid color-mix(in srgb, var(--error) 48%, transparent);
   border-radius: 8px;
   color: var(--error);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .close-button:hover,
 .close-button:focus-visible {
-  color: var(--error);
-  background: color-mix(in srgb, var(--error) 22%, transparent);
+  color: color-mix(in srgb, var(--error) 75%, var(--text));
+  background: color-mix(in srgb, var(--error) 16%, var(--theme-surface-1, var(--background)));
   border-color: var(--error);
 }
 
@@ -406,8 +407,8 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: var(--primary);
-  color: white;
+  background: var(--accent);
+  color: var(--theme-role-on-tertiary);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -417,11 +418,14 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 }
 
 .submit-button:hover:not(:disabled) {
-  background: var(--primaryHover);
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  color: var(--text);
 }
 
 .submit-button:disabled {
-  opacity: 0.6;
+  background: var(--theme-surface-2, var(--hiddenTabBackground));
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
   cursor: not-allowed;
 }
 
@@ -697,8 +701,8 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: var(--primary);
-  color: white;
+  background: var(--accent);
+  color: var(--theme-role-on-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -744,7 +748,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 }
 
 
-/* UXPORT-004 og inline-style fold from PortalElement root: <div className="portal-element" style={{ position: 'relative' }}> */
+/* UXPORT-004: relative positioning from the PortalElement root. */
 .portal-element { position: relative; }
 
 

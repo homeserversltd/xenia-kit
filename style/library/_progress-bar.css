@@ -49,11 +49,25 @@
   position: relative;
   z-index: 1;
   padding: 0 6px;
-  color: inherit;
+  border-radius: 999px;
+  background: var(--theme-surface-0, var(--background));
+  color: var(--text);
   font-size: .85rem;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+}
+
+/* Keep determinate text inside the track even when the fill is very narrow. */
+.ui-progress-bar:not(.ui-progress-bar--indeterminate) .ui-progress-bar__text {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ui-progress-bar--small .ui-progress-bar__container { height: 16px; border-radius: 8px; }

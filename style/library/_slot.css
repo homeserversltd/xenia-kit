@@ -46,7 +46,7 @@
   border: 1px solid var(--primary);
   border-radius: var(--border-radius, 6px);
   background: var(--background);
-  color: var(--primary);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
