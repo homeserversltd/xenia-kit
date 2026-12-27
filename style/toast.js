@@ -19,12 +19,14 @@
   }
 
   function recordModals(records) {
+    let opened;
     for (const record of records) {
       if (record.type === 'attributes') {
         const dialog = record.target;
         if (record.oldValue === null && dialog.matches(modalSelector)) {
           modals = modals.filter(modal => modal !== dialog);
           modals.push(dialog);
+          opened = dialog;
         }
       } else {
         for (const node of record.addedNodes) {
@@ -36,21 +38,25 @@
       }
     }
     modals = modals.filter(modal => modal.isConnected && modal.matches(modalSelector));
+    return opened !== undefined && opened === modals.at(-1);
   }
 
-  function placeStack({stack, home, next}, entering) {
+  function placeStack({stack, home, next}, entering, modalRaised = false) {
     const cards = [...stack.children].filter(node => states.has(node));
     const modal = cards.length ? modals.at(-1) : undefined;
     const parent = modal ?? home;
     const canPopover = typeof stack.showPopover === 'function';
     const open = canPopover && stack.matches(':popover-open');
-    if (stack.parentNode !== parent) {
+    if (stack.parentNode !== parent || (modal && modalRaised && open)) {
       // A top-layer sibling of a native modal is still inert. Move the same
       // stack inside the active modal, and re-open it before the next paint.
+      // A close/reopen in one turn can raise that same modal above its popover.
       const focus = stack.contains(document.activeElement) ? document.activeElement : null;
       for (const card of cards) if (card !== entering) card.setAttribute('data-toast-settled', '');
       if (open) stack.hidePopover();
-      parent.insertBefore(stack, !modal && next?.parentNode === home ? next : null);
+      if (stack.parentNode !== parent) {
+        parent.insertBefore(stack, !modal && next?.parentNode === home ? next : null);
+      }
       if (cards.length && canPopover) stack.showPopover();
       focus?.focus({preventScroll: true});
       for (const card of cards) {
@@ -67,9 +73,9 @@
 
   const observer = new MutationObserver(records => {
     const previous = modals.at(-1);
-    recordModals(records);
-    if (previous !== modals.at(-1) && host?.home.isConnected && host.stack.childElementCount) {
-      placeStack(host);
+    const modalRaised = recordModals(records);
+    if ((modalRaised || previous !== modals.at(-1)) && host?.home.isConnected && host.stack.childElementCount) {
+      placeStack(host, undefined, modalRaised);
     }
   });
   observer.observe(document, {subtree: true, childList: true, attributes: true,
@@ -173,7 +179,7 @@
     if (!rawMessage) return;
     const seat = stackHost();
     if (!seat) return;
-    recordModals(observer.takeRecords());
+    const modalRaised = recordModals(observer.takeRecords());
     const resolvedVariant = variants.has(variant) ? variant : 'info';
     const duration = timeout === null ? null :
       Number.isInteger(timeout) && timeout >= 1 && timeout <= 2147483647 ? timeout : 3000;
@@ -192,7 +198,7 @@
       }
       state.counter.textContent = `(×${state.count}) `;
       refresh(existing, state, duration);
-      placeStack(seat);
+      placeStack(seat, undefined, modalRaised);
       return;
     }
 
@@ -214,7 +220,7 @@
     card.dataset.toastCount = '1';
     bindCard(card, state);
     seat.stack.append(card);
-    placeStack(seat, card);
+    placeStack(seat, card, modalRaised);
     refresh(card, state, duration);
   }
 

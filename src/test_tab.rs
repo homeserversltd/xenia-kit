@@ -31,19 +31,10 @@ fn toast_specimen() -> Markup {
         message: message.into(),
         kind,
     };
-    let persistent = Button {
-        button_type: true,
-        tone: Some(ButtonTone::Secondary),
-        seats: [
-            ("data-coronatio-toast-spawn", None),
-            ("data-toast-variant", Some("info")),
-            ("data-toast-message", Some("Dismiss this toast when you are ready")),
-            ("data-toast-persistent", None),
-        ].into_iter().map(|(name, value)| {
-            DataSeat::new(name, value.map(str::to_owned)).expect("static toast spawn seat")
-        }).collect(),
-        ..Button::new("Persistent")
-    };
+    let persistent = crate::fragment::seat(
+        spawn("Persistent", "Dismiss this toast when you are ready", ToastSpawnKind::Info).render(),
+        &[DataSeat::new("data-toast-persistent", None).expect("static toast spawn seat")],
+    );
     // The face supplies its single ToastStack and its regular dialog opener.
     html! {
         div class="ui-exhibit__variants" data-catalog-specimen="anatomy" {
