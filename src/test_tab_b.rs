@@ -4,7 +4,7 @@
 //! the surrounding ShowcaseCategory section or its h3 heading.
 use crate::{
     html, FolderPicker, Markup, Render, ScheduleModal,
-    composite::{MarkTone, StatusMark},
+    composite::{MarkTone, RangeField, RangeFieldSeats, StatusMark},
     present::{Paragraph, ShowcaseArticle, ShowcaseRow, CatalogGrid, CatalogKind, Text, TextKind, SliderValue, List},
     specimen::{SliderLabels,AddressBoundaryReadouts,ScaffoldGrid,ProgressGroup,ProgressGroupKind,BreadcrumbReadout,FileSelectionReadout},
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -287,6 +287,41 @@ fn slider_category() -> Markup {
         item("Disabled Slider", html!{(slider(0,100,75,None,true,false))(readout("75"))}),
         item("DHCP Reservation Example", html!{(slider(8,247,50,None,false,true))(readout("50"))(AddressBoundaryReadouts{reserved_prefix:"192.168.123.2 - 192.168.123.".into(),reserved_end:"51".into(),pool_prefix:"192.168.123.".into(),pool_start:"52".into(),pool_suffix:" - 192.168.123.250".into()})}),
         item("Range slider", Slider { id: Some("test-range-slider".into()), aria_label: Some("Range slider".into()), min: 0, max: 100, value: 50, input_seats: vec![crate::fragment::DataSeat::new("data-test-range-input", None).expect("valid specimen seat")], ..Slider::default() }.render()),
+        item("Range field", RangeField {
+            label: "Context window (tokens)".into(),
+            slider: Slider {
+                id: Some("test-range-field-slider".into()),
+                min: 2048,
+                max: 32768,
+                value: 8192,
+                step: Some(1024),
+                ..Slider::default()
+            },
+            input: Input {
+                id: Some("test-range-field-input".into()),
+                kind: Some("number".into()),
+                min: Some("2048".into()),
+                max: Some("32768".into()),
+                step: Some("1".into()),
+                value: Some("8192".into()),
+                compact: true,
+                ..Input::default()
+            },
+            min_label: Some("2,048".into()),
+            max_label: Some("32,768".into()),
+            ceiling_pct: Some(55.0),
+            ceiling_label: Some("Fits here".into()),
+            reset_label: Some("Model default (8,192)".into()),
+            hint: Some("Drag past the marker to preview memory overflow.".into()),
+            seats: RangeFieldSeats {
+                root: vec![crate::fragment::DataSeat::new("data-test-range-field", None).expect("valid specimen seat")],
+                slider: vec![crate::fragment::DataSeat::new("data-test-range-field-slider", None).expect("valid specimen seat")],
+                input: vec![crate::fragment::DataSeat::new("data-test-range-field-input", None).expect("valid specimen seat")],
+                reset: vec![crate::fragment::DataSeat::new("data-test-range-field-reset", None).expect("valid specimen seat")],
+                ..RangeFieldSeats::default()
+            },
+            ..RangeField::default()
+        }.render()),
     ])])
 }
 

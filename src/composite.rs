@@ -2964,3 +2964,154 @@ impl Render for ExplainCards {
         }
     }
 }
+
+/// Delegated seats for each part of a [`RangeField`].
+#[derive(Clone, Default)]
+pub struct RangeFieldSeats {
+    pub root: Vec<DataSeat>,
+    pub slider: Vec<DataSeat>,
+    pub input: Vec<DataSeat>,
+    pub reset: Vec<DataSeat>,
+    pub min_label: Vec<DataSeat>,
+    pub max_label: Vec<DataSeat>,
+    pub ceiling_label: Vec<DataSeat>,
+    pub hint: Vec<DataSeat>,
+}
+
+/// A labelled slider composed with a compact numeric input, optional ceiling
+/// marker and overflow band, endpoint captions, reset button, and hint line.
+#[derive(Clone, Default)]
+pub struct RangeField {
+    pub label: String,
+    pub slider: crate::ux::Slider,
+    pub input: crate::ux::Input,
+    pub min_label: Option<String>,
+    pub max_label: Option<String>,
+    /// Optional 0..=100 percentage placing `--slider-ceiling-pct`, the ceiling
+    /// marker, and the overflow band. Omitted from `style` when `None`,
+    /// non-finite, or `>= 100`; marker nodes still render when `ceiling_label`
+    /// or `seats.ceiling_label` is present so dynamic templates can reveal them
+    /// by setting `--slider-ceiling-pct` at runtime.
+    pub ceiling_pct: Option<f64>,
+    pub ceiling_label: Option<String>,
+    pub reset_label: Option<String>,
+    pub reset_hidden: bool,
+    pub hint: Option<String>,
+    pub seats: RangeFieldSeats,
+}
+
+impl Render for RangeField {
+    fn render(&self) -> Markup {
+        let mut slider = self.slider.clone();
+        if slider.aria_label.is_none() && !self.label.is_empty() {
+            slider.aria_label = Some(self.label.clone());
+        }
+        slider.input_seats.extend(self.seats.slider.iter().cloned());
+
+        let mut input = self.input.clone();
+        input.compact = true;
+        if input.kind.is_none() {
+            input.kind = Some("number".into());
+        }
+        if input.aria_label.is_none() && input.label.is_none() && !self.label.is_empty() {
+            input.aria_label = Some(format!("{} value", self.label));
+        }
+        input.seats.extend(self.seats.input.iter().cloned());
+
+        let ceiling_pct = self
+            .ceiling_pct
+            .filter(|pct| pct.is_finite() && *pct < 100.0)
+            .map(|pct| pct.clamp(0.0, 100.0));
+        let ceiling_style = ceiling_pct.map(|pct| {
+            let formatted = format!("{pct:.4}")
+                .trim_end_matches('0')
+                .trim_end_matches('.')
+                .to_string();
+            format!("--slider-ceiling-pct:{formatted}%")
+        });
+
+        let show_min = self.min_label.is_some() || !self.seats.min_label.is_empty();
+        let show_ceiling_label =
+            self.ceiling_label.is_some() || !self.seats.ceiling_label.is_empty();
+        let show_max = self.max_label.is_some() || !self.seats.max_label.is_empty();
+        let show_labels = show_min || show_ceiling_label || show_max;
+
+        let show_reset = self.reset_label.is_some() || !self.seats.reset.is_empty();
+        let show_hint = self.hint.is_some() || !self.seats.hint.is_empty();
+        let show_actions = show_reset || show_hint;
+
+        let reset_markup = show_reset.then(|| {
+            let mut rendered = crate::ux::Button {
+                text: self.reset_label.clone().unwrap_or_default(),
+                tone: Some(crate::ux::ButtonTone::Secondary),
+                size: Some(crate::ux::Size::Small),
+                button_type: true,
+                seats: self.seats.reset.clone(),
+                ..crate::ux::Button::default()
+            }
+            .render();
+            if self.reset_hidden {
+                if let Some(at) = rendered.0.find('>') {
+                    rendered.0.insert_str(at, " hidden");
+                }
+            }
+            rendered
+        });
+
+        let root = html! {
+            div class="ui-range-field" style=[ceiling_style.as_deref()] {
+                div class="ui-range-field__head" {
+                    @if let Some(input_id) = input.id.as_deref() {
+                        label class="ui-range-field__label" for=(input_id) { (&self.label) }
+                    } @else {
+                        span class="ui-range-field__label" { (&self.label) }
+                    }
+                    (input)
+                }
+                div class="ui-range-field__track" {
+                    (slider)
+                    @if ceiling_pct.is_some() || show_ceiling_label {
+                        div class="ui-slider__overflow" aria-hidden="true" {}
+                        div class="ui-slider__ceiling" aria-hidden="true" {}
+                    }
+                }
+                @if show_labels {
+                    div class="ui-range-field__labels" {
+                        @if show_min {
+                            (seat(html! {
+                                span class="ui-range-field__min" { (self.min_label.as_deref().unwrap_or("")) }
+                            }, &self.seats.min_label))
+                        }
+                        @if show_ceiling_label {
+                            (seat(html! {
+                                span class="ui-range-field__ceiling-label" hidden[ceiling_pct.is_none() && self.ceiling_label.is_none()] {
+                                    (self.ceiling_label.as_deref().unwrap_or(""))
+                                }
+                            }, &self.seats.ceiling_label))
+                        }
+                        @if show_max {
+                            (seat(html! {
+                                span class="ui-range-field__max" { (self.max_label.as_deref().unwrap_or("")) }
+                            }, &self.seats.max_label))
+                        }
+                    }
+                }
+                @if show_actions {
+                    div class="ui-range-field__actions" {
+                        @if let Some(reset) = reset_markup {
+                            (reset)
+                        }
+                        @if show_hint {
+                            (seat(html! {
+                                p class="ui-range-field__hint" role="status" aria-live="polite" {
+                                    (self.hint.as_deref().unwrap_or(""))
+                                }
+                            }, &self.seats.hint))
+                        }
+                    }
+                }
+            }
+        };
+        seat(root, &self.seats.root)
+    }
+}

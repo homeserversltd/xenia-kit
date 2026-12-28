@@ -318,7 +318,11 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
     include_str!("../style/keys-modal.js"),
     "\n",
     include_str!("../style/line-chart.js"),
+    "\n",
+    include_str!("../style/slider.js"),
 );
+/// Shared CSP-safe fill synchronization for `ux::Slider` and `composite::RangeField`.
+pub const SLIDER_SCRIPT: &str = include_str!("../style/slider.js");
 /// Shared CSP-safe line and area chart renderer.
 pub const LINE_CHART_SCRIPT: &str = include_str!("../style/line-chart.js");
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
