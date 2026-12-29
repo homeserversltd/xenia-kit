@@ -2045,8 +2045,8 @@ impl Render for UpdateCard {
                     }
                 } @else { p class="ui-update-card__diff-missing" { "Diff unavailable" } }
                 div class="ui-update-card__actions" {
-                    @if self.silenced { (update_action("Unsilence", "unsilence", false)) }
-                    @else { (update_action("Silence", "silence", false)) (update_action("Yes", "run", true)) }
+                    @if self.silenced { (update_action("Review Again", "unsilence", false)) }
+                    @else { (update_action("Keep Mine", "silence", false)) (update_action("Use New Version", "run", true)) }
                 }
                 (seat(html! { p class="ui-update-card__feedback" role="status" aria-live="polite" {} }, &self.seats.feedback))
             }
@@ -2070,7 +2070,7 @@ impl Render for UpdateCards {
                     @for card in self.cards.iter().filter(|c| !c.silenced) { li class="ui-update-cards__item" { (card) } }
                 }
                 @if self.cards.iter().any(|c| c.silenced) {
-                    h3 class="ui-update-cards__group" { "Silenced" }
+                    h3 class="ui-update-cards__group" { "Kept Mine" }
                     ul class="ui-update-cards__list ui-update-cards__list--silenced" {
                         @for card in self.cards.iter().filter(|c| c.silenced) { li class="ui-update-cards__item" { (card) } }
                     }

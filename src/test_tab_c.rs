@@ -517,7 +517,7 @@ fn update_cards() -> Markup {
     grid([
         item("Waiting", list("Waiting file", vec![waiting.clone()])),
         item("No diff", list("File without diff", vec![missing.clone()])),
-        item("Silenced", list("Silenced file", vec![silenced.clone()])),
+        item("Kept Mine", list("Kept file", vec![silenced.clone()])),
         item("File list", list("Updates", vec![waiting, UpdateCard { diff: Some("-before\n+after".into()), ..missing }, silenced])),
         item("Recent run outcomes", maud::html! {
             (Paragraph { text: "These example buttons show hover and keyboard focus. They don't open a run here.".into() })
