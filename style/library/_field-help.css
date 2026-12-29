@@ -1,0 +1,165 @@
+/* LIBRARY band: FieldHelp disclosure, FieldWithHelp wrapper, and always-visible warnings. */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.ui-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  min-width: 0;
+}
+
+.ui-field-head__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.ui-range-field__head > .ui-field-head {
+  flex: 1 1 auto;
+}
+
+.ui-range-field__head:has(.ui-field-help[open]) {
+  align-items: flex-start;
+}
+
+.ui-field-help {
+  min-width: 0;
+}
+
+.ui-field-help[open] {
+  flex: 1 0 100%;
+}
+
+.ui-field-help__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft, var(--background));
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ui-field-help__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.ui-field-help__toggle::marker {
+  display: none;
+  content: "";
+}
+
+.ui-field-help__toggle:hover,
+.ui-field-help[open] > .ui-field-help__toggle {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface, var(--background)));
+  color: var(--text);
+}
+
+.ui-field-help__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.ui-field-help__body {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius: 12px;
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--surface-soft, var(--background)) 94%, white),
+    color-mix(in srgb, var(--background) 92%, var(--surface, var(--background)))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+    0 3px 10px color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ui-field-help__body:empty {
+  display: none;
+}
+
+.ui-field-help__description,
+.ui-field-help__declared,
+.ui-field-help__primitive,
+.ui-field-help__cost {
+  margin: 0;
+}
+
+.ui-field-help__description {
+  color: var(--text);
+}
+
+.ui-field-help__declared {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.ui-field-help__primitive {
+  color: var(--text);
+}
+
+.ui-field-help__cost {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.ui-field-help__description:empty,
+.ui-field-help__declared:empty,
+.ui-field-help__primitive:empty,
+.ui-field-help__cost:empty {
+  display: none;
+}
+
+.ui-field-warning {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface, var(--background)));
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ui-field-warning:empty {
+  display: none;
+}
+
+dialog.crown-dialog .ui-field {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-field-help__toggle {
+    transition: none;
+  }
+}

@@ -4,7 +4,9 @@
 //! the surrounding ShowcaseCategory section or its h3 heading.
 use crate::{
     html, FolderPicker, Markup, Render, ScheduleModal,
-    composite::{MarkTone, RangeField, RangeFieldSeats, StatusMark},
+    composite::{
+        FieldHelp, FieldHelpSeats, FieldWithHelp, MarkTone, RangeField, RangeFieldSeats, StatusMark,
+    },
     present::{Paragraph, ShowcaseArticle, ShowcaseRow, CatalogGrid, CatalogKind, Text, TextKind, SliderValue, List},
     specimen::{SliderLabels,AddressBoundaryReadouts,ScaffoldGrid,ProgressGroup,ProgressGroupKind,BreadcrumbReadout,FileSelectionReadout},
     layout::{ShowcaseGrid, ShowcaseItem},
@@ -16,7 +18,7 @@ use crate::{
     },
     ux::{
         ActionRow, Badge, Button, ButtonTone, Cell, Dialog, DialogId, DialogSize, FileInput, Form, Hx, Input,
-        ProgressBar, ProgressKind, ScaffoldSlot, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
+        ProgressBar, ProgressKind, ScaffoldSlot, Select, SelectOption, Size, Skeleton, SkeletonChild, SkeletonLine, Slider,
         SlotLifecycle, Table, TextBox, TextBoxKind, Toggle,
     },
 };
@@ -323,6 +325,166 @@ fn slider_category() -> Markup {
             ..RangeField::default()
         }.render()),
     ])])
+}
+
+fn field_help_category() -> Markup {
+    let seat_of = |name: &str| {
+        vec![crate::fragment::DataSeat::new(name, None).expect("valid specimen seat")]
+    };
+    let select_choices = |options: &[(&str, &str, bool)]| {
+        options
+            .iter()
+            .map(|(value, label, selected)| SelectOption {
+                value: (*value).into(),
+                label: (*label).into(),
+                selected: *selected,
+                disabled: false,
+            })
+            .collect()
+    };
+    flow([
+        Paragraph {
+            text: "Compact keyboard-accessible field help disclosures seated beside form labels, with optional always-visible warnings.".into(),
+        }
+        .render(),
+        grid([
+            item(
+                "Collapsed help on Select",
+                FieldWithHelp {
+                    label: "Memory cache precision".into(),
+                    label_for: Some("test-field-help-cache-select".into()),
+                    help: FieldHelp {
+                        id: Some("test-field-help-cache-info".into()),
+                        aria_label: Some("More information about Memory cache precision".into()),
+                        description: Some("Chooses how tightly recent conversation memory is stored.".into()),
+                        declared: Some("Declared by model: q8_0".into()),
+                        primitive_meaning: Some("Higher precision keeps exact recall at the cost of extra graphics memory.".into()),
+                        change_cost: Some("Applies after restarting this slot.".into()),
+                        ..FieldHelp::default()
+                    },
+                    control: Select {
+                        id: Some("test-field-help-cache-select".into()),
+                        aria_describedby: Some("test-field-help-cache-info".into()),
+                        choices: select_choices(&[
+                            ("f16", "Full (f16)", false),
+                            ("q8_0", "Balanced (q8_0)", true),
+                            ("q4_0", "Compact (q4_0)", false),
+                        ]),
+                        ..Select::default()
+                    }
+                    .render(),
+                    ..FieldWithHelp::default()
+                }
+                .render(),
+            ),
+            item(
+                "Expanded help disclosure",
+                FieldWithHelp {
+                    label: "Keep memory cache on graphics card".into(),
+                    label_for: Some("test-field-help-offload-select".into()),
+                    help: FieldHelp {
+                        id: Some("test-field-help-offload-info".into()),
+                        open: true,
+                        aria_label: Some("More information about Keep memory cache on graphics card".into()),
+                        description: Some("Controls whether conversation memory stays in graphics memory or moves to system memory.".into()),
+                        declared: Some("Default: On".into()),
+                        primitive_meaning: Some("Keeping conversation memory on the graphics card answers faster while using more card blocks.".into()),
+                        change_cost: Some("Applies after restarting this slot.".into()),
+                        ..FieldHelp::default()
+                    },
+                    control: Select {
+                        id: Some("test-field-help-offload-select".into()),
+                        aria_describedby: Some("test-field-help-offload-info".into()),
+                        choices: select_choices(&[
+                            ("true", "On (faster responses)", true),
+                            ("false", "Off (saves card blocks)", false),
+                        ]),
+                        ..Select::default()
+                    }
+                    .render(),
+                    ..FieldWithHelp::default()
+                }
+                .render(),
+            ),
+            item(
+                "Collapsed help with always-visible warning",
+                FieldWithHelp {
+                    label: "Search pooling".into(),
+                    label_for: Some("test-field-help-pooling-select".into()),
+                    help: FieldHelp {
+                        id: Some("test-field-help-pooling-info".into()),
+                        aria_label: Some("More information about Search pooling".into()),
+                        description: Some("Selects how each sentence is summarized into a single search vector.".into()),
+                        declared: Some("Declared by model: mean".into()),
+                        primitive_meaning: Some("Saved search records must match the summary method that created them.".into()),
+                        change_cost: Some("Requires rebuilding saved search records.".into()),
+                        warning: Some("Changing search pooling makes existing saved vectors incompatible until re-indexed.".into()),
+                        seats: FieldHelpSeats {
+                            root: seat_of("data-test-field-help-root"),
+                            warning: seat_of("data-test-field-help-warning"),
+                            ..FieldHelpSeats::default()
+                        },
+                        ..FieldHelp::default()
+                    },
+                    control: Select {
+                        id: Some("test-field-help-pooling-select".into()),
+                        aria_describedby: Some("test-field-help-pooling-info".into()),
+                        choices: select_choices(&[
+                            ("mean", "Mean", true),
+                            ("cls", "CLS token", false),
+                            ("last", "Last token", false),
+                        ]),
+                        ..Select::default()
+                    }
+                    .render(),
+                    ..FieldWithHelp::default()
+                }
+                .render(),
+            ),
+            item(
+                "Range field with help and hint",
+                RangeField {
+                    label: "Context window (tokens)".into(),
+                    slider: Slider {
+                        id: Some("test-field-help-range-slider".into()),
+                        min: 2048,
+                        max: 32768,
+                        value: 8192,
+                        step: Some(1024),
+                        ..Slider::default()
+                    },
+                    input: Input {
+                        id: Some("test-field-help-range-input".into()),
+                        kind: Some("number".into()),
+                        min: Some("2048".into()),
+                        max: Some("32768".into()),
+                        step: Some("1".into()),
+                        value: Some("8192".into()),
+                        aria_describedby: Some("test-field-help-range-info".into()),
+                        compact: true,
+                        ..Input::default()
+                    },
+                    min_label: Some("2,048".into()),
+                    max_label: Some("32,768".into()),
+                    ceiling_pct: Some(55.0),
+                    ceiling_label: Some("Fits here".into()),
+                    reset_label: Some("Model default (8,192)".into()),
+                    hint: Some("Drag past the marker to preview memory overflow.".into()),
+                    help: Some(FieldHelp {
+                        id: Some("test-field-help-range-info".into()),
+                        aria_label: Some("More information about Context window".into()),
+                        description: Some("Sets how much recent conversation the model remembers at once.".into()),
+                        declared: Some("Model maximum: 32,768".into()),
+                        primitive_meaning: Some("Larger windows hold longer chats and use more memory blocks.".into()),
+                        change_cost: Some("Applies after restarting this slot.".into()),
+                        ..FieldHelp::default()
+                    }),
+                    ..RangeField::default()
+                }
+                .render(),
+            ),
+        ]),
+    ])
 }
 
 fn textbox() -> Markup {
@@ -744,6 +906,7 @@ pub fn section(id: &str) -> Option<Markup> {
         "row-info-tile" => row_info_tile(),
         "dropdowns" => dropdowns(),
         "slider" => slider_category(),
+        "field-help" => field_help_category(),
         "textbox" => textbox(),
         "upload-components" => upload_components(),
         "progress-bar" => progress_bar(),

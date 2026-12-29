@@ -1015,6 +1015,7 @@ pub struct Select {
     pub label: String,
     pub id: Option<String>,
     pub aria_label: Option<String>,
+    pub aria_describedby: Option<String>,
     pub options: Vec<String>,
     pub choices: Vec<SelectOption>,
     pub name: Option<String>,
@@ -1031,6 +1032,7 @@ control_renderer!(
     {
         let field = crate::fragment::seat(html! {
             select class="ui-select" id=[s.id.as_deref()] aria-label=[s.aria_label.as_deref()]
+                aria-describedby=[s.aria_describedby.as_deref()]
                 data-bwignore data-1p-ignore data-lpignore="true" data-protonpass-ignore="true"
                 name=[s.name.as_deref()] data-ui-select[s.delegated] required[s.required] disabled[s.disabled] {
                 @if s.choices.is_empty() {

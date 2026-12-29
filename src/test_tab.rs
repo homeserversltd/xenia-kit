@@ -509,7 +509,7 @@ pub fn test_tab() -> Markup {
         ("visibility-system","Visibility System","Visibility System",&["visibility-toggle"]), ("calendar-time","Calendar & Time","Calendar & Time Picker",&["calendar","time-picker"]),
         ("lan-ip-calendar","LAN IP Calendar","LAN IP Calendar",&["ip-calendar"]), ("upstream-resolvers","Upstream Resolvers","Upstream Resolvers",&[]),
         ("row-info-tile","Row Info Tile","Row Info Tile",&["row-info-tile"]), ("dropdowns","Dropdowns","Click-to-Open Dropdowns",&["select"]),
-        ("slider","Slider","Slider Component",&["slider"]), ("textbox","Text Box","TextBox Component",&["text-box"]),
+        ("slider","Slider","Slider Component",&["slider"]), ("field-help","Field Help","Field Help Disclosure",&["field-help"]), ("textbox","Text Box","TextBox Component",&["text-box"]),
         ("upload-components","Upload Components","Upload Components",&["breadcrumbs","file-input"]),
         ("progress-bar","Progress Bar","Progress Bar",&["progress-bar"]),
         ("skeleton-slot","Skeleton & Slot","Skeleton & Slot",&["skeleton","slot"]), ("table","Table","Table",&["table"]),
@@ -527,7 +527,7 @@ pub fn test_tab() -> Markup {
         ("line-chart","Line Chart","Line Chart",&["line-chart"]),
     ];
     let chips=TabStrip{label:"Component showcase categories".into(),depth:TabDepth::Category,categories:true,tabs:categories.iter().enumerate().map(|(i,(id,name,_,_))|TabChoice{id:(*id).into(),label:(*name).into(),active:i==0}).collect()};
-    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge","line-chart"];
+    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","field-help","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge","line-chart"];
     let sections = html! {
         @for id in section_order {
             @let (_, _, heading, _) = categories.iter().find(|(key, _, _, _)| *key == id).expect("category");

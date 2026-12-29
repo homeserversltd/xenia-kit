@@ -2965,6 +2965,143 @@ impl Render for ExplainCards {
     }
 }
 
+/// Delegated seats for each part of a [`FieldHelp`] disclosure.
+#[derive(Clone, Default)]
+pub struct FieldHelpSeats {
+    pub root: Vec<DataSeat>,
+    pub summary: Vec<DataSeat>,
+    pub body: Vec<DataSeat>,
+    pub description: Vec<DataSeat>,
+    pub declared: Vec<DataSeat>,
+    pub primitive_meaning: Vec<DataSeat>,
+    pub change_cost: Vec<DataSeat>,
+    pub warning: Vec<DataSeat>,
+}
+
+/// Compact native `<details>` field-help disclosure (`?`) plus an optional
+/// always-visible warning note.
+#[derive(Clone, Default)]
+pub struct FieldHelp {
+    pub id: Option<String>,
+    pub aria_label: Option<String>,
+    pub open: bool,
+    pub description: Option<String>,
+    pub declared: Option<String>,
+    pub primitive_meaning: Option<String>,
+    pub change_cost: Option<String>,
+    pub warning: Option<String>,
+    pub seats: FieldHelpSeats,
+}
+
+impl FieldHelp {
+    /// Render the optional always-visible warning note as a sibling outside `<details>`.
+    pub fn render_warning(&self) -> Markup {
+        if self.warning.is_some() || !self.seats.warning.is_empty() {
+            seat(
+                html! {
+                    p class="ui-field-warning" role="note" {
+                        (self.warning.as_deref().unwrap_or(""))
+                    }
+                },
+                &self.seats.warning,
+            )
+        } else {
+            html! {}
+        }
+    }
+}
+
+impl Render for FieldHelp {
+    fn render(&self) -> Markup {
+        let aria_label = self.aria_label.as_deref().unwrap_or("More information");
+        let show_description = self.description.is_some() || !self.seats.description.is_empty();
+        let show_declared = self.declared.is_some() || !self.seats.declared.is_empty();
+        let show_primitive =
+            self.primitive_meaning.is_some() || !self.seats.primitive_meaning.is_empty();
+        let show_cost = self.change_cost.is_some() || !self.seats.change_cost.is_empty();
+
+        let summary = seat(
+            html! {
+                summary class="ui-field-help__toggle" aria-label=(aria_label) { "?" }
+            },
+            &self.seats.summary,
+        );
+        let body = seat(
+            html! {
+                div class="ui-field-help__body" {
+                    @if show_description {
+                        (seat(html! {
+                            p class="ui-field-help__description" {
+                                (self.description.as_deref().unwrap_or(""))
+                            }
+                        }, &self.seats.description))
+                    }
+                    @if show_declared {
+                        (seat(html! {
+                            p class="ui-field-help__declared" {
+                                (self.declared.as_deref().unwrap_or(""))
+                            }
+                        }, &self.seats.declared))
+                    }
+                    @if show_primitive {
+                        (seat(html! {
+                            p class="ui-field-help__primitive" {
+                                (self.primitive_meaning.as_deref().unwrap_or(""))
+                            }
+                        }, &self.seats.primitive_meaning))
+                    }
+                    @if show_cost {
+                        (seat(html! {
+                            p class="ui-field-help__cost" {
+                                (self.change_cost.as_deref().unwrap_or(""))
+                            }
+                        }, &self.seats.change_cost))
+                    }
+                }
+            },
+            &self.seats.body,
+        );
+        let root = html! {
+            details class="ui-field-help" id=[self.id.as_deref()] open[self.open] {
+                (summary)
+                (body)
+            }
+        };
+        seat(root, &self.seats.root)
+    }
+}
+
+/// A form field pairing a `<label>` (or `<span>`) with a sibling [`FieldHelp`]
+/// disclosure, the rendered control, and any always-visible warning note.
+#[derive(Clone, Default)]
+pub struct FieldWithHelp {
+    pub label: String,
+    pub label_for: Option<String>,
+    pub help: FieldHelp,
+    pub control: Markup,
+    pub seats: Vec<DataSeat>,
+}
+
+impl Render for FieldWithHelp {
+    fn render(&self) -> Markup {
+        let root = html! {
+            div class="ui-field" {
+                div class="ui-field-head" {
+                    @if let Some(label_for) = self.label_for.as_deref() {
+                        label class="ui-field-head__label" for=(label_for) { (&self.label) }
+                    } @else {
+                        span class="ui-field-head__label" { (&self.label) }
+                    }
+                    (&self.help)
+                }
+                (&self.control)
+                (self.help.render_warning())
+            }
+        };
+        seat(root, &self.seats)
+    }
+}
+
 /// Delegated seats for each part of a [`RangeField`].
 #[derive(Clone, Default)]
 pub struct RangeFieldSeats {
@@ -2997,6 +3134,7 @@ pub struct RangeField {
     pub reset_label: Option<String>,
     pub reset_hidden: bool,
     pub hint: Option<String>,
+    pub help: Option<FieldHelp>,
     pub seats: RangeFieldSeats,
 }
 
@@ -3061,7 +3199,16 @@ impl Render for RangeField {
         let root = html! {
             div class="ui-range-field" style=[ceiling_style.as_deref()] {
                 div class="ui-range-field__head" {
-                    @if let Some(input_id) = input.id.as_deref() {
+                    @if let Some(help) = &self.help {
+                        div class="ui-field-head" {
+                            @if let Some(input_id) = input.id.as_deref() {
+                                label class="ui-range-field__label ui-field-head__label" for=(input_id) { (&self.label) }
+                            } @else {
+                                span class="ui-range-field__label ui-field-head__label" { (&self.label) }
+                            }
+                            (help)
+                        }
+                    } @else if let Some(input_id) = input.id.as_deref() {
                         label class="ui-range-field__label" for=(input_id) { (&self.label) }
                     } @else {
                         span class="ui-range-field__label" { (&self.label) }
@@ -3109,6 +3256,9 @@ impl Render for RangeField {
                             }, &self.seats.hint))
                         }
                     }
+                }
+                @if let Some(help) = &self.help {
+                    (help.render_warning())
                 }
             }
         };
