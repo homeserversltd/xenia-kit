@@ -644,7 +644,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   justify-content: center;
   font-size: 14px;
   z-index: 10;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, opacity 0.2s ease-in-out;
   opacity: 0;
   pointer-events: none;
 }
@@ -665,6 +665,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 
 .delete-portal-button:active {
   transform: scale(0.95);
+  transition-property: background-color, color, opacity, transform;
 }
 
 .portal-element:hover .delete-portal-button:disabled,
