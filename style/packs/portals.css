@@ -198,7 +198,7 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out;
 }
 
 .service-status-modal button:hover {
@@ -346,7 +346,7 @@ dialog.crown-dialog [data-dialog-form-fields] .form-group label:is(.ui-input-lab
   background: var(--background);
   color: var(--text);
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-group input:focus,
@@ -394,7 +394,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
   font-size: 0.9rem;
 }
 
@@ -412,7 +412,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -644,7 +644,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   justify-content: center;
   font-size: 14px;
   z-index: 10;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
   opacity: 0;
   pointer-events: none;
 }
