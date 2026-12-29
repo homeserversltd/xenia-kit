@@ -2019,23 +2019,39 @@ pub struct UpdateCard {
 }
 
 fn update_action(label: &str, action: &str, primary: bool) -> Markup {
-    let button = Button { button_type: true, tone: primary.then_some(ButtonTone::Primary), ..Button::new(label) };
+    let button = Button {
+        button_type: true,
+        size: Some(Size::Small),
+        tone: primary.then_some(ButtonTone::Primary),
+        ..Button::new(label)
+    };
     let attr = DataSeat::new("data-update-action", Some(action.into())).expect("fixed data seat");
     seat(button.render(), &[attr])
 }
 
 impl Render for UpdateCard {
     fn render(&self) -> Markup {
+        let sentence = html! {
+            @if self.sentence.is_some() || !self.seats.sentence.is_empty() {
+                (seat(html! { p class="ui-update-card__sentence" { (self.sentence.as_deref().unwrap_or("")) } }, &self.seats.sentence))
+            }
+        };
         let card = html! {
             article class="ui-update-card" data-state=(if self.silenced { "silenced" } else { "waiting" }) data-update-id=(&self.id) {
-                (seat(html! { h4 class="ui-update-card__path" { (&self.path) } }, &self.seats.path))
-                @if self.sentence.is_some() || !self.seats.sentence.is_empty() {
-                    (seat(html! { p class="ui-update-card__sentence" { (self.sentence.as_deref().unwrap_or("")) } }, &self.seats.sentence))
+                div class="ui-update-card__head" {
+                    div class="ui-update-card__meta" {
+                        (seat(html! { h4 class="ui-update-card__path" { (&self.path) } }, &self.seats.path))
+                    }
+                    div class="ui-update-card__actions" {
+                        @if self.silenced { (update_action("Review Again", "unsilence", false)) }
+                        @else { (update_action("Keep Mine", "silence", false)) (update_action("Use New Version", "run", true)) }
+                    }
                 }
                 @if let Some(diff) = &self.diff {
                     details class="ui-update-card__diff-disclosure" {
-                        summary class="ui-update-card__diff-summary" { "View technical diff" }
-                        (seat(html! { pre class="ui-update-card__diff" {
+                        summary class="ui-update-card__diff-summary" { "View diff" }
+                        (&sentence)
+                        (seat(html! { pre class="ui-update-card__diff" tabindex="0" aria-label="Unified diff" {
                             @for (index, line) in diff.lines().enumerate() {
                                 @if index > 0 { "\n" }
                                 @let kind = if line.starts_with("+++") || line.starts_with("---") { "context" } else if line.starts_with('+') { "added" } else if line.starts_with('-') { "removed" } else { "context" };
@@ -2043,10 +2059,9 @@ impl Render for UpdateCard {
                             }
                         } }, &self.seats.diff))
                     }
-                } @else { p class="ui-update-card__diff-missing" { "Diff unavailable" } }
-                div class="ui-update-card__actions" {
-                    @if self.silenced { (update_action("Review Again", "unsilence", false)) }
-                    @else { (update_action("Keep Mine", "silence", false)) (update_action("Use New Version", "run", true)) }
+                } @else {
+                    (&sentence)
+                    p class="ui-update-card__diff-missing" { "Diff unavailable" }
                 }
                 (seat(html! { p class="ui-update-card__feedback" role="status" aria-live="polite" {} }, &self.seats.feedback))
             }
