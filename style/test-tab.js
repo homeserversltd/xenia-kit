@@ -49,4 +49,71 @@
     const name = profile.value.trim();
     preview.textContent = name ? `${provider.value} — ${name}` : provider.value;
   });
+
+  const recordingRoot = '[data-test-recording-detail]';
+  const recordingSelect = 'select[data-test-recording-select]';
+  const recordingDialog = 'dialog#test-threshold-confirm';
+  const committedLevels = new WeakMap();
+
+  function describeLevel(root, level) {
+    const description = root.querySelector('#test-recording-consequence');
+    description.textContent = description.dataset[`level${level}`];
+  }
+
+  function levelName(option) {
+    return option.text.split(' (')[0];
+  }
+
+  function commitLevel(root, select) {
+    const option = select.selectedOptions[0];
+    const high = Number(option.value) >= 4;
+    const bubble = root.querySelector('details[data-test-recording-bubble]');
+    const name = levelName(option);
+    committedLevels.set(select, option.value);
+    describeLevel(root, option.value);
+    bubble.querySelector('.ui-collapsible__line').textContent = high ? `${name} — high disk writes` : option.text;
+    if (high) bubble.open = true;
+    root.querySelector('[data-test-recording-status]').textContent =
+      `Saved (specimen). New activity is now recorded at ${name} detail.`;
+  }
+
+  document.addEventListener('change', event => {
+    const select = event.target;
+    if (!(select instanceof HTMLSelectElement) || !select.matches(recordingSelect)) return;
+    const root = select.closest(recordingRoot);
+    const dialog = root?.querySelector(recordingDialog);
+    if (!dialog || dialog.open || !select.selectedOptions.length) return;
+    if (Number(select.value) < 4) {
+      commitLevel(root, select);
+      return;
+    }
+    describeLevel(root, select.value);
+    dialog.querySelector('#test-threshold-confirm-title').textContent =
+      `Turn on ${levelName(select.selectedOptions[0])} recording?`;
+    select.focus({preventScroll: true});
+    dialog.showModal();
+  });
+
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('button[data-test-recording-confirm], button[data-modal-dismiss]');
+    const dialog = button?.closest(recordingDialog);
+    const root = dialog?.closest(recordingRoot);
+    if (!root || !dialog.open) return;
+    if (button.hasAttribute('data-test-recording-confirm')) {
+      commitLevel(root, root.querySelector(recordingSelect));
+    }
+    dialog.close();
+  });
+
+  document.addEventListener('close', event => {
+    const dialog = event.target;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.matches(recordingDialog) || dialog.open) return;
+    const root = dialog.closest(recordingRoot);
+    const select = root?.querySelector(recordingSelect);
+    if (!select) return;
+    // A confirm updates the committed level before closing; every other close rolls back.
+    select.value = committedLevels.get(select) ?? select.querySelector('option[selected]').value;
+    describeLevel(root, select.value);
+  }, true);
 })();

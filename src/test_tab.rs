@@ -13,7 +13,7 @@ use crate::fragment::DataSeat;
 use crate::keys_modal::{KeyDeleteAction, KeyEntry, KeyEntryState, KeyFormKind, KeyFormTarget, VaultAutoUnlockSection, VaultAutoUnlockState, YourKeysBody, YourKeysModal};
 use crate::ux::{
     ActionRow, Card, CardBody, Checkbox, Dialog, DialogId, DialogSize, EditableTextBox, Form,
-    IndicatorChip, IndicatorState, LinkButton, Select, Tone,
+    IndicatorChip, IndicatorState, LinkButton, Select, SelectOption, Tone,
 };
 
 fn eye() -> PortalEye { PortalEye { visible:true, label:"Hide portal".into(), gate:None, seats:vec![] } }
@@ -129,6 +129,74 @@ fn drill_down_specimen() -> Markup {
         },
     }
     .render()
+}
+
+fn recording_detail_specimen() -> Markup {
+    let seats = |name| vec![DataSeat::new(name, None).expect("static recording detail seat")];
+    let labels = [
+        "Basic (recommended)",
+        "Standard",
+        "Detailed",
+        "Verbose (for troubleshooting)",
+        "Everything (for troubleshooting)",
+    ];
+    let id = DialogId::new("test-threshold-confirm").expect("static threshold dialog id");
+    let confirm = Dialog::new(id, "Turn on Verbose recording?", DialogSize::Small, html! {
+        p { "This level writes heavily to the disk and can wear it faster. Return to Basic when you finish troubleshooting." }
+    }).with_action_row(ActionRow::new(
+        Button { tone: Some(ButtonTone::Secondary), ..Button::dismiss("Cancel") },
+        Button {
+            tone: Some(ButtonTone::Danger),
+            button_type: true,
+            seats: seats("data-test-recording-confirm"),
+            ..Button::new("Turn on")
+        },
+    ));
+    html! {
+        div data-test-recording-detail data-catalog-specimen="anatomy" {
+            (CollapsibleBubble {
+                title: "Recording detail".into(),
+                line: labels[0].into(),
+                open: false,
+                seats: seats("data-test-recording-bubble"),
+                body: html! {
+                    (InlineControlRow {
+                        items: html! {
+                            (Select {
+                                aria_label: Some("Recording detail".into()),
+                                aria_describedby: Some("test-recording-consequence test-recording-scope".into()),
+                                choices: labels.into_iter().enumerate().map(|(index, label)| SelectOption {
+                                    value: (index + 1).to_string(), label: label.into(),
+                                    selected: index == 0, ..SelectOption::default()
+                                }).collect(),
+                                seats: seats("data-test-recording-select"),
+                                ..Select::default()
+                            })
+                            (crate::explain_dot!(
+                                "Recording detail",
+                                "Basic records the essentials and is the default to reduce wear on the solid-state drive (SSD).",
+                                Does, "Use higher levels only for troubleshooting because they write more to the drive.",
+                                Limit, "Changes apply only to new activity."
+                            ))
+                        },
+                        ..InlineControlRow::default()
+                    })
+                    p id="test-recording-consequence"
+                        data-level-1="Records changes, sign-in attempts and problems."
+                        data-level-2="Also records sign-outs, schedules starting and additional problems."
+                        data-level-3="Also records routine jobs that finish normally and normal status changes."
+                        data-level-4="Also records individual steps that make changes and routine requests, with heavy disk writes."
+                        data-level-5="Also records steps that change nothing and read requests, with the most disk writes." {
+                        "Records changes, sign-in attempts and problems."
+                    }
+                    p id="test-recording-scope" { "Changing this only affects new activity." }
+                    div role="status" data-test-recording-status {}
+                },
+                ..CollapsibleBubble::default()
+            })
+            (confirm)
+        }
+    }
 }
 
 fn tabbed_manage_dialog_specimen() -> Markup {
@@ -814,6 +882,12 @@ pub fn test_tab() -> Markup {
     let facts = |items: &[(&str, &str)]| items.iter().map(|(label, value)| DetailFact { label: (*label).into(), value: (*value).into(), seats: vec![] }).collect();
     let sample_button = |text: &str| Button { text: text.into(), tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, ..Button::default() };
     let details=room("details",false,html! {
+        (Exhibit {
+            name: "Threshold-confirmed setting".into(),
+            piece: recording_detail_specimen(),
+            admin: false,
+            words: vec!["Open Recording detail and try a higher level. Verbose and Everything ask for confirmation; Cancel or Escape keeps the last saved choice. This example changes no appliance settings.".into()],
+        })
         (Exhibit { name:"Detail sheet".into(), admin:true, piece: DetailSheet {
             glyph:Some("▣".into()), name:"homeserver-primary-nas".into(), subtitle:Some("SABRENT · USB · 3.6 TB".into()),
             role:Some(StatusMark::new(MarkTone::Good,"Your NAS")), close_label:Some("Close".into()),
