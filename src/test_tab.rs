@@ -447,6 +447,7 @@ fn your_keys_specimen() -> Markup {
 fn bubble_card_specimen() -> Markup {
     ShowcaseItem {
         title: "Bubble cards".into(),
+        builder: Some("xenia_kit::composite::BubbleCard".into()),
         content: html! {
             div class="ui-bubble-stack" {
                 (BubbleCard {
@@ -517,6 +518,7 @@ fn pane_frame_specimen() -> Markup {
     ];
     ShowcaseItem {
         title: "Pane frames".into(),
+        builder: Some("xenia_kit::composite::PaneFrame".into()),
         content: html! {
             div class="ui-bubble-stack" data-catalog-specimen="anatomy" {
                 p { "Compare the frame tints and hover or focus the pill buttons. The sample buttons do not take action." }
@@ -549,6 +551,7 @@ fn pane_frame_specimen() -> Markup {
 fn editable_text_box_specimen() -> Markup {
     ShowcaseItem {
         title: "Editable text box".into(),
+        builder: Some("xenia_kit::ux::EditableTextBox".into()),
         content: html! {
             p { "Try editing the sample JSON. The Copy button shows where a page can add a clipboard action." }
             (EditableTextBox {
@@ -588,6 +591,7 @@ fn spare_pieces() -> Markup {
             (ShowcaseGrid { content: html! {
                 (ShowcaseItem {
                     title: "Password manager ignored by default".into(),
+                    builder: Some("xenia_kit::ux::Input".into()),
                     content: Input {
                         label: Some("Passphrase (autofill ignored)".into()),
                         kind: Some("password".into()),
@@ -596,6 +600,7 @@ fn spare_pieces() -> Markup {
                 })
                 (ShowcaseItem {
                     title: "Password manager opt-in".into(),
+                    builder: Some("xenia_kit::ux::Input".into()),
                     content: Input {
                         label: Some("Vault passphrase (autofill allowed)".into()),
                         kind: Some("password".into()),
@@ -633,6 +638,7 @@ fn spare_pieces() -> Markup {
             (categories_c::stat_tiles())
             (ShowcaseItem {
                 title: "Headerless reading".into(),
+                builder: Some("xenia_kit::composite::StatTile".into()),
                 content: StatTile {
                     label: "".into(),
                     reading: "CONNECTED".into(),
@@ -724,7 +730,7 @@ pub fn test_tab() -> Markup {
     ]}.render());
     let portal=PortalCard{name:"Home Server".into(),description:"Primary appliance web service".into(),image:"/api/portals/images/Home Server.png".into(),state:PortalState::Up,visible:true,show_name:false,link:None,chrome:html!{(eye())},controls:actions(),seats:PortalSeats::default()};
     let tiles=room("tiles",false,html! {
-        (Exhibit{name:"Portal tile".into(),piece:portal.render(),admin:true,words:vec![
+        (Exhibit{name:"Portal tile".into(), builder: Some("xenia_kit::layout::PortalCard".into()),piece:portal.render(),admin:true,words:vec![
             "A door to a service on your HomeServer, or to a link. On the Portals tab, press a tile and it opens in a new browser tab. The one shown here is for looking at: it opens nothing and its controls change nothing.".into(),
             "The coloured edge tells you whether the service is running: green when it is up, red when it is down, amber when only part of it is up, and a muted edge when it cannot be checked, as with a plain link.".into(),
             "Guests see the portal's name and a larger picture, and no controls. In Admin Mode a service's tile shows the controls drawn here. The eye at the top left hides the tile from guests or shows it again; a hidden tile stays on your Admin Mode page, dimmed, with a dashed edge. The six keys start, stop and restart the service, turn it on or off at startup, and show its status.".into(),
@@ -732,11 +738,12 @@ pub fn test_tab() -> Markup {
             "You will meet it on the Portals tab.".into(),
         ]})
         (Exhibit {
-            name: "Secret tiles".into(), admin: true,
+            name: "Secret tiles".into(),
+            builder: Some("xenia_kit::composite::SecretTiles".into()), admin: true,
             piece: html! { div data-catalog-specimen="anatomy" { (categories_c::secret_tiles()) } },
             words: vec!["Secret tiles hold write-only credentials such as tokens and named keys. Saved values are never shown back to you. The forms shown here are examples and save nothing.".into()],
         })
-        (Exhibit { name:"Listing row".into(), admin:true, piece:crate::listing::ListingRows {
+        (Exhibit { name:"Listing row".into(), builder: Some("xenia_kit::listing::ListingRows".into()), admin:true, piece:crate::listing::ListingRows {
             label:"Files in torrents".into(), seats:vec![], rows:vec![
                 crate::listing::ListingRow { kind:crate::listing::ListingKind::Folder, name:"Show S01".into(), count:None, checked:false, cursor:false, input_name:None, input_value:None, seats:Default::default() },
                 crate::listing::ListingRow { kind:crate::listing::ListingKind::File, name:"movie.mkv".into(), count:Some(2), checked:true, cursor:true, input_name:None, input_value:None, seats:Default::default() },
@@ -747,7 +754,7 @@ pub fn test_tab() -> Markup {
             "The arrow at the left marks the row the keyboard is on. Move it with j and k, or the up and down arrow keys.".into(),
             "You will meet it in Admin Mode on the Linker tab.".into(),
         ] })
-        (Exhibit { name:"Path line".into(), admin:true, piece:html! {
+        (Exhibit { name:"Path line".into(), builder: Some("xenia_kit::listing::PathLine".into()), admin:true, piece:html! {
             (crate::listing::PathLine {
                 label: "Where you are".into(),
                 trail: [("nas", false), ("torrents", false), ("complete", true)].into_iter()
@@ -767,13 +774,14 @@ pub fn test_tab() -> Markup {
             "You will meet it in Admin Mode on the Linker tab.".into(),
         ] })
         (Exhibit {
-            name: "Setting rows".into(), admin: true,
+            name: "Setting rows".into(),
+            builder: Some("xenia_kit::composite::SettingRows".into()), admin: true,
             piece: categories_c::setting_rows(),
             words: vec!["A setting row pairs a label and status on the left with a write-only field and action button on the right. The rows shown here are examples and save nothing.".into()],
         })
     });
     let buttons_switches=room("buttons-switches",false,html! {
-        (Exhibit{name:"Button".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
+        (Exhibit{name:"Button".into(), builder: Some("xenia_kit::ux::Button".into()),admin:false,piece:html!{div class="ui-exhibit__variants" {
             @for (label,tone,disabled) in [("Save",ButtonTone::Primary,false),("Cancel",ButtonTone::Secondary,false),("Remove",ButtonTone::Danger,false),("Upload Selected Files",ButtonTone::Primary,true)] {
                 (Button{text:label.into(),tone:Some(tone),disabled,button_type:true,..Button::default()})
             }
@@ -786,7 +794,7 @@ pub fn test_tab() -> Markup {
             "A dimmed button cannot be pressed for now. It may be waiting for something, such as a file to upload or a change that is still being saved.".into(),
             "You will meet it on the Upload tab, and in Admin Mode on the Backups, DHCP, Firewall, DNS and Admin tabs.".into(),
         ]})
-        (Exhibit{name:"On/off switch".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
+        (Exhibit{name:"On/off switch".into(), builder: Some("xenia_kit::ux::Toggle".into()),admin:false,piece:html!{div class="ui-exhibit__variants" {
             (Toggle {
                 label: Some("Ad blocking".into()),
                 size: Some(Size::Medium),
@@ -825,7 +833,7 @@ pub fn test_tab() -> Markup {
             "On the DNS tab, Ad blocking takes effect as soon as you press it. Encrypted DNS, further down the same tab, takes effect when you press Save resolver. On the DHCP tab, Anonymize hides device names and part of each ID tag on your screen, for screenshots; nothing changes on your network.".into(),
             "In Admin Mode you will meet it on the DNS and DHCP tabs.".into(),
         ]})
-        (Exhibit{name:"Icon button".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
+        (Exhibit{name:"Icon button".into(), builder: Some("xenia_kit::ux::IconButton".into()),admin:false,piece:html!{div class="ui-exhibit__variants" {
             (IconButton{icon:Icon::Text("×"),size:Size::Small,shape:Shape::Circle,label:"Remove upload".into(),disabled:false,ghost:true,danger:true,hx:Default::default(),seats:Vec::new()})
             (IconButton{icon:Icon::Text("›"),size:Size::Large,shape:Shape::Square,label:"Device details".into(),disabled:false,ghost:true,danger:false,hx:Default::default(),seats:Vec::new()})
         }},words:vec![
@@ -835,6 +843,7 @@ pub fn test_tab() -> Markup {
         ]})
         (Exhibit {
             name: "Link button".into(),
+            builder: Some("xenia_kit::ux::LinkButton".into()),
             admin: false,
             piece: LinkButton {
                 tone: Some(ButtonTone::Secondary),
@@ -842,7 +851,7 @@ pub fn test_tab() -> Markup {
             }.render(),
             words: vec!["A link can look like a button without submitting a form. This one jumps to the Accent button above.".into()],
         })
-        (Exhibit{name:"Key hints".into(),admin:true,piece:crate::review::KeyHints {
+        (Exhibit{name:"Key hints".into(), builder: Some("xenia_kit::review::KeyHints".into()),admin:true,piece:crate::review::KeyHints {
             label: "Keys on the Linker tab".into(),
             rows: [
                 &[("h", "up", true, None), ("j/k", "move", false, None),
@@ -862,6 +871,7 @@ pub fn test_tab() -> Markup {
     let messages=room("messages",false,html! {
         (Exhibit {
             name: "Indicator chips".into(),
+            builder: Some("xenia_kit::ux::IndicatorChip".into()),
             admin: false,
             piece: html! {
                 div class="status-indicators" role="group" aria-label="Sample indicator states" {
@@ -894,11 +904,11 @@ pub fn test_tab() -> Markup {
                 "In the top bar, pressing an indicator opens its details. These examples only show the four states.".into(),
             ],
         })
-        (Exhibit{name:"Toast".into(),admin:false,piece:toast_specimen(),words:vec![
+        (Exhibit{name:"Toast".into(), builder: Some("xenia_kit::layout::ToastSpawn".into()),admin:false,piece:toast_specimen(),words:vec![
             "Try a toast to see how it appears below the top bar. Hover over it or focus it to pause the timer. Press it, or press Enter, Space, or Escape while focused, to dismiss it.".into(),
             "Press Repeat several times to count the same message without stacking copies. Persistent stays until you dismiss it. Open the dialog to try a toast above it.".into(),
         ]})
-        (Exhibit{name:"Loading spinner".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
+        (Exhibit{name:"Loading spinner".into(), builder: Some("xenia_kit::ux::LoadingSpinner".into()),admin:false,piece:html!{div class="ui-exhibit__variants" {
             @for (size,label) in [(Size::Medium,"Loading network activity"),(Size::Small,"Loading")] {
                 (LoadingSpinner{size,label:Some(label.into()),inline:true,hidden:false,hx:Default::default(),seats:Vec::new()})
             }
@@ -907,7 +917,7 @@ pub fn test_tab() -> Markup {
             "On the Stats tab it turns beside the words Loading network activity... for as long as that panel has no list to show. In Admin Mode it turns on the DHCP tab, beside Loading device identities…, until the device list has been read.".into(),
             "You will meet it on the Stats tab, and in Admin Mode on the DHCP tab.".into(),
         ]})
-        (Exhibit { name:"Notification tile".into(), admin:true, piece:html! { (NotificationTiles {
+        (Exhibit { name:"Notification tile".into(), builder: Some("xenia_kit::composite::NotificationTiles".into()), admin:true, piece:html! { (NotificationTiles {
             label:"Notification tiles".into(), tiles:vec![
                 NotificationTile { tone:NoticeTone::Blue, tag:"homeserver".into(), title:"Update available".into(), body:Some("3 modules behind".into()), ..NotificationTile::default() },
                 NotificationTile { tone:NoticeTone::Blue, tag:"homesi".into(), title:"Connect homesi to your house".into(), fields:Some(Input { label:Some("Portal name".into()), name:Some("names".into()), value:Some("si.home.arpa".into()), ..Input::default() }.render()), act:Some("Accept".into()), ..NotificationTile::default() },
@@ -926,7 +936,7 @@ pub fn test_tab() -> Markup {
             "A tile can also be drawn with no button at all, for a bell that only shows what is happening: it says what it says and offers nothing to press. The tile here without a button is drawn that way.".into(),
             "You will meet it in the window the bell opens at the top of the page, on the HomeServer and on HomeSI.".into(),
         ] })
-        (Exhibit { name:"Result line".into(), admin:true, piece:html! { div class="ui-exhibit__variants" {
+        (Exhibit { name:"Result line".into(), builder: Some("xenia_kit::review::ResultLine".into()), admin:true, piece:html! { div class="ui-exhibit__variants" {
             (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Done), words:"Dropped 2 into your shared media library · 2 linked · 0 failed".into(), ..Default::default() })
             (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Refused), words:"Folder is outside the shared media library".into(), button:Some("Retry".into()), ..Default::default() })
             (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Unknown), words:"Outcome unknown · the folder was read again".into(), ..Default::default() })
@@ -935,7 +945,7 @@ pub fn test_tab() -> Markup {
             "When a folder could not be read, the line says why, and Retry asks for it again. When a change ended without a clear answer, the site reads the folder again at once, so the list shows what is really there.".into(),
             "You will meet it in Admin Mode on the Linker tab, under the list of files.".into(),
         ] })
-        (Exhibit { name:"Inline review".into(), admin:true, piece:crate::review::InlineReview {
+        (Exhibit { name:"Inline review".into(), builder: Some("xenia_kit::review::InlineReview".into()), admin:true, piece:crate::review::InlineReview {
             question:"Delete 1?".into(), targets:vec![
                 crate::review::ReviewTarget { name:"Show S01/".into(), note:None, seats:vec![] },
                 crate::review::ReviewTarget { name:"notes.txt".into(), note:Some("kept: last copy".into()), seats:vec![] },
@@ -947,6 +957,7 @@ pub fn test_tab() -> Markup {
         ] })
         (Exhibit {
             name: "Headless disconnect".into(),
+            builder: Some("xenia_kit::composite::HeadlessDisconnect".into()),
             admin: false,
             piece: HeadlessDisconnect {
                 logo: Some(maud::PreEscaped(crate::style::NOESIS_FAVICON_SVG.into())),
@@ -960,7 +971,8 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
-            name: "Danger callout".into(), admin: true,
+            name: "Danger callout".into(),
+            builder: Some("xenia_kit::composite::DangerCallout".into()), admin: true,
             piece: DangerCallout {
                 title: "ALL DATA WILL BE PERMANENTLY LOST".into(),
                 body: "Formatting erases EVERYTHING on this drive and cannot be undone. Back up anything you want to keep before continuing.".into(),
@@ -973,7 +985,8 @@ pub fn test_tab() -> Markup {
             words: vec!["A warning makes the permanent loss clear before formatting a drive. This example does not change a drive.".into()],
         })
         (Exhibit {
-            name:"Scale strip".into(), admin:false,
+            name:"Scale strip".into(),
+            builder: Some("xenia_kit::composite::ScaleStrip".into()), admin:false,
             piece:crate::composite::ScaleStrip {
                 label:"Sample whole".into(), first:1, last:254,
                 bands:[
@@ -991,7 +1004,8 @@ pub fn test_tab() -> Markup {
             words:vec!["A whole drawn to scale, with labelled bands and marks. You will meet it in Admin Mode on the Devices tab when adjusting reserved and pool address ranges.".into()],
         })
         (Exhibit {
-            name: "Explain cards".into(), admin: false,
+            name: "Explain cards".into(),
+            builder: Some("xenia_kit::composite::ExplainCards".into()), admin: false,
             piece: explain_cards_specimen(),
             words: vec!["Press Explain to overlay numbered cards beside each marked part on the view, or press the info dot for a short inline note. Press anywhere outside a link or press Escape to close the cards.".into()],
         })
@@ -1001,11 +1015,12 @@ pub fn test_tab() -> Markup {
     let details=room("details",false,html! {
         (Exhibit {
             name: "Threshold-confirmed setting".into(),
+            builder: Some("xenia_kit::composite::CollapsibleBubble".into()),
             piece: recording_detail_specimen(),
             admin: false,
             words: vec!["Open Recording detail and try a higher level. Verbose and Everything ask for confirmation; Cancel or Escape keeps the last saved choice. This example changes no appliance settings.".into()],
         })
-        (Exhibit { name:"Detail sheet".into(), admin:true, piece: DetailSheet {
+        (Exhibit { name:"Detail sheet".into(), builder: Some("xenia_kit::composite::DetailSheet".into()), admin:true, piece: DetailSheet {
             glyph:Some("▣".into()), name:"homeserver-primary-nas".into(), subtitle:Some("SABRENT · USB · 3.6 TB".into()),
             role:Some(StatusMark::new(MarkTone::Good,"Your NAS")), close_label:Some("Close".into()),
             usage:true, reading:Some("1.5 TB free of 3.6 TB".into()), value:2.1, max:3.6, detail:Some("58% used".into()),
@@ -1031,7 +1046,8 @@ pub fn test_tab() -> Markup {
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
         (Exhibit {
-            name: "Step strip".into(), admin: false,
+            name: "Step strip".into(),
+            builder: Some("xenia_kit::composite::StepStrip".into()), admin: false,
             piece: StepStrip {
                 items: [
                     ("plugged", 1, "Plugged in", StepState::Done),
@@ -1048,7 +1064,8 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
-            name: "Drive chiplet".into(), admin: true,
+            name: "Drive chiplet".into(),
+            builder: Some("xenia_kit::composite::DriveChiplet".into()), admin: true,
             piece: html! { div data-catalog-specimen="anatomy" {
                 (DriveChiplet {
                     title: "Backup drive".into(),
@@ -1066,7 +1083,8 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
-            name: "Drill-down".into(), admin: false,
+            name: "Drill-down".into(),
+            builder: Some("xenia_kit::composite::DrillDown".into()), admin: false,
             piece: drill_down_specimen(),
             words: vec![
                 "A drill-down replaces one view with another in the same space. Back returns one step at a time.".into(),
@@ -1076,7 +1094,8 @@ pub fn test_tab() -> Markup {
     });
     let dialogs = room("dialogs", false, html! {
         (Exhibit {
-            name: "Unified drive modal".into(), admin: true,
+            name: "Unified drive modal".into(),
+            builder: Some("xenia_kit::ux::Dialog".into()), admin: true,
             piece: {
                 let id = DialogId::new("test-unified-drive-modal").expect("static unified drive modal id");
                 let action = |title: &str, description: &str, label: &str| ExplainedActionRow {
@@ -1123,7 +1142,8 @@ pub fn test_tab() -> Markup {
             words: vec!["Open the window to see the drive's location, health and space, with explanations beside its actions. Advanced tools holds the hardware details. The sample actions do nothing.".into()],
         })
         (Exhibit {
-            name: "Step modal".into(), admin: false,
+            name: "Step modal".into(),
+            builder: Some("xenia_kit::ux::Dialog".into()), admin: false,
             piece: {
                 let id = DialogId::new("test-step-modal").expect("static step modal id");
                 let steps = StepStrip {
@@ -1154,7 +1174,8 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
-            name: "Nominal backup drive modal".into(), admin: true,
+            name: "Nominal backup drive modal".into(),
+            builder: Some("xenia_kit::ux::Dialog".into()), admin: true,
             piece: {
                 let id = DialogId::new("test-nominal-drive-modal").expect("static nominal drive modal id");
                 let summary = DriveStatusSummary {
@@ -1192,6 +1213,7 @@ pub fn test_tab() -> Markup {
         })
         (Exhibit {
             name: "Tabbed manage dialog".into(),
+            builder: Some("xenia_kit::ux::Dialog".into()),
             admin: false,
             piece: tabbed_manage_dialog_specimen(),
             words: vec![
@@ -1202,6 +1224,7 @@ pub fn test_tab() -> Markup {
         })
         (Exhibit {
             name: "Settings Dialog (mixed fields + optional secret)".into(),
+            builder: Some("xenia_kit::ux::Dialog".into()),
             admin: false,
             piece: settings_dialog_specimen(),
             words: vec![
@@ -1209,7 +1232,7 @@ pub fn test_tab() -> Markup {
                 "Open the dialog and try sample values. Cancel closes it; Save is disabled because this example does not send or save anything.".into(),
             ],
         })
-        (Exhibit { name: "Your Keys".into(), admin: false, piece: your_keys_specimen(),
+        (Exhibit { name: "Your Keys".into(), builder: Some("xenia_kit::keys_modal::YourKeysModal".into()), admin: false, piece: your_keys_specimen(),
             words: vec!["Open a key to try its write-only form and live verification. This specimen never saves or sends values.".into()] })
         (categories_b::dialog_exhibits())
     });

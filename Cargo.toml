@@ -4,7 +4,9 @@ version = "0.17.3"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
-description = "Typed Coronatio markup and HTTP building blocks for household cartridges"
+description = "Typed markup, styles, and HTTP building blocks for Sovereign 3 and HomeSI custom tabs"
+readme = "README.md"
+repository = "https://github.com/HOMESERVERSLTD/xenia-kit"
 
 [features]
 default = ["builders"]

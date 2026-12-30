@@ -32,8 +32,8 @@ fn grid(parts: impl IntoIterator<Item = Markup>) -> Markup {
     ShowcaseGrid { content: flow(parts) }.render()
 }
 
-fn item(title: &str, content: Markup) -> Markup {
-    ShowcaseItem { title: title.into(), content }.render()
+fn item(title: &str, builder: &str, content: Markup) -> Markup {
+    ShowcaseItem { title: title.into(), builder: Some(builder.into()), content }.render()
 }
 
 fn slider(min: i64, max: i64, value: i64, step: Option<u64>, disabled: bool, dhcp: bool) -> Markup {
@@ -277,20 +277,20 @@ pub(super) fn dropdowns() -> Markup {
     flow([
         Paragraph{text:"Dropdown menus that open on press, providing a list of selectable options.".into()}.render(),
         grid([showcase::select()]),
-        item("Usage Notes", List{ordered:false,entries:vec![html!{"Press anywhere on the dropdown trigger to open the options list"},html!{"Keyboard accessible"}]}.render()),
+        item("Usage Notes", "xenia_kit::present::List", List{ordered:false,entries:vec![html!{"Press anywhere on the dropdown trigger to open the options list"},html!{"Keyboard accessible"}]}.render()),
     ])
 }
 
 pub(super) fn slider_category() -> Markup {
     let readout=|n: &str| SliderValue{label:"Value:".into(),value:n.into()}.render();
     flow([Paragraph{text:"Range slider component for selecting numeric values within a min/max range.".into()}.render(),grid([
-        item("Basic Slider", html!{(slider(0,100,50,None,false,false))(readout("50"))}),
-        item("Slider with Labels", html!{(SliderLabels{start:"More Leases".into(),end:"More Reservations".into()})(slider(0,100,25,None,false,false))(readout("25"))}),
-        item("Slider with Step", html!{(slider(0,100,75,Some(5),false,false))(readout("75"))}),
-        item("Disabled Slider", html!{(slider(0,100,75,None,true,false))(readout("75"))}),
-        item("DHCP Reservation Example", html!{(slider(8,247,50,None,false,true))(readout("50"))(AddressBoundaryReadouts{reserved_prefix:"192.168.123.2 - 192.168.123.".into(),reserved_end:"51".into(),pool_prefix:"192.168.123.".into(),pool_start:"52".into(),pool_suffix:" - 192.168.123.250".into()})}),
-        item("Range slider", Slider { id: Some("test-range-slider".into()), aria_label: Some("Range slider".into()), min: 0, max: 100, value: 50, input_seats: vec![crate::fragment::DataSeat::new("data-test-range-input", None).expect("valid specimen seat")], ..Slider::default() }.render()),
-        item("Range field", RangeField {
+        item("Basic Slider", "xenia_kit::ux::Slider", html!{(slider(0,100,50,None,false,false))(readout("50"))}),
+        item("Slider with Labels", "xenia_kit::ux::Slider", html!{(SliderLabels{start:"More Leases".into(),end:"More Reservations".into()})(slider(0,100,25,None,false,false))(readout("25"))}),
+        item("Slider with Step", "xenia_kit::ux::Slider", html!{(slider(0,100,75,Some(5),false,false))(readout("75"))}),
+        item("Disabled Slider", "xenia_kit::ux::Slider", html!{(slider(0,100,75,None,true,false))(readout("75"))}),
+        item("DHCP Reservation Example", "xenia_kit::ux::Slider", html!{(slider(8,247,50,None,false,true))(readout("50"))(AddressBoundaryReadouts{reserved_prefix:"192.168.123.2 - 192.168.123.".into(),reserved_end:"51".into(),pool_prefix:"192.168.123.".into(),pool_start:"52".into(),pool_suffix:" - 192.168.123.250".into()})}),
+        item("Range slider", "xenia_kit::ux::Slider", Slider { id: Some("test-range-slider".into()), aria_label: Some("Range slider".into()), min: 0, max: 100, value: 50, input_seats: vec![crate::fragment::DataSeat::new("data-test-range-input", None).expect("valid specimen seat")], ..Slider::default() }.render()),
+        item("Range field", "xenia_kit::composite::RangeField", RangeField {
             label: "Context window (tokens)".into(),
             slider: Slider {
                 id: Some("test-range-field-slider".into()),
@@ -351,6 +351,7 @@ pub(super) fn field_help_category() -> Markup {
         grid([
             item(
                 "Collapsed help on Select",
+                "xenia_kit::composite::FieldWithHelp",
                 FieldWithHelp {
                     label: "Memory cache precision".into(),
                     label_for: Some("test-field-help-cache-select".into()),
@@ -380,6 +381,7 @@ pub(super) fn field_help_category() -> Markup {
             ),
             item(
                 "Expanded help disclosure",
+                "xenia_kit::composite::FieldWithHelp",
                 FieldWithHelp {
                     label: "Keep memory cache on graphics card".into(),
                     label_for: Some("test-field-help-offload-select".into()),
@@ -409,6 +411,7 @@ pub(super) fn field_help_category() -> Markup {
             ),
             item(
                 "Collapsed help with always-visible warning",
+                "xenia_kit::composite::FieldWithHelp",
                 FieldWithHelp {
                     label: "Search pooling".into(),
                     label_for: Some("test-field-help-pooling-select".into()),
@@ -444,6 +447,7 @@ pub(super) fn field_help_category() -> Markup {
             ),
             item(
                 "Range field with help and hint",
+                "xenia_kit::composite::RangeField",
                 RangeField {
                     label: "Context window (tokens)".into(),
                     slider: Slider {
@@ -492,6 +496,7 @@ pub(super) fn textbox() -> Markup {
     flow([Paragraph{text:"Reliable text display component for logs, code, terminal output, and other text content.".into()}.render(),grid([
         item(
             "Log Variant",
+            "xenia_kit::ux::TextBox",
             TextBox {
                 kind: TextBoxKind::Log,
                 title: Some("System Logs".into()),
@@ -508,6 +513,7 @@ pub(super) fn textbox() -> Markup {
         ),
         item(
             "Code Variant",
+            "xenia_kit::ux::TextBox",
             TextBox {
                 kind: TextBoxKind::Code,
                 title: None,
@@ -524,6 +530,7 @@ pub(super) fn textbox() -> Markup {
         ),
         item(
             "Terminal Variant",
+            "xenia_kit::ux::TextBox",
             TextBox {
                 kind: TextBoxKind::Terminal,
                 title: None,
@@ -540,6 +547,7 @@ pub(super) fn textbox() -> Markup {
         ),
         item(
             "With Placeholder",
+            "xenia_kit::ux::TextBox",
             TextBox {
                 kind: TextBoxKind::Log,
                 title: None,
@@ -657,9 +665,9 @@ pub(super) fn table() -> Markup {
         ..Table::default()
     };
     html! {
-        (item("Service Table", showcase::table()))
-        (item("Ruled stack-list table", stack_list.render()))
-        (item("Scrollable ruled stack-grid table", scroll_grid.render()))
+        (item("Service Table", "xenia_kit::ux::Table", showcase::table()))
+        (item("Ruled stack-list table", "xenia_kit::ux::Table", stack_list.render()))
+        (item("Scrollable ruled stack-grid table", "xenia_kit::ux::Table", scroll_grid.render()))
     }
 }
 
@@ -709,15 +717,15 @@ fn services_status_specimen() -> Markup {
     };
     let mut dialog = Dialog::new(id.clone(), "Services Status", DialogSize::Large, grid());
     dialog.actions = Some(Button::dismiss("Close").render());
-    dialog_exhibit("Services Status modal", "Open the window to see which sample services are running. A service with a link opens in a new tab.", html! {
+    dialog_exhibit("Services Status modal", "xenia_kit::ux::Dialog", "Open the window to see which sample services are running. A service with a link opens in a new tab.", html! {
         (Button { tone: Some(ButtonTone::Secondary), crown_dialog_open: Some(id), ..Button::new("Open Services Status") })
         (grid())
         (dialog)
     })
 }
 
-fn dialog_exhibit(name: &str, words: &str, piece: Markup) -> Markup {
-    Exhibit { name: name.into(), admin: false, piece, words: vec![words.into()] }.render()
+fn dialog_exhibit(name: &str, builder: &str, words: &str, piece: Markup) -> Markup {
+    Exhibit { name: name.into(), builder: Some(builder.into()), admin: false, piece, words: vec![words.into()] }.render()
 }
 
 pub(super) fn dialog_exhibits() -> Markup {
@@ -900,10 +908,10 @@ pub(super) fn dialog_exhibits() -> Markup {
         (schedule)
     };
     html! {
-        (dialog_exhibit("Dialog sizes & stacked confirmation", "Open windows in different sizes, try the sample form, or open a second window to confirm a choice. Nothing is sent or saved.", sizes))
+        (dialog_exhibit("Dialog sizes & stacked confirmation", "xenia_kit::ux::Dialog", "Open windows in different sizes, try the sample form, or open a second window to confirm a choice. Nothing is sent or saved.", sizes))
         (services_status_specimen())
-        (dialog_exhibit("Folder picker modal", "Browse the sample folders and choose a destination. This does not change your real folders.", folders.render()))
-        (dialog_exhibit("Schedule modal", "Change how often the job would run. The choice fills the sample field but does not schedule a job.", schedule_specimen))
-        (dialog_exhibit("Action row", "A dialog footer puts Cancel and Confirm together. These buttons show the layout without changing anything.", actions.render()))
+        (dialog_exhibit("Folder picker modal", "xenia_kit::folder_picker::FolderPicker", "Browse the sample folders and choose a destination. This does not change your real folders.", folders.render()))
+        (dialog_exhibit("Schedule modal", "xenia_kit::schedule_modal::ScheduleModal", "Change how often the job would run. The choice fills the sample field but does not schedule a job.", schedule_specimen))
+        (dialog_exhibit("Action row", "xenia_kit::ux::ActionRow", "A dialog footer puts Cancel and Confirm together. These buttons show the layout without changing anything.", actions.render()))
     }
 }

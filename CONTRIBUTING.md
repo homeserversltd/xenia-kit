@@ -1,5 +1,9 @@
 # Contributing
 
+> Building a custom tab? Use HomeSI and Thyrsus to create and maintain it
+> in your own household repository. Start with the
+> [HomeSI quickstart in the README](README.md#quickstart-build-a-tab-on-homesi-with-hermes--thyrsus).
+
 This house does not accept external code, patches, forks, or pull requests.
 
 An honest house posts its terms at the gate before anyone spends an evening under them. Every line of software distributed under our mark is generated, weighed, and warranted inside our own workshop. What we mark, we warrant; we do not take unpaid labor from strangers only to close or overwrite it, and we do not take complaints by private email where a grievance vanishes into a one-sided drawer.

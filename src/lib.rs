@@ -1,4 +1,30 @@
-//! Household cartridges compose the crown's markup and load public seats at startup.
+//! Typed markup, shared styles, and HTTP building blocks for Sovereign 3.
+//!
+//! Build a custom HomeServer tab from HomeSI using the same components as the
+//! built-in tabs. Start with `CATALOG.md` and the visual Test tab: each quiet
+//! builder pointer names the public Rust API used by that specimen.
+//!
+//! # Features
+//!
+//! - `default = ["builders"]`: markup plus HTTP, schema, and transport support.
+//! - `markup`: typed Maud builders and checked copy macros without the HTTP stack.
+//! - `default-features = false`: shared styles and prose lint without markup.
+//!
+//! # Module map
+//!
+//! - `ux`, `composite`, and `layout`: controls, reusable groups, and page layout.
+//! - `folder_picker`, `keys_modal`, `schedule_modal`, `listing`, and `review`:
+//!   focused workflow components.
+//! - `fragment`, `health`, `events`, and `transport`: tab responses and serving.
+//! - `style` and `explain`: shared styles and rules for authored interface copy.
+//!
+//! Prefer `explain_*!` macros for literal copy so failures are caught when
+//! compiling. Runtime builders report a bounded lint finding and emit empty
+//! markup on invalid copy.
+//!
+//! With `builders`, `Schemas::load()` reads public schemas before binding.
+//! Set `XENIA_SCHEMA_BASE` to an HTTP(S) origin for local preview; otherwise
+//! the loader uses the local appliance socket.
 extern crate self as xenia_kit;
 pub mod explain;
 #[cfg(feature = "markup")]

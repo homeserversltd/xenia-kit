@@ -119,14 +119,22 @@ impl Render for ShowcaseGrid {
 }
 
 /// A labelled item in a showcase grid.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct ShowcaseItem {
     pub title: String,
+    /// Public Rust builder path for the specimen, not authored prose.
+    pub builder: Option<String>,
     pub content: Markup,
 }
 impl Render for ShowcaseItem {
     fn render(&self) -> Markup {
-        html! { div class="showcase-item" { h4 { (&self.title) } (self.content.clone()) } }
+        html! { div class="showcase-item" {
+            h4 { (&self.title) }
+            @if let Some(builder) = self.builder.as_deref().filter(|path| !path.is_empty()) {
+                code class="ui-exhibit__builder" { (builder) }
+            }
+            (self.content.clone())
+        } }
     }
 }
 

@@ -169,6 +169,9 @@ struct OwnedPointer {
 
 #[cfg(feature = "markup")]
 impl Dot {
+    /// Builds a dot from runtime copy. On rendering, invalid copy emits empty
+    /// `html! {}` and reports a bounded finding to stderr or [`set_sink`].
+    /// Prefer [`crate::explain_dot!`] for literal copy.
     pub fn new(label: impl Into<String>, what: impl Into<String>, second: Second<'_>) -> Self {
         Self {
             label: label.into(),
@@ -238,6 +241,9 @@ pub struct Card {
 
 #[cfg(feature = "markup")]
 impl Card {
+    /// Builds a card from runtime copy. On rendering, invalid copy emits empty
+    /// `html! {}` and reports a bounded finding to stderr or [`set_sink`].
+    /// Prefer [`crate::explain_card!`] for literal copy.
     pub fn new(part: impl Into<String>, title: impl Into<String>, what: impl Into<String>, second: Second<'_>) -> Self {
         Self { part: part.into(), title: title.into(), parts: vec![(Part::What, what.into()), (second.part(), second.text().to_owned())], pointer: None }
     }
@@ -304,6 +310,9 @@ pub struct Line {
 
 #[cfg(feature = "markup")]
 impl Line {
+    /// Builds a line from runtime copy. On rendering, invalid copy emits empty
+    /// `html! {}` and reports a bounded finding to stderr or [`set_sink`].
+    /// Prefer [`crate::explain_line!`] for literal copy.
     pub fn new(label: impl Into<String>, what: impl Into<String>, second: Second<'_>) -> Self {
         Self {
             label: label.into(),
@@ -342,6 +351,9 @@ pub struct Refusal {
 
 #[cfg(feature = "markup")]
 impl Refusal {
+    /// Builds a refusal from runtime copy. On rendering, invalid copy emits empty
+    /// `html! {}` and reports a bounded finding to stderr or [`set_sink`].
+    /// Prefer [`crate::explain_refusal!`] for literal copy.
     pub fn new(what: impl Into<String>, next: impl Into<String>) -> Self {
         Self {
             parts: vec![(Part::What, what.into()), (Part::Next, next.into())],
@@ -386,6 +398,9 @@ pub struct Empty {
 
 #[cfg(feature = "markup")]
 impl Empty {
+    /// Builds an empty-state explanation from runtime copy. On rendering, invalid
+    /// copy emits empty `html! {}` and reports a bounded finding to stderr or
+    /// [`set_sink`]. Prefer [`crate::explain_empty!`] for literal copy.
     pub fn new(what: impl Into<String>, how: impl Into<String>) -> Self {
         Self {
             parts: vec![(Part::What, what.into()), (Part::How, how.into())],

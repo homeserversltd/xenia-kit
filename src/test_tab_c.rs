@@ -21,8 +21,8 @@ use crate::{
     Markup, Render,
 };
 
-fn item(title: &str, content: Markup) -> Markup {
-    ShowcaseItem { title: title.into(), content }.render()
+fn item(title: &str, builder: &str, content: Markup) -> Markup {
+    ShowcaseItem { title: title.into(), builder: Some(builder.into()), content }.render()
 }
 
 fn grid(items: impl IntoIterator<Item = Markup>) -> Markup {
@@ -152,12 +152,12 @@ pub(super) fn stat_tiles() -> Markup {
         ..StatTiles::default()
     };
     grid([
-        item("System readings", system_tiles().render()),
-        item("States", states.render()),
-        item("Raised readings", raised_readings.render()),
-        item("Readings in a row", readings_in_a_row.render()),
-        item("Toggleable tiles", toggleable.render()),
-        item("Semantic tiles", semantic.render()),
+        item("System readings", "xenia_kit::composite::StatTiles", system_tiles().render()),
+        item("States", "xenia_kit::composite::StatTiles", states.render()),
+        item("Raised readings", "xenia_kit::composite::StatTiles", raised_readings.render()),
+        item("Readings in a row", "xenia_kit::composite::StatTiles", readings_in_a_row.render()),
+        item("Toggleable tiles", "xenia_kit::composite::StatTiles", toggleable.render()),
+        item("Semantic tiles", "xenia_kit::composite::StatTiles", semantic.render()),
     ])
 }
 
@@ -261,14 +261,14 @@ pub(super) fn segmented() -> Markup {
                 option.checked = index == selected;
                 option
             }).collect();
-            items.push(item(&format!("{group} — {}", selected + 1), choice.render()));
+            items.push(item(&format!("{group} — {}", selected + 1), "xenia_kit::composite::Segmented", choice.render()));
         }
     }
     grid(items)
 }
 
 pub(super) fn choice() -> Markup {
-    grid([item("Sample update schedule", Choice {
+    grid([item("Sample update schedule", "xenia_kit::composite::Choice", Choice {
         name: "test-update-schedule".into(),
         label: "Sample update schedule".into(),
         options: vec![
@@ -291,7 +291,7 @@ pub(super) fn choice() -> Markup {
             },
         ],
         ..Choice::default()
-    }.render()), item("Upstream resolver", Choice {
+    }.render()), item("Upstream resolver", "xenia_kit::composite::Choice", Choice {
         name: "test-inline-resolver".into(),
         label: "Upstream resolver".into(),
         inline: true,
@@ -316,9 +316,9 @@ pub(super) fn switches() -> Markup {
         .render()
     };
     grid([
-        item("On", switch("Wi-Fi radio", Some("Applies at once."), true, false)),
-        item("Off", switch("Wi-Fi radio", None, false, false)),
-        item("Disabled", switch("Wi-Fi radio", Some("No radio answered."), false, true)),
+        item("On", "xenia_kit::composite::Switch", switch("Wi-Fi radio", Some("Applies at once."), true, false)),
+        item("Off", "xenia_kit::composite::Switch", switch("Wi-Fi radio", None, false, false)),
+        item("Disabled", "xenia_kit::composite::Switch", switch("Wi-Fi radio", Some("No radio answered."), false, true)),
     ])
 }
 
@@ -326,6 +326,7 @@ pub(super) fn empty_states() -> Markup {
     grid([
         item(
             "With a next step",
+            "xenia_kit::composite::EmptyState",
             EmptyState {
                 title: "No GPU on this box".into(),
                 why: Some("Local models load into a graphics card's own memory.".into()),
@@ -336,6 +337,7 @@ pub(super) fn empty_states() -> Markup {
         ),
         item(
             "With an action",
+            "xenia_kit::composite::EmptyState",
             EmptyState {
                 title: "No portals yet".into(),
                 why: Some("A portal opens one of your services from here.".into()),
@@ -350,6 +352,7 @@ pub(super) fn empty_states() -> Markup {
         ),
         item(
             "Nothing waiting",
+            "xenia_kit::composite::EmptyState",
             EmptyState {
                 title: "Nothing waiting".into(),
                 why: Some("Every file this box watches is as it should be.".into()),
@@ -397,7 +400,7 @@ pub(super) fn sub_tabs(depth: u8) -> Markup {
         trailing: Some(crate::ux::Toggle { label: Some("Anonymize".into()), ..Default::default() }.render()),
         ..SubTabs::default()
     };
-    grid([item("In-place sub-views", outer.render()), item("Shared control", trailing.render())])
+    grid([item("In-place sub-views", "xenia_kit::composite::SubTabs", outer.render()), item("Shared control", "xenia_kit::composite::SubTabs", trailing.render())])
 }
 
 pub(super) fn setting_rows() -> Markup {
@@ -421,11 +424,11 @@ pub(super) fn setting_rows() -> Markup {
     let mut password = row("Dashboard password", "Not set", SettingState::Unset);
     password.field = Some(SettingField { name: "dashboard_password".into(), minlength: Some(12), maxlength: Some(256), new_password: true });
     grid([
-        item("Connected", SettingRows { label: "Connected setting".into(), rows: vec![connected] }.render()),
-        item("Unset", SettingRows { label: "Unset setting".into(), rows: vec![row("API token", "Not set", SettingState::Unset)] }.render()),
-        item("Error", SettingRows { label: "Refused setting".into(), rows: vec![row("Forgejo token", "The box refused this token.", SettingState::Error)] }.render()),
-        item("Saving", SettingRows { label: "Saving setting".into(), rows: vec![row("API token", "Saving", SettingState::Saving)] }.render()),
-        item("Secrets", SettingRows { label: "Secrets".into(), rows: vec![password, row("Forgejo token", "Connected to git.home.arpa", SettingState::Ok), row("API token", "Not set", SettingState::Unset)] }.render()),
+        item("Connected", "xenia_kit::composite::SettingRows", SettingRows { label: "Connected setting".into(), rows: vec![connected] }.render()),
+        item("Unset", "xenia_kit::composite::SettingRows", SettingRows { label: "Unset setting".into(), rows: vec![row("API token", "Not set", SettingState::Unset)] }.render()),
+        item("Error", "xenia_kit::composite::SettingRows", SettingRows { label: "Refused setting".into(), rows: vec![row("Forgejo token", "The box refused this token.", SettingState::Error)] }.render()),
+        item("Saving", "xenia_kit::composite::SettingRows", SettingRows { label: "Saving setting".into(), rows: vec![row("API token", "Saving", SettingState::Saving)] }.render()),
+        item("Secrets", "xenia_kit::composite::SettingRows", SettingRows { label: "Secrets".into(), rows: vec![password, row("Forgejo token", "Connected to git.home.arpa", SettingState::Ok), row("API token", "Not set", SettingState::Unset)] }.render()),
     ])
 }
 
@@ -515,17 +518,17 @@ pub(super) fn update_cards() -> Markup {
         ..UpdateOutcomeStrip::default()
     };
     grid([
-        item("Waiting", list("Waiting file", vec![waiting.clone()])),
-        item("No diff", list("File without diff", vec![missing.clone()])),
-        item("Kept Mine", list("Kept file", vec![silenced.clone()])),
-        item("File list", list("Updates", vec![waiting, UpdateCard { diff: Some("-before\n+after".into()), ..missing }, silenced])),
-        item("Recent run outcomes", maud::html! {
+        item("Waiting", "xenia_kit::composite::UpdateCards", list("Waiting file", vec![waiting.clone()])),
+        item("No diff", "xenia_kit::composite::UpdateCards", list("File without diff", vec![missing.clone()])),
+        item("Kept Mine", "xenia_kit::composite::UpdateCards", list("Kept file", vec![silenced.clone()])),
+        item("File list", "xenia_kit::composite::UpdateCards", list("Updates", vec![waiting, UpdateCard { diff: Some("-before\n+after".into()), ..missing }, silenced])),
+        item("Recent run outcomes", "xenia_kit::composite::UpdateOutcomeStrip", maud::html! {
             (Paragraph { text: "These example buttons show hover and keyboard focus. They don't open a run here.".into() })
             (outcomes("Interactive outcome buttons", true))
             (Paragraph { text: "Read-only badges show the same outcomes.".into() })
             (outcomes("Static outcome badges", false))
         }),
-        item("Update history & activity", maud::html! {
+        item("Update history & activity", "xenia_kit::composite::UpdateHistoryList", maud::html! {
             (Paragraph { text: "Recent runs show what finished and what failed. The Copy buttons are for display here.".into() })
             (UpdateHistoryList {
                 ordered: true,
@@ -583,7 +586,7 @@ pub(super) fn update_cards() -> Markup {
                 ..UpdateHistoryList::default()
             })
         }),
-        item("Module bubbles & Safe mode breaker", {
+        item("Module bubbles & Safe mode breaker", "xenia_kit::composite::UpdateSafeBreaker", {
             let bubble = |title: &str, repo: &str, summary: &str, enabled, disabled| UpdateModuleBubble {
                 title: title.into(),
                 repo: Some(repo.into()),
@@ -607,7 +610,7 @@ pub(super) fn update_cards() -> Markup {
             ];
             maud::html! { (breaker) (update_other_modules(&other)) }
         }),
-        item("Safe mode vs Developer mode", UpdateModeDelta {
+        item("Safe mode vs Developer mode", "xenia_kit::composite::UpdateModeDelta", UpdateModeDelta {
             manual_url: Some("/manual/how/update-modes/".into()),
             ..UpdateModeDelta::default()
         }.render()),
@@ -625,7 +628,7 @@ pub(super) fn usage_bars() -> Markup {
         bar("EAR", "Empty", "0 of 16 blocks", 0, None, UsageBarState::Empty, None),
         bar("USED", "Used", "10 of 16 · 62%", 10, None, UsageBarState::Total, None),
     ] };
-    grid([item("GPU · 16 GiB", gpu.render())])
+    grid([item("GPU · 16 GiB", "xenia_kit::composite::UsageBars", gpu.render())])
 }
 
 pub(super) fn block_gauge() -> Markup {
@@ -673,10 +676,10 @@ pub(super) fn block_gauge() -> Markup {
         }
     };
     grid([
-        item("Graphics card · 15 blocks", graphics_card.render()),
-        item("Graphics card · 11-block BRAIN preview", preview.render()),
-        item("8-block card", small.render()),
-        item("Role marks", marks),
+        item("Graphics card · 15 blocks", "xenia_kit::composite::BlockGauge", graphics_card.render()),
+        item("Graphics card · 11-block BRAIN preview", "xenia_kit::composite::BlockGauge", preview.render()),
+        item("8-block card", "xenia_kit::composite::BlockGauge", small.render()),
+        item("Role marks", "xenia_kit::composite::RoleMark", marks),
     ])
 }
 
@@ -694,5 +697,5 @@ pub(super) fn line_chart() -> Markup {
         points: vec![],
         ..LineChart::default()
     };
-    grid([item("Power · 60s", populated.render()), item("Waiting for samples", waiting.render())])
+    grid([item("Power · 60s", "xenia_kit::composite::LineChart", populated.render()), item("Waiting for samples", "xenia_kit::composite::LineChart", waiting.render())])
 }

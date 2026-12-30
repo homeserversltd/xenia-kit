@@ -1598,6 +1598,8 @@ impl Render for Guide {
 #[derive(Clone, Default)]
 pub struct Exhibit {
     pub name: String,
+    /// Public Rust builder path for the specimen, not authored prose.
+    pub builder: Option<String>,
     pub piece: Markup,
     pub admin: bool,
     pub words: Vec<String>,
@@ -1610,6 +1612,9 @@ impl Render for Exhibit {
             div class="ui-exhibit__piece" data-admin-mode=[self.admin.then_some("true")] { (self.piece.clone()) }
             div class="ui-exhibit__words" {
                 @if check_prose(Part::Title, &self.name) { h4 class="ui-exhibit__name" { (&self.name) } }
+                @if let Some(builder) = self.builder.as_deref().filter(|path| !path.is_empty()) {
+                    code class="ui-exhibit__builder" { (builder) }
+                }
                 @for paragraph in &self.words {
                     @if check_prose(Part::Body, paragraph) { p { (paragraph) } }
                 }

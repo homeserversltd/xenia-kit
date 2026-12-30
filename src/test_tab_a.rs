@@ -20,8 +20,8 @@ fn compose(parts: Vec<Markup>) -> Markup {
     html! { @for part in parts { (part) } }
 }
 
-fn item(title: &str, parts: Vec<Markup>) -> Markup {
-    ShowcaseItem { title: title.into(), content: compose(parts) }.render()
+fn item(title: &str, builder: &str, parts: Vec<Markup>) -> Markup {
+    ShowcaseItem { title: title.into(), builder: Some(builder.into()), content: compose(parts) }.render()
 }
 
 fn grid(items: Vec<Markup>) -> Markup {
@@ -124,20 +124,20 @@ pub(super) fn category_tabs(depth: u8) -> Markup {
 
 pub(super) fn category_inputs() -> Markup {
     grid(vec![
-        item("Text Input", vec![Input { label: Some("Username".into()), kind: Some("text".into()), placeholder: Some("Enter username".into()), delegated: true, ..Input::default() }.render()]),
-        item("Textarea", vec![Textarea {
+        item("Text Input", "xenia_kit::ux::Input", vec![Input { label: Some("Username".into()), kind: Some("text".into()), placeholder: Some("Enter username".into()), delegated: true, ..Input::default() }.render()]),
+        item("Textarea", "xenia_kit::ux::Textarea", vec![Textarea {
             label: Some("Notes".into()),
             value: Some("Check backup status.\nRecord the result here.".into()),
             rows: Some(3),
             maxlength: Some(200),
             ..Textarea::default()
         }.render()]),
-        item("Input with Error", vec![Input { label: Some("Email".into()), kind: Some("text".into()), value: Some("ab".into()), error: Some("Input must be at least 3 characters".into()), delegated: true, ..Input::default() }.render()]),
-        item("Password Input", vec![Input { kind: Some("password".into()), placeholder: Some("Enter password".into()), ..Input::default() }.render()]),
-        item("Required Field", vec![Input { required: true, placeholder: Some("This field is required".into()), ..Input::default() }.render()]),
-        item("Disabled Input", vec![Input { value: Some("Cannot edit".into()), disabled: true, ..Input::default() }.render()]),
-        item("Display Variant", vec![Input { value: Some("homeserver".into()), display: true, readonly: true, ..Input::default() }.render()]),
-        item("Input Sizes", vec![
+        item("Input with Error", "xenia_kit::ux::Input", vec![Input { label: Some("Email".into()), kind: Some("text".into()), value: Some("ab".into()), error: Some("Input must be at least 3 characters".into()), delegated: true, ..Input::default() }.render()]),
+        item("Password Input", "xenia_kit::ux::Input", vec![Input { kind: Some("password".into()), placeholder: Some("Enter password".into()), ..Input::default() }.render()]),
+        item("Required Field", "xenia_kit::ux::Input", vec![Input { required: true, placeholder: Some("This field is required".into()), ..Input::default() }.render()]),
+        item("Disabled Input", "xenia_kit::ux::Input", vec![Input { value: Some("Cannot edit".into()), disabled: true, ..Input::default() }.render()]),
+        item("Display Variant", "xenia_kit::ux::Input", vec![Input { value: Some("homeserver".into()), display: true, readonly: true, ..Input::default() }.render()]),
+        item("Input Sizes", "xenia_kit::ux::Input", vec![
             Input { size: Some(Size::Small), placeholder: Some("Small input".into()), ..Input::default() }.render(),
             Input { size: Some(Size::Medium), placeholder: Some("Medium input".into()), ..Input::default() }.render(),
             Input { size: Some(Size::Large), placeholder: Some("Large input".into()), ..Input::default() }.render(),
@@ -148,24 +148,24 @@ pub(super) fn category_inputs() -> Markup {
 pub(super) fn category_cards() -> Markup {
     let action = Button { text: "Action".into(), tone: Some(ButtonTone::Primary), size: Some(Size::Small), ..Button::default() };
     grid(vec![
-        item("Default Card", vec![Card { body: CardBody::Paragraph("This is a default card with some content.".into()), ..Card::default() }.render()]),
-        item("Card with Header", vec![Card { body: CardBody::Paragraph("Card body content goes here.".into()), header: Some("Card Header".into()), ..Card::default() }.render()]),
-        item("Card with Footer", vec![Card { body: CardBody::Text("Card with footer actions.".into()), footer: vec![action], body_wrapper: true, ..Card::default() }.render()]),
-        item("Clickable Card", vec![Card { body: CardBody::Text("Press this card to interact.".into()), state: Some(CardState::Clickable), ..Card::default() }.render()]),
-        item("Active Card", vec![Card { body: CardBody::Text("This card indicates an active state.".into()), state: Some(CardState::Active), ..Card::default() }.render()]),
-        item("Error Card", vec![Card { body: CardBody::Text("This card indicates an error state.".into()), state: Some(CardState::Error), ..Card::default() }.render()]),
+        item("Default Card", "xenia_kit::ux::Card", vec![Card { body: CardBody::Paragraph("This is a default card with some content.".into()), ..Card::default() }.render()]),
+        item("Card with Header", "xenia_kit::ux::Card", vec![Card { body: CardBody::Paragraph("Card body content goes here.".into()), header: Some("Card Header".into()), ..Card::default() }.render()]),
+        item("Card with Footer", "xenia_kit::ux::Card", vec![Card { body: CardBody::Text("Card with footer actions.".into()), footer: vec![action], body_wrapper: true, ..Card::default() }.render()]),
+        item("Clickable Card", "xenia_kit::ux::Card", vec![Card { body: CardBody::Text("Press this card to interact.".into()), state: Some(CardState::Clickable), ..Card::default() }.render()]),
+        item("Active Card", "xenia_kit::ux::Card", vec![Card { body: CardBody::Text("This card indicates an active state.".into()), state: Some(CardState::Active), ..Card::default() }.render()]),
+        item("Error Card", "xenia_kit::ux::Card", vec![Card { body: CardBody::Text("This card indicates an error state.".into()), state: Some(CardState::Error), ..Card::default() }.render()]),
     ])
 }
 
 pub(super) fn category_badges() -> Markup {
     grid(vec![
-        item("Badge Variants", vec![ShowcaseRow{modal_controls:false,content:html!{
+        item("Badge Variants", "xenia_kit::ux::Badge", vec![ShowcaseRow{modal_controls:false,content:html!{
             (badge("Primary", Some(Tone::Primary), None)) (badge("Secondary", Some(Tone::Secondary), None))
             (badge("Success", Some(Tone::Success), None)) (badge("Warning", Some(Tone::Warning), None))
             (badge("Danger", Some(Tone::Danger), None)) (badge("Info", Some(Tone::Info), None))
         }}.render()]),
-        item("Badge Sizes", vec![badge("Small", None, Some(Size::Small)), badge("Medium", None, Some(Size::Medium)), badge("Large", None, Some(Size::Large))]),
-        item("Badge Usage Examples", vec![
+        item("Badge Sizes", "xenia_kit::ux::Badge", vec![badge("Small", None, Some(Size::Small)), badge("Medium", None, Some(Size::Medium)), badge("Large", None, Some(Size::Large))]),
+        item("Badge Usage Examples", "xenia_kit::ux::Badge", vec![
             Text{kind:TextKind::Div,content:html! { "Status: " (badge("Online", Some(Tone::Success), None)) }}.render(),
             Text{kind:TextKind::Div,content:html! { "Count: " (badge("42", Some(Tone::Primary), None)) }}.render(),
             Text{kind:TextKind::Div,content:html! { "Alert: " (badge("Critical", Some(Tone::Danger), None)) }}.render(),
@@ -175,39 +175,39 @@ pub(super) fn category_badges() -> Markup {
 
 pub(super) fn category_checkboxes() -> Markup {
     grid(vec![
-        item("Basic Checkboxes", vec![
+        item("Basic Checkboxes", "xenia_kit::ux::Checkbox", vec![
             checkbox("Checked checkbox", None, true, false, true),
             checkbox("Unchecked checkbox", None, false, false, true),
             checkbox("Another checked", None, true, false, true),
         ]),
-        item("Checkbox Sizes", vec![
+        item("Checkbox Sizes", "xenia_kit::ux::Checkbox", vec![
             checkbox("Small checkbox", Some(Size::Small), true, false, false),
             checkbox("Medium checkbox", Some(Size::Medium), false, false, false),
             checkbox("Large checkbox", Some(Size::Large), true, false, false),
         ]),
-        item("Disabled Checkboxes", vec![
+        item("Disabled Checkboxes", "xenia_kit::ux::Checkbox", vec![
             checkbox("Disabled unchecked", None, false, true, false),
             checkbox("Disabled checked", None, true, true, false),
         ]),
-        item("Stats Tab Style (Grouped)",vec![DeviceChoices{device:"nas".into(),choices:vec![DriveChoice{label:"Read".into(),checked:true},DriveChoice{label:"Write".into(),checked:false}]}.render()]),
+        item("Stats Tab Style (Grouped)", "xenia_kit::specimen::DeviceChoices",vec![DeviceChoices{device:"nas".into(),choices:vec![DriveChoice{label:"Read".into(),checked:true},DriveChoice{label:"Write".into(),checked:false}]}.render()]),
     ])
 }
 
 pub(super) fn category_utilities() -> Markup {
     grid(vec![
-        item("Plus Button", vec![
+        item("Plus Button", "xenia_kit::ux::PlusButton", vec![
             crate::ux::PlusButton { size: Some(Size::Small), ..Default::default() }.render(),
             crate::ux::PlusButton { size: Some(Size::Medium), ..Default::default() }.render(),
             crate::ux::PlusButton { size: Some(Size::Large), ..Default::default() }.render(),
             crate::ux::PlusButton { secondary: true, ..Default::default() }.render(),
             crate::ux::PlusButton { disabled: true, ..Default::default() }.render(),
         ]),
-        item("Editable Field", vec![
+        item("Editable Field", "xenia_kit::ux::EditableField", vec![
             EditableField { value: "Select to edit this text".into(), size: Some(EditableSize::Medium), aria_label: Some("Editable example".into()), seats: vec![crate::fragment::DataSeat::new("data-example-editable", None).expect("valid specimen seat")], ..EditableField::default() }.render(),
             EditableField { value: "Empty field — select to edit".into(), size: Some(EditableSize::Small), placeholder: true, ..EditableField::default() }.render(),
             EditableField { value: "Disabled field".into(), disabled: true, ..EditableField::default() }.render(),
         ]),
-        item("Status Dot", vec![
+        item("Status Dot", "xenia_kit::layout::StatusDot", vec![
             Text{kind:TextKind::Div,content:html! { "Status: " (StatusDot::Up) " Online" }}.render(),
             Text{kind:TextKind::Div,content:html! { "Status: " (StatusDot::Down) " Offline" }}.render(),
             Text{kind:TextKind::Div,content:html! { "Status: " (StatusDot::Unknown) " Unknown" }}.render(),
@@ -243,7 +243,7 @@ pub(super) fn category_calendar_time() -> Markup {
     let month_days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         .into_iter().map(str::to_owned).collect();
     grid(vec![
-        item("Calendar - Weekly Mode", vec![Calendar { mode: CalendarMode::Weekdays(weekdays), hx: Default::default() }.render(),CalendarReadout{value:String::new()}.render()]),
+        item("Calendar - Weekly Mode", "xenia_kit::ux::Calendar", vec![Calendar { mode: CalendarMode::Weekdays(weekdays), hx: Default::default() }.render(),CalendarReadout{value:String::new()}.render()]),
         MonthlyCalendarItem{title:"Calendar - Monthly Mode".into(),content:Calendar {
             mode: CalendarMode::Monthly {
                 previous: "Previous".into(), next: "Next".into(),
@@ -252,11 +252,11 @@ pub(super) fn category_calendar_time() -> Markup {
             },
             hx: Default::default(),
         }.render()}.render(),
-        item("Time Picker", vec![
+        item("Time Picker", "xenia_kit::ux::TimePicker", vec![
             TimePicker { value: "03:00".into(), delegated: true, ..TimePicker::default() }.render(),
             TimeReadout{before:"Selected: ".into(),value:"03:00".into(),after:" (24-hour format)".into()}.render(),
         ]),
-        item("Disabled States", vec![Calendar { mode: CalendarMode::Disabled("Monday".into()), hx: Default::default() }.render(),TimePicker{value:"09:00".into(),disabled:true,..TimePicker::default()}.render()]),
+        item("Disabled States", "xenia_kit::ux::Calendar", vec![Calendar { mode: CalendarMode::Disabled("Monday".into()), hx: Default::default() }.render(),TimePicker{value:"09:00".into(),disabled:true,..TimePicker::default()}.render()]),
     ])
 }
 
