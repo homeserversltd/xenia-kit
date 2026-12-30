@@ -16,7 +16,7 @@ pub struct TabChoice {
 #[derive(Clone, Copy, Debug)]
 pub enum TabDepth { Document, Panel, Category }
 impl TabDepth {
-    fn number(self) -> u8 { match self { Self::Document => 0, Self::Panel => 1, Self::Category => 2 } }
+    pub(crate) fn number(self) -> u8 { match self { Self::Document => 0, Self::Panel => 1, Self::Category => 2 } }
 }
 
 /// A delegated tab strip. Panel is a pane section; Category is a category.

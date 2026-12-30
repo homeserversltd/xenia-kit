@@ -211,6 +211,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_tabs.css"),
     },
     Sheet {
+        path: "library/_test-tab.css",
+        css: include_str!("../style/library/_test-tab.css"),
+    },
+    Sheet {
         path: "library/_text-box.css",
         css: include_str!("../style/library/_text-box.css"),
     },

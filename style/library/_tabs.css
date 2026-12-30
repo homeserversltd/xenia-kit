@@ -2,8 +2,8 @@
 
 /* Keep pane and dialog tabs in one reachable row on phones. */
 @media (max-width: 640px) {
-  .ui-tab-group.ui-tab-group.ui-tab-group,
-  dialog.crown-dialog .ui-tab-group.ui-tab-group {
+  .ui-tab-group.ui-tab-group.ui-tab-group:where(:not(.ui-tab-group--chips)),
+  dialog.crown-dialog .ui-tab-group.ui-tab-group:where(:not(.ui-tab-group--chips)) {
     flex-direction: row;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -12,8 +12,8 @@
     gap: 0.4rem;
     scrollbar-width: thin;
   }
-  .ui-tab-group.ui-tab-group.ui-tab-group > .ui-tab,
-  dialog.crown-dialog .ui-tab-group.ui-tab-group > .ui-tab {
+  .ui-tab-group.ui-tab-group.ui-tab-group:where(:not(.ui-tab-group--chips)) > .ui-tab,
+  dialog.crown-dialog .ui-tab-group.ui-tab-group:where(:not(.ui-tab-group--chips)) > .ui-tab {
     flex: 0 0 auto;
     width: auto;
     min-width: max-content;

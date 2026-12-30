@@ -4,7 +4,7 @@
 //! its content.
 //! No HTML element tags or class values are authored here.
 use crate::{
-    html, Markup, Render,
+    html, Markup, Render, fragment::DataSeat,
     composite::{SubTab, SubTabs},
     specimen::{DeviceChoices, DriveChoice, CalendarReadout, TimeReadout, AddressCalendarItem, MonthlyCalendarItem, VisibilityCard,VisibilityTab,VisibilityTabSet,VisibilityNote,VisibilityNoteKind},
     present::{Text, TextKind,Paragraph,CatalogGrid,CatalogKind,ShowcaseArticle,ShowcaseRow,ShowcaseBox},
@@ -48,11 +48,13 @@ fn tab(label: &str) -> Tab {
     Tab { label: label.into(), ..Tab::default() }
 }
 
-fn tabs(tabs: Vec<Tab>) -> Markup {
-    Tabs { tabs, ..Tabs::default() }.render()
-}
-
-fn category_tabs() -> Markup {
+pub(super) fn category_tabs(depth: u8) -> Markup {
+    let tabs = |tabs: Vec<Tab>| Tabs {
+        tabs,
+        seats: vec![DataSeat::new("data-tab-depth", Some(depth.to_string())).expect("static tab depth seat")],
+        ..Tabs::default()
+    }.render();
+    let inner_depth = depth + 1;
     let article=|title:&str, parts:Vec<Markup>| ShowcaseArticle{title:title.into(),content:html!{@for p in parts {(p)}}}.render();
     let intro = Paragraph { text: "One tab control powers the main tab bar, pane sections, and category chips — with shared depth, icon, visibility, and star support.".into() };
     let rows=grid(vec![
@@ -97,18 +99,18 @@ fn category_tabs() -> Markup {
         }])]),
     ]);
     let inner = SubTabs {
-        scope: "tabs-depth-inner".into(), label: "Depth 2 sections".into(), depth: 2, selected: None,
+        scope: "tabs-depth-inner".into(), label: "Nested sections".into(), depth: inner_depth, selected: None,
         tabs: vec![
-            SubTab { id: "first".into(), label: "Depth 2 — first".into(), content: html! { "First nested panel" }, ..SubTab::default() },
-            SubTab { id: "second".into(), label: "Depth 2 — second".into(), content: html! { "Second nested panel" }, ..SubTab::default() },
+            SubTab { id: "first".into(), label: "First".into(), content: html! { "First nested panel" }, ..SubTab::default() },
+            SubTab { id: "second".into(), label: "Second".into(), content: html! { "Second nested panel" }, ..SubTab::default() },
         ],
         ..SubTabs::default()
     };
     let nested=ShowcaseBox{content:SubTabs {
-        scope: "tabs-depth-outer".into(), label: "Depth 1 sections".into(), depth: 1, selected: None,
+        scope: "tabs-depth-outer".into(), label: "Outer sections".into(), depth, selected: None,
         tabs: vec![
-            SubTab { id: "nested".into(), label: "Depth 1 — nested".into(), content: inner.render(), ..SubTab::default() },
-            SubTab { id: "other".into(), label: "Depth 1 — other".into(), content: html! { "Other panel" }, ..SubTab::default() },
+            SubTab { id: "nested".into(), label: "Nested".into(), content: inner.render(), ..SubTab::default() },
+            SubTab { id: "other".into(), label: "Other".into(), content: html! { "Other panel" }, ..SubTab::default() },
         ],
         ..SubTabs::default()
     }.render()};
@@ -116,11 +118,11 @@ fn category_tabs() -> Markup {
         "Upload", "Stats", "backBlaze", "DHCP", "Firewall", "Wake on LAN", "Linker", "Test", "testing",
     ].into_iter().enumerate().map(|(index, label)| Tab { label: label.into(), active: index == 0, ..Tab::default() }).collect())};
     html!{(intro)(rows)(Text{kind:TextKind::Heading4,content:html!{"Nested depth"}})
-        (Paragraph{text:"Top navigation is depth 0. A pane group is depth 1, and a group inside its panel is depth 2. The category strip above shows wrapping chips.".into()})(nested)
-        (Text{kind:TextKind::Heading4,content:html!{"Overflow"}})(Paragraph{text:"The group wraps instead of clipping once a row runs out of width.".into()})(overflow)}
+        (Paragraph{text:"Each group sits one level deeper than the group that contains it. The category strip above shows wrapping chips.".into()})(nested)
+        (Text{kind:TextKind::Heading4,content:html!{"Overflow"}})(Paragraph{text:"On a phone, scroll sideways to reach the rest of the row.".into()})(overflow)}
 }
 
-fn category_inputs() -> Markup {
+pub(super) fn category_inputs() -> Markup {
     grid(vec![
         item("Text Input", vec![Input { label: Some("Username".into()), kind: Some("text".into()), placeholder: Some("Enter username".into()), delegated: true, ..Input::default() }.render()]),
         item("Textarea", vec![Textarea {
@@ -143,7 +145,7 @@ fn category_inputs() -> Markup {
     ])
 }
 
-fn category_cards() -> Markup {
+pub(super) fn category_cards() -> Markup {
     let action = Button { text: "Action".into(), tone: Some(ButtonTone::Primary), size: Some(Size::Small), ..Button::default() };
     grid(vec![
         item("Default Card", vec![Card { body: CardBody::Paragraph("This is a default card with some content.".into()), ..Card::default() }.render()]),
@@ -155,7 +157,7 @@ fn category_cards() -> Markup {
     ])
 }
 
-fn category_badges() -> Markup {
+pub(super) fn category_badges() -> Markup {
     grid(vec![
         item("Badge Variants", vec![ShowcaseRow{modal_controls:false,content:html!{
             (badge("Primary", Some(Tone::Primary), None)) (badge("Secondary", Some(Tone::Secondary), None))
@@ -171,7 +173,7 @@ fn category_badges() -> Markup {
     ])
 }
 
-fn category_checkboxes() -> Markup {
+pub(super) fn category_checkboxes() -> Markup {
     grid(vec![
         item("Basic Checkboxes", vec![
             checkbox("Checked checkbox", None, true, false, true),
@@ -191,7 +193,7 @@ fn category_checkboxes() -> Markup {
     ])
 }
 
-fn category_utilities() -> Markup {
+pub(super) fn category_utilities() -> Markup {
     grid(vec![
         item("Plus Button", vec![
             crate::ux::PlusButton { size: Some(Size::Small), ..Default::default() }.render(),
@@ -213,7 +215,7 @@ fn category_utilities() -> Markup {
     ])
 }
 
-fn category_visibility_system() -> Markup {
+pub(super) fn category_visibility_system() -> Markup {
     let size=ShowcaseArticle{title:"Toggle sizes".into(),content:ShowcaseRow{modal_controls:false,content:html!{
         (VisibilityToggle { visible: true, size: Some(Size::Small), label: "Hide small specimen".into(), ..VisibilityToggle::default() })
         (VisibilityToggle { visible: false, size: Some(Size::Medium), label: "Show medium specimen".into(), ..VisibilityToggle::default() })
@@ -235,7 +237,7 @@ fn category_visibility_system() -> Markup {
     }})}
 }
 
-fn category_calendar_time() -> Markup {
+pub(super) fn category_calendar_time() -> Markup {
     let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         .into_iter().map(str::to_owned).collect();
     let month_days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -258,7 +260,7 @@ fn category_calendar_time() -> Markup {
     ])
 }
 
-fn category_lan_ip_calendar() -> Markup {
+pub(super) fn category_lan_ip_calendar() -> Markup {
     AddressCalendarItem{title:"LAN IP octet calendar".into(),description:html!{(Text{kind:TextKind::Code,content:html!{"192.168.123."}}) " Select an available reservation octet. Taken addresses are named and unavailable."},content:IpCalendar {
         prefix: "192.168.123.".into(), range: "100 - 131".into(),
         previous: "Previous".into(), next: "Next".into(),
@@ -269,7 +271,7 @@ fn category_lan_ip_calendar() -> Markup {
     }.render()}.render()
 }
 
-fn category_upstream_resolvers() -> Markup {
+pub(super) fn category_upstream_resolvers() -> Markup {
     ResolverSpecimen {
         title: "Upstream resolver checkbox set".into(),
         description: "Choose one or more public upstreams. This specimen composes addresses and encrypted-DNS state without changing resolver settings.".into(),
@@ -285,21 +287,4 @@ fn category_upstream_resolvers() -> Markup {
             readout: "Upstreams: [] - DoT: off".into(),
         },
     }.render()
-}
-
-/// Return category content only; the parent supplies each enclosing category.
-pub fn section(id: &str) -> Option<Markup> {
-    match id {
-        "tabs" => Some(category_tabs()),
-        "inputs" => Some(category_inputs()),
-        "cards" => Some(category_cards()),
-        "badges" => Some(category_badges()),
-        "checkboxes" => Some(category_checkboxes()),
-        "utilities" => Some(category_utilities()),
-        "visibility-system" => Some(category_visibility_system()),
-        "calendar-time" => Some(category_calendar_time()),
-        "lan-ip-calendar" => Some(category_lan_ip_calendar()),
-        "upstream-resolvers" => Some(category_upstream_resolvers()),
-        _ => None,
-    }
 }

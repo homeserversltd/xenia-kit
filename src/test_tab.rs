@@ -567,120 +567,162 @@ fn editable_text_box_specimen() -> Markup {
     .render()
 }
 
-/// Render the complete Test tab from typed kit components.
-pub fn test_tab() -> Markup {
-    let categories: &[(&str,&str,&str,&[&str])] = &[
+fn spare_pieces() -> Markup {
+    struct Category {
+        id: &'static str,
+        label: &'static str,
+        title: &'static str,
+        render: fn(u8) -> Markup,
+    }
 
-        ("tabs","Tabs","Tab Navigation",&["tabs"]), ("inputs","Inputs","Input Fields",&["input","textarea"]),
-        ("cards","Cards","Cards",&["card"]), ("badges","Badges","Badges",&["badge"]),
-        ("checkboxes","Checkboxes","Checkboxes",&["checkbox"]), ("utilities","Utilities","Utility Components",&["plus-button","editable-field"]),
-        ("visibility-system","Visibility System","Visibility System",&["visibility-toggle"]), ("calendar-time","Calendar & Time","Calendar & Time Picker",&["calendar","time-picker"]),
-        ("lan-ip-calendar","LAN IP Calendar","LAN IP Calendar",&["ip-calendar"]), ("upstream-resolvers","Upstream Resolvers","Upstream Resolvers",&[]),
-        ("row-info-tile","Row Info Tile","Row Info Tile",&["row-info-tile"]), ("dropdowns","Dropdowns","Dropdown Menus",&["select"]),
-        ("slider","Slider","Slider Component",&["slider"]), ("field-help","Field Help","Field Help Disclosure",&["field-help"]), ("textbox","Text Box","TextBox Component",&["text-box"]),
-        ("upload-components","Upload Components","Upload Components",&["breadcrumbs","file-input"]),
-        ("progress-bar","Progress Bar","Progress Bar",&["progress-bar"]),
-        ("skeleton-slot","Skeleton & Slot","Skeleton & Slot",&["skeleton","slot"]), ("table","Table","Table",&["table"]),
-        ("collapsible","Collapsible","Collapsible",&["collapsible"]), ("modals","Modals","Modals",&["modal"]),
-        ("stat-tiles","Stat Tiles","Stat Tiles",&["stat-tile"]),
-        ("status-tiles","Status Tiles","Status Tiles",&["status-tile"]),
-        ("device-tiles","Device Tiles","Device Tiles",&["device-tile"]),
-        ("utility-rows","Utility Rows","Utility Rows",&["utility-row"]),
-        ("sub-tabs","Sub-tabs","In-place Sub-tabs",&["sub-tabs"]),
-        ("segmented","Segmented Choices","Segmented Choices",&["segmented"]),
-        ("choice","Choice","Explained Choices",&["choice"]),
-        ("switches","Switches","Switch Rows",&["switch"]), ("empty-states","Empty States","Empty States",&["empty-state"]),
-        ("update-cards","Update Cards","Update Cards",&["update-card"]), ("usage-bars","Usage Bars","Usage Bars",&["usage-bar"]),
-        ("block-gauge","Block Gauge","Block Gauge",&["block-gauge","role-mark"]),
-        ("line-chart","Line Chart","Line Chart",&["line-chart"]),
-    ];
-    let chips=TabStrip{label:"Component showcase categories".into(),depth:TabDepth::Category,categories:true,tabs:categories.iter().enumerate().map(|(i,(id,name,_,_))|TabChoice{id:(*id).into(),label:(*name).into(),active:i==0}).collect()};
-    let section_order=["tabs","inputs","cards","badges","checkboxes","utilities","visibility-system","lan-ip-calendar","upstream-resolvers","calendar-time","row-info-tile","dropdowns","slider","field-help","textbox","upload-components","progress-bar","skeleton-slot","table","collapsible","modals","stat-tiles","status-tiles","device-tiles","utility-rows","sub-tabs","segmented","choice","switches","empty-states","update-cards","usage-bars","block-gauge","line-chart"];
-    let sections = html! {
-        @for id in section_order {
-            @let (_, _, heading, _) = categories.iter().find(|(key, _, _, _)| *key == id).expect("category");
-            @let content = categories_a::section(id).or_else(|| categories_b::section(id))
-                .or_else(|| categories_c::section(id)).expect("named showcase category");
-            (ShowcaseCategory {
-                id: id.into(),
-                title: (*heading).into(),
-                active: id == "tabs",
-                content: html! {
-                    (content)
-                    @match id {
-                        "inputs" => { (ShowcaseGrid { content: html! {
-                            (ShowcaseItem {
-                                title: "Password manager ignored by default".into(),
-                                content: Input {
-                                    label: Some("Passphrase (autofill ignored)".into()),
-                                    kind: Some("password".into()),
-                                    ..Input::default()
-                                }.render(),
-                            })
-                            (ShowcaseItem {
-                                title: "Password manager opt-in".into(),
-                                content: Input {
-                                    label: Some("Vault passphrase (autofill allowed)".into()),
-                                    kind: Some("password".into()),
-                                    allow_password_manager: true,
-                                    ..Input::default()
-                                }.render(),
-                            })
-                        } }) }
-                        "cards" => { (bubble_card_specimen()) (pane_frame_specimen()) }
-                        "stat-tiles" => { (ShowcaseItem {
-                            title: "Headerless reading".into(),
-                            content: StatTile {
-                                label: "".into(),
-                                reading: "CONNECTED".into(),
-                                detail: Some("72.58.114.11".into()),
-                                ..StatTile::default()
-                            }.render(),
-                        }) }
-                        "textbox" => { (editable_text_box_specimen()) }
-                        _ => {}
-                    }
-                },
-            })
+    impl Category {
+        fn new(id: &'static str, label: &'static str, title: &'static str, render: fn(u8) -> Markup) -> Self {
+            Self { id, label, title, render }
         }
-    };
-    let showcase=Panel{id:"showcase".into(),active:false,kind:PanelKind::Basic,catalog_specimen:None,content:html!{(Showcase{scope:"showcase".into(),identity:"og-test".into(),tabs:chips,categories:sections})}};
-    let guide=room("how-it-works",true,Guide{lines:vec![
-        GuideLine{lead:None,text:"This site is built from a small set of pieces that repeat from tab to tab. A tab is those pieces arranged for one job. This tab shows the pieces on their own.".into()},
-        GuideLine{lead:Some("Portals".into()),text:" is a grid of portal tiles. Each tile is a door to a service on your HomeServer, or to a link you keep there. Press a tile and it opens in a new browser tab. The tile is in the Tiles room.".into()},
-        GuideLine{lead:Some("Admin Mode".into()),text:" adds controls to the pieces. Press Enter Admin Mode at the top right and give your PIN: pieces that can be changed then show their controls. Press Exit Admin Mode and they are read-only again.".into()},
-        GuideLine{lead:Some("Buttons and switches".into()),text:" are how you act on the site. A button is for one action; a switch shows whether one thing is on or off; key hints name the keys a page answers to. They are in the Buttons & switches room, with the icon button.".into()},
-        GuideLine{lead:Some("Messages".into()),text:" are how the site answers you. A toast tells you how something went; a spinner tells you to wait; a notification tile tells you what your house wants you to know; a result line says how your last action went; an inline review asks once before something that cannot be undone. They are in the Messages room.".into()},
-        GuideLine{lead:Some("Lists".into()),text:" are how the site shows what is in a folder. A listing row is one entry; the path line says where you stand and holds what you have gathered. They are in the Lists room.".into()},
-        GuideLine{lead:Some("Details".into()),text:" are how the site shows one thing in full: its name, how full it is, its facts, its state and what you can do with it. In Admin Mode, press a drive on the Admin tab and its details open. The detail sheet is in the Details room.".into()},
-    ]}.render());
-    let portal=PortalCard{name:"Home Server".into(),description:"Primary appliance web service".into(),image:"/api/portals/images/Home Server.png".into(),state:PortalState::Up,visible:true,show_name:false,link:None,chrome:html!{(eye())},controls:actions(),seats:PortalSeats::default()};
-    let tile_order = [("setting-rows", "Setting Rows"), ("secret-tiles", "Secret Tiles")];
-    let selected_tile = "secret-tiles";
-    let tile_showcase = Showcase {
-        scope: "tiles-showcase".into(),
-        identity: "tile-catalog".into(),
+    }
+
+    let categories = &[
+        Category::new("tabs", "Tabs", "Tab Navigation", |depth| html! { div data-catalog-specimen="anatomy" { (categories_a::category_tabs(depth)) } }),
+        Category::new("inputs", "Inputs", "Input Fields", |_| html! {
+            (categories_a::category_inputs())
+            (ShowcaseGrid { content: html! {
+                (ShowcaseItem {
+                    title: "Password manager ignored by default".into(),
+                    content: Input {
+                        label: Some("Passphrase (autofill ignored)".into()),
+                        kind: Some("password".into()),
+                        ..Input::default()
+                    }.render(),
+                })
+                (ShowcaseItem {
+                    title: "Password manager opt-in".into(),
+                    content: Input {
+                        label: Some("Vault passphrase (autofill allowed)".into()),
+                        kind: Some("password".into()),
+                        allow_password_manager: true,
+                        ..Input::default()
+                    }.render(),
+                })
+            } })
+        }),
+        Category::new("cards", "Cards", "Cards", |_| html! {
+            (categories_a::category_cards())
+            (bubble_card_specimen()) (pane_frame_specimen())
+        }),
+        Category::new("badges", "Badges", "Badges", |_| categories_a::category_badges()),
+        Category::new("checkboxes", "Checkboxes", "Checkboxes", |_| categories_a::category_checkboxes()),
+        Category::new("utilities", "Utilities", "Utility Components", |_| categories_a::category_utilities()),
+        Category::new("visibility-system", "Visibility System", "Visibility System", |_| categories_a::category_visibility_system()),
+        Category::new("lan-ip-calendar", "LAN IP Calendar", "LAN IP Calendar", |_| categories_a::category_lan_ip_calendar()),
+        Category::new("upstream-resolvers", "Upstream Resolvers", "Upstream Resolvers", |_| categories_a::category_upstream_resolvers()),
+        Category::new("calendar-time", "Calendar & Time", "Calendar & Time Picker", |_| categories_a::category_calendar_time()),
+        Category::new("row-info-tile", "Row Info Tile", "Row Info Tile", |_| categories_b::row_info_tile()),
+        Category::new("dropdowns", "Dropdowns", "Dropdown Menus", |_| categories_b::dropdowns()),
+        Category::new("slider", "Slider", "Slider Component", |_| categories_b::slider_category()),
+        Category::new("field-help", "Field Help", "Field Help Disclosure", |_| categories_b::field_help_category()),
+        Category::new("textbox", "Text Box", "TextBox Component", |_| html! {
+            (categories_b::textbox())
+            (editable_text_box_specimen())
+        }),
+        Category::new("upload-components", "Upload Components", "Upload Components", |_| categories_b::upload_components()),
+        Category::new("progress-bar", "Progress Bar", "Progress Bar", |_| categories_b::progress_bar()),
+        Category::new("skeleton-slot", "Skeleton & Slot", "Skeleton & Slot", |_| categories_b::skeleton_slot()),
+        Category::new("table", "Table", "Table", |_| categories_b::table()),
+        Category::new("collapsible", "Collapsible", "Collapsible", |_| categories_b::collapsible()),
+        Category::new("stat-tiles", "Stat Tiles", "Stat Tiles", |_| html! {
+            (categories_c::stat_tiles())
+            (ShowcaseItem {
+                title: "Headerless reading".into(),
+                content: StatTile {
+                    label: "".into(),
+                    reading: "CONNECTED".into(),
+                    detail: Some("72.58.114.11".into()),
+                    ..StatTile::default()
+                }.render(),
+            })
+        }),
+        Category::new("status-tiles", "Status Tiles", "Status Tiles", |_| categories_c::status_tiles()),
+        Category::new("device-tiles", "Device Tiles", "Device Tiles", |_| categories_c::device_tiles()),
+        Category::new("utility-rows", "Utility Rows", "Utility Rows", |_| categories_c::utility_rows()),
+        Category::new("sub-tabs", "Sub-tabs", "In-place Sub-tabs", |depth| {
+            html! { div data-catalog-specimen="anatomy" { (categories_c::sub_tabs(depth)) } }
+        }),
+        Category::new("segmented", "Segmented Choices", "Segmented Choices", |_| categories_c::segmented()),
+        Category::new("choice", "Choice", "Explained Choices", |_| categories_c::choice()),
+        Category::new("switches", "Switches", "Switch Rows", |_| categories_c::switches()),
+        Category::new("empty-states", "Empty States", "Empty States", |_| categories_c::empty_states()),
+        Category::new("update-cards", "Update Cards", "Update Cards", |_| categories_c::update_cards()),
+        Category::new("usage-bars", "Usage Bars", "Usage Bars", |_| categories_c::usage_bars()),
+        Category::new("block-gauge", "Block Gauge", "Block Gauge", |_| categories_c::block_gauge()),
+        Category::new("line-chart", "Line Chart", "Line Chart", |_| categories_c::line_chart()),
+    ];
+    let category_depth = TabDepth::Category;
+    let specimen_depth = category_depth.number() + 1;
+    Showcase {
+        scope: "spare-pieces".into(),
+        identity: "og-test".into(),
         tabs: TabStrip {
-            label: "Tile categories".into(),
-            depth: TabDepth::Category,
+            label: "Spare pieces categories".into(),
+            depth: category_depth,
             categories: true,
-            tabs: tile_order.iter().map(|&(id, label)| TabChoice {
-                id: id.into(), label: label.into(), active: id == selected_tile,
+            tabs: categories.iter().enumerate().map(|(index, category)| TabChoice {
+                id: category.id.into(), label: category.label.into(), active: index == 0,
             }).collect(),
         },
         categories: html! {
-            @for (id, title) in tile_order {
-                @let specimen = categories_c::section(id).expect("named tile category");
-                @let content = if id == "secret-tiles" {
-                    html! { div data-catalog-specimen="anatomy" {
-                        p { "Examples only. Nothing is saved here." }
-                        (specimen)
-                    } }
-                } else { specimen };
-                (ShowcaseCategory { id: id.into(), title: title.into(), active: id == selected_tile, content })
+            @for (index, category) in categories.iter().enumerate() {
+                (ShowcaseCategory {
+                    id: category.id.into(), title: category.title.into(), active: index == 0,
+                    content: (category.render)(specimen_depth),
+                })
             }
         },
-    };
+    }.render()
+}
+
+fn explain_cards_specimen() -> Markup {
+    use crate::composite::ExplainCards;
+    use crate::fragment::seat;
+
+    let part = |name: &str| vec![DataSeat::new("data-explain-part", Some(name.into())).expect("static explain part seat")];
+    let switch = Switch { label: "Automatic health checks".into(), ..Switch::default() };
+    html! {
+        (Button {
+            button_type: true, tone: Some(ButtonTone::Secondary),
+            seats: vec![DataSeat::new("data-explain-cards-open", Some("explain-cards-demo".into())).expect("static explain opener seat")],
+            ..Button::new("Explain")
+        })
+        div class="ui-exhibit__variants" {
+            (Button { button_type: true, tone: Some(ButtonTone::Primary), seats: part("sample-button"), ..Button::new("Save") })
+            (seat(switch.render(), &part("sample-switch")))
+            (LoadingSpinner { size: Size::Medium, label: Some("Loading".into()), inline: true, hidden: false, hx: Default::default(), seats: part("sample-spinner") })
+            (seat(VisibleToast { kind: ToastKind::Success, message: "Settings saved".into() }.render_inert(), &part("sample-toast")))
+            (crate::explain_dot!("About these samples", "Try the switch or view the labels beside the controls.", Limit, "Nothing is sent or saved."))
+        }
+        (ExplainCards { name:"explain-cards-demo".into(), cards:vec![
+            crate::explain_card!("sample-button", "Button", "A button is for one action, and its label names that action.", Limit, "The ones shown here are for looking at: pressing them does nothing."),
+            crate::explain_card!("sample-switch", "Switch", "A switch shows whether one thing is on or off.", Limit, "The ones shown here flip and change nothing else."),
+            crate::explain_card!("sample-spinner", "Loading spinner", "A spinner is a small turning ring.", Does, "It means the site is fetching or doing something and is not finished yet."),
+            crate::explain_card!("sample-toast", "Toast", "A toast is a short message that appears near the top of the page after something happens.", Does, "It stays a few seconds, longer while the pointer rests on it, and then goes away.")
+        ] })
+    }
+}
+
+/// Render the complete Test tab from typed kit components.
+pub fn test_tab() -> Markup {
+    let guide=room("how-it-works",true,Guide{lines:vec![
+        GuideLine{lead:None,text:"This site is built from a small set of pieces that repeat from tab to tab. A tab is those pieces arranged for one job. This tab is your visual parts catalog: browse the rooms to see each piece on its own, then ask Hermes on HomeSI to build or update your own custom tab using the parts you choose.".into()},
+        GuideLine{lead:Some("Tiles & lists".into()),text:" is where cards, tiles, and row lists live: portal tiles for opening services and links, secret tiles for credentials, folder listing rows, path lines with the pocket, and setting rows.".into()},
+        GuideLine{lead:Some("Buttons & switches".into()),text:" is how you act on the site: buttons for single actions, switches for on/off settings, icon buttons, link buttons, and key hints.".into()},
+        GuideLine{lead:Some("Messages".into()),text:" is how the site answers you: indicator chips, toasts, spinners, notification tiles, result lines, inline reviews, danger callouts, scale strips, explain cards, and disconnect notices.".into()},
+        GuideLine{lead:Some("Details".into()),text:" is how the site shows one item in full without leaving the page: detail sheets, collapsible settings, step strips, drive chiplets, and drill-downs.".into()},
+        GuideLine{lead:Some("Dialogs & modals".into()),text:" is how the site opens focused windows for forms, confirmations, drive actions, schedules, folder picking, and saved keys.".into()},
+        GuideLine{lead:Some("Motion".into()),text:" is where transition and hover motion previews live, including reduced-motion comparisons.".into()},
+        GuideLine{lead:Some("Spare pieces".into()),text:" holds additional built-in pieces ready for HomeSI and custom tabs — including stat tiles, status tiles, device tiles, inputs, tables, charts, and nested sub-tabs.".into()},
+        GuideLine{lead:Some("Health Status".into()),text:" is a live check of this HomeServer and its installed tabs, reporting whether each service answers OK.".into()},
+        GuideLine{lead:Some("Admin Mode".into()),text:" adds controls to pieces that can be changed. Press Enter Admin Mode at the top right and give your PIN; press Exit Admin Mode to return to read-only.".into()},
+    ]}.render());
+    let portal=PortalCard{name:"Home Server".into(),description:"Primary appliance web service".into(),image:"/api/portals/images/Home Server.png".into(),state:PortalState::Up,visible:true,show_name:false,link:None,chrome:html!{(eye())},controls:actions(),seats:PortalSeats::default()};
     let tiles=room("tiles",false,html! {
         (Exhibit{name:"Portal tile".into(),piece:portal.render(),admin:true,words:vec![
             "A door to a service on your HomeServer, or to a link. On the Portals tab, press a tile and it opens in a new browser tab. The one shown here is for looking at: it opens nothing and its controls change nothing.".into(),
@@ -689,7 +731,46 @@ pub fn test_tab() -> Markup {
             "A service run by a script shows a note in place of the keys: it is managed by its script, and a change to it needs a system restart. A plain link has no keys.".into(),
             "You will meet it on the Portals tab.".into(),
         ]})
-        (tile_showcase)
+        (Exhibit {
+            name: "Secret tiles".into(), admin: true,
+            piece: html! { div data-catalog-specimen="anatomy" { (categories_c::secret_tiles()) } },
+            words: vec!["Secret tiles hold write-only credentials such as tokens and named keys. Saved values are never shown back to you. The forms shown here are examples and save nothing.".into()],
+        })
+        (Exhibit { name:"Listing row".into(), admin:true, piece:crate::listing::ListingRows {
+            label:"Files in torrents".into(), seats:vec![], rows:vec![
+                crate::listing::ListingRow { kind:crate::listing::ListingKind::Folder, name:"Show S01".into(), count:None, checked:false, cursor:false, input_name:None, input_value:None, seats:Default::default() },
+                crate::listing::ListingRow { kind:crate::listing::ListingKind::File, name:"movie.mkv".into(), count:Some(2), checked:true, cursor:true, input_name:None, input_value:None, seats:Default::default() },
+                crate::listing::ListingRow { kind:crate::listing::ListingKind::File, name:"notes.txt".into(), count:None, checked:false, cursor:false, input_name:None, input_value:None, seats:Default::default() },
+            ],
+        }.render(), words:vec![
+            "A listing row is one entry in a folder: a box you tick to gather it, its name, and LINKED with a number when the file already has other names on the same disk. A folder's name ends with a slash. The rows shown here are for looking at; on the Linker tab, ticking a box gathers that entry.".into(),
+            "The arrow at the left marks the row the keyboard is on. Move it with j and k, or the up and down arrow keys.".into(),
+            "You will meet it in Admin Mode on the Linker tab.".into(),
+        ] })
+        (Exhibit { name:"Path line".into(), admin:true, piece:html! {
+            (crate::listing::PathLine {
+                label: "Where you are".into(),
+                trail: [("nas", false), ("torrents", false), ("complete", true)].into_iter()
+                    .map(|(text, current)| crate::listing::Crumb { text: text.into(), current, ..Default::default() }).collect(),
+                pocket: ["/mnt/nas/torrents/complete/Show S01", "/mnt/nas/torrents/complete/movie.mkv"].into_iter()
+                    .map(|path| crate::listing::PocketItem { path: path.into(), ..Default::default() }).collect(),
+                seats: crate::listing::PathLineSeats {
+                    pocket_summary: vec![DataSeat::new("data-explain-part", Some("pocket".into()))
+                        .expect("static pocket summary seat name")],
+                    ..Default::default()
+                },
+            })
+            (crate::listing::PathLine { label:"Where you are".into(), trail:vec![crate::listing::Crumb{text:"nas".into(),current:true,seats:vec![]}], pocket:vec![], seats:Default::default() })
+        }, words:vec![
+            "A path line says where you stand, and holds the pocket. The one shown here is for looking at; on the Linker tab, pressing a folder in it goes back there.".into(),
+            "The pocket holds what you have gathered, from any folder. Open it to see each item; × takes one out, and Empty pocket takes them all out. Press d to drop links to everything in the pocket into the folder you are standing in. A link is the same file under a second name, so a dropped file takes no extra space. Its × is the icon button from the Buttons & switches room.".into(),
+            "You will meet it in Admin Mode on the Linker tab.".into(),
+        ] })
+        (Exhibit {
+            name: "Setting rows".into(), admin: true,
+            piece: categories_c::setting_rows(),
+            words: vec!["A setting row pairs a label and status on the left with a write-only field and action button on the right. The rows shown here are examples and save nothing.".into()],
+        })
     });
     let buttons_switches=room("buttons-switches",false,html! {
         (Exhibit{name:"Button".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
@@ -878,6 +959,42 @@ pub fn test_tab() -> Markup {
                 "When a page sits idle, it disconnects. On a disconnected page, Reload Page opens a fresh guest session. This example does not reload the page.".into(),
             ],
         })
+        (Exhibit {
+            name: "Danger callout".into(), admin: true,
+            piece: DangerCallout {
+                title: "ALL DATA WILL BE PERMANENTLY LOST".into(),
+                body: "Formatting erases EVERYTHING on this drive and cannot be undone. Back up anything you want to keep before continuing.".into(),
+                meta: vec![
+                    html! { p { "Drive: Samsung T7 · /dev/sdb · 2.0 TB" } },
+                    html! { p { "State: Has existing files — all files will be erased" } },
+                ],
+                ..DangerCallout::default()
+            }.render(),
+            words: vec!["A warning makes the permanent loss clear before formatting a drive. This example does not change a drive.".into()],
+        })
+        (Exhibit {
+            name:"Scale strip".into(), admin:false,
+            piece:crate::composite::ScaleStrip {
+                label:"Sample whole".into(), first:1, last:254,
+                bands:[
+                    ("gateway", "Gateway", 1, 1, crate::composite::ScaleTone::Primary, None, "One unit"),
+                    ("reserved", "Reserved", 2, 27, crate::composite::ScaleTone::Accent, Some("10%"), "26 units"),
+                    ("pool", "Lease pool", 28, 250, crate::composite::ScaleTone::Success, Some("88%"), "223 units"),
+                    ("spare", "Spare", 251, 254, crate::composite::ScaleTone::Muted, None, "4 units"),
+                ].into_iter().map(|(id,name,first,last,tone,inside,caption)| crate::composite::ScaleBand {
+                    id:id.into(), name:name.into(), first, last, tone:Some(tone),
+                    inside:inside.map(Into::into), caption:Some(caption.into()), ..Default::default()
+                }).collect(),
+                marks:[5,12,40].into_iter().map(|unit| crate::composite::ScaleMark { unit, label:format!("Mark {unit}") }).collect(),
+                ..Default::default()
+            }.render(),
+            words:vec!["A whole drawn to scale, with labelled bands and marks. You will meet it in Admin Mode on the Devices tab when adjusting reserved and pool address ranges.".into()],
+        })
+        (Exhibit {
+            name: "Explain cards".into(), admin: false,
+            piece: explain_cards_specimen(),
+            words: vec!["Press Explain to overlay numbered cards beside each marked part on the view, or press the info dot for a short inline note. Press anywhere outside a link or press Escape to close the cards.".into()],
+        })
     });
     let facts = |items: &[(&str, &str)]| items.iter().map(|(label, value)| DetailFact { label: (*label).into(), value: (*value).into(), seats: vec![] }).collect();
     let sample_button = |text: &str| Button { text: text.into(), tone: Some(ButtonTone::Secondary), size: Some(Size::Small), button_type: true, ..Button::default() };
@@ -913,6 +1030,51 @@ pub fn test_tab() -> Markup {
             "Open Dangerous actions to see the sample reformat button. It stays separate from Eject safely.".into(),
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
+        (Exhibit {
+            name: "Step strip".into(), admin: false,
+            piece: StepStrip {
+                items: [
+                    ("plugged", 1, "Plugged in", StepState::Done),
+                    ("unlocked", 2, "Unlocking", StepState::Active),
+                    ("paired", 3, "Pair", StepState::Pending),
+                    ("checked", 4, "Check drive", StepState::Error),
+                ].into_iter().map(|(id, number, label, state)| StepItem {
+                    id, number, label: label.into(), state,
+                }).collect(),
+                ..StepStrip::default()
+            }.render(),
+            words: vec![
+                "A step strip shows the stages of a job in order. These examples show done, active, pending and error states together for comparison.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Drive chiplet".into(), admin: true,
+            piece: html! { div data-catalog-specimen="anatomy" {
+                (DriveChiplet {
+                    title: "Backup drive".into(),
+                    subtitle: Some("Living room · USB · 4 TB".into()),
+                    status: Some(StatusMark::new(MarkTone::Good, "Healthy / In pool")),
+                    usage: Some(DriveChipletUsage { value: 1.5, max: 4.0, text: "1.5 TB used of 4 TB".into() }),
+                    meta: Some("Last copy: today".into()),
+                    actions: Some(html! { (sample_button("Copy now")) (sample_button("Eject safely")) }),
+                    clickable: true,
+                    ..DriveChiplet::default()
+                })
+            } },
+            words: vec![
+                "A drive chiplet puts a backup drive's state, space and last copy together with its actions. The card and buttons shown here are examples and do nothing.".into(),
+            ],
+        })
+        (Exhibit {
+            name: "Drill-down".into(), admin: false,
+            piece: drill_down_specimen(),
+            words: vec![
+                "A drill-down replaces one view with another in the same space. Back returns one step at a time.".into(),
+                "The Provider view previews your choice and profile name on this page. It does not connect or save settings.".into(),
+            ],
+        })
+    });
+    let dialogs = room("dialogs", false, html! {
         (Exhibit {
             name: "Unified drive modal".into(), admin: true,
             piece: {
@@ -961,36 +1123,6 @@ pub fn test_tab() -> Markup {
             words: vec!["Open the window to see the drive's location, health and space, with explanations beside its actions. Advanced tools holds the hardware details. The sample actions do nothing.".into()],
         })
         (Exhibit {
-            name: "Danger callout".into(), admin: true,
-            piece: DangerCallout {
-                title: "ALL DATA WILL BE PERMANENTLY LOST".into(),
-                body: "Formatting erases EVERYTHING on this drive and cannot be undone. Back up anything you want to keep before continuing.".into(),
-                meta: vec![
-                    html! { p { "Drive: Samsung T7 · /dev/sdb · 2.0 TB" } },
-                    html! { p { "State: Has existing files — all files will be erased" } },
-                ],
-                ..DangerCallout::default()
-            }.render(),
-            words: vec!["A warning makes the permanent loss clear before formatting a drive. This example does not change a drive.".into()],
-        })
-        (Exhibit {
-            name: "Step strip".into(), admin: false,
-            piece: StepStrip {
-                items: [
-                    ("plugged", 1, "Plugged in", StepState::Done),
-                    ("unlocked", 2, "Unlocking", StepState::Active),
-                    ("paired", 3, "Pair", StepState::Pending),
-                    ("checked", 4, "Check drive", StepState::Error),
-                ].into_iter().map(|(id, number, label, state)| StepItem {
-                    id, number, label: label.into(), state,
-                }).collect(),
-                ..StepStrip::default()
-            }.render(),
-            words: vec![
-                "A step strip shows the stages of a job in order. These examples show done, active, pending and error states together for comparison.".into(),
-            ],
-        })
-        (Exhibit {
             name: "Step modal".into(), admin: false,
             piece: {
                 let id = DialogId::new("test-step-modal").expect("static step modal id");
@@ -1019,24 +1151,6 @@ pub fn test_tab() -> Markup {
             },
             words: vec![
                 "Open the window to see the stages of a job above its status and actions. This example does not connect a drive.".into(),
-            ],
-        })
-        (Exhibit {
-            name: "Drive chiplet".into(), admin: true,
-            piece: html! { div data-catalog-specimen="anatomy" {
-                (DriveChiplet {
-                    title: "Backup drive".into(),
-                    subtitle: Some("Living room · USB · 4 TB".into()),
-                    status: Some(StatusMark::new(MarkTone::Good, "Healthy / In pool")),
-                    usage: Some(DriveChipletUsage { value: 1.5, max: 4.0, text: "1.5 TB used of 4 TB".into() }),
-                    meta: Some("Last copy: today".into()),
-                    actions: Some(html! { (sample_button("Copy now")) (sample_button("Eject safely")) }),
-                    clickable: true,
-                    ..DriveChiplet::default()
-                })
-            } },
-            words: vec![
-                "A drive chiplet puts a backup drive's state, space and last copy together with its actions. The card and buttons shown here are examples and do nothing.".into(),
             ],
         })
         (Exhibit {
@@ -1077,14 +1191,6 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit {
-            name: "Drill-down".into(), admin: false,
-            piece: drill_down_specimen(),
-            words: vec![
-                "A drill-down replaces one view with another in the same space. Back returns one step at a time.".into(),
-                "The Provider view previews your choice and profile name on this page. It does not connect or save settings.".into(),
-            ],
-        })
-        (Exhibit {
             name: "Tabbed manage dialog".into(),
             admin: false,
             piece: tabbed_manage_dialog_specimen(),
@@ -1105,109 +1211,48 @@ pub fn test_tab() -> Markup {
         })
         (Exhibit { name: "Your Keys".into(), admin: false, piece: your_keys_specimen(),
             words: vec!["Open a key to try its write-only form and live verification. This specimen never saves or sends values.".into()] })
+        (categories_b::dialog_exhibits())
     });
-    let readbacks=[("Capabilities",[("Component catalog","Enabled"),("Health checks","Enabled")]),("Settings",[("Default section","Component Showcase"),("Refresh interval","30 seconds")])];
-    let editor=ConfigEditor{name_label:"Display name".into(),name:"Test catalog".into(),selection_label:"Default section".into(),choices:["Component Showcase","How it works"].into_iter().map(|label|ConfigChoice{label:label.into()}).collect(),toggle_label:"Automatic health checks".into(),checked:true,reset_label:"Reset".into(),save_label:"Save".into()};
-    let table=SettingsTable{headings:["Setting".into(),"Value".into(),"Source".into(),"Status".into()],rows:[("Default tab","showcase","shell","Active"),("Health interval","30s","profile","Active"),("External actions","disabled","catalog","Specimen")].into_iter().map(|(setting,value,source,status)|SettingsRow{setting:setting.into(),value:value.into(),source:source.into(),status:status.into()}).collect()};
-    let config=Panel{id:"config".into(),active:false,kind:PanelKind::Configuration,catalog_specimen:Some("test-configuration-patterns".into()),content:html!{
-      (SubpanelHeader{kicker:"Configuration specimens".into(),title:"Configuration".into(),description:"Three appliance settings patterns.".into(),trailing:Badge::new("3 patterns").render()})
-      (ViewLayout{kind:ViewLayoutKind::Configuration,content:html!{
-       (ConfigPattern{pattern:"readback".into(),marker:"Pattern A".into(),title:"Sectioned Readback".into(),kind:ConfigKind::Readback,body:html!{@for (title,items) in readbacks{(ReadbackSection{title:title.into(),entries:items.into_iter().map(|(label,value)|ReadbackEntry{label:label.into(),value:value.into()}).collect()})}}})
-       (ConfigPattern{pattern:"form".into(),marker:"Pattern B".into(),title:"Form Editor".into(),kind:ConfigKind::Form,body:editor.render()})
-       (ConfigPattern{pattern:"grid".into(),marker:"Pattern C".into(),title:"Settings Grid".into(),kind:ConfigKind::Table,body:table.render()})
-      }})
-    }};
-    let health = Panel {
-        id: "health".into(),
-        active: false,
-        kind: PanelKind::Basic,
-        catalog_specimen: None,
-        content: HealthBoard {
-            check_label: "Check again".into(),
-            idle_caption: "Not checked yet".into(),
-        }.render(),
-    };
     let atoms=[("Fade in / out",MotionAtom::Fade,"Fade"),("Slide up / down",MotionAtom::Slide,"Slide"),("Scale presence",MotionAtom::Scale,"Scale"),("Color crossfade",MotionAtom::Color,"Color"),("Height collapse / expand",MotionAtom::Height,"Height")];
     let composed=[("Toggle slider travel",MotionDetailStage::Toggle,"Play"),("Modal fade + scale",MotionDetailStage::Modal{dialog_label:"Dialog".into()},"Play"),("Toast enter / exit",MotionDetailStage::Toast{message:"Settings saved".into()},"Play"),("Progress stripe",MotionDetailStage::Progress,"Start demo"),("Spinner / indicator",MotionDetailStage::Spinner{accessible_label:"Demo indicator".into()},"Start demo")];
     let animations=Panel{id:"animations".into(),active:false,kind:PanelKind::Animations,catalog_specimen:Some("animation-lab".into()),content:html!{
-      (SubpanelHeader{kicker:"Motion preview".into(),title:"Animations".into(),description:"Motion primitives proven here before they appear across tabs.".into(),trailing:StillnessControl{label:"Stillness".into()}.render()})
-      (AnimationBand{id:"atoms".into(),title:"Band A — Motion Atoms".into(),description:"Small, explicit transitions. Each specimen moves only when played.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{@for (title,atom,label) in atoms{(MotionAtomSpecimen{title:title.into(),atom,jewel_label:label.into(),play_label:"Play".into()})}}}.render()})
-      (AnimationBand{id:"composed".into(),title:"Band B — Composed Motion".into(),description:"Reusable reflections raise cards while their stage keeps hit geometry fixed.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{
+      (SubpanelHeader{kicker:"Motion preview".into(),title:"Motion".into(),description:"Play a sample or hover over a control to see how it moves.".into(),trailing:StillnessControl{label:"Stillness".into()}.render()})
+      (AnimationBand{id:"atoms".into(),title:"Small movements".into(),description:"Each sample moves only when you press Play.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{@for (title,atom,label) in atoms{(MotionAtomSpecimen{title:title.into(),atom,jewel_label:label.into(),play_label:"Play".into()})}}}.render()})
+      (AnimationBand{id:"composed".into(),title:"Controls in motion".into(),description:"Try movements used by buttons, cards, switches and other controls.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{
         (AnimationSpecimen{title:"Button hover / press".into(),kind:MotionKind::Plain,hover:true,catalog_id:None,description:None,stage:MotionDetailStage::Button{label:"Hover me".into()}.render(),play_label:None})
-        (AnimationSpecimen{title:"Card lift on hover".into(),kind:MotionKind::Plain,hover:true,catalog_id:Some("card-lift".into()),description:Some("Rest, enter, hold, exit, and rest. The card face rises gently while its hit box and status border stay fixed; interruption or Stillness returns it to rest.".into()),stage:StableCardStage{title:"Fixed stage".into(),detail:"Raise + depth/glimmer".into()}.render(),play_label:Some("Play / Stillness".into())})
+        (AnimationSpecimen{title:"Card lift on hover".into(),kind:MotionKind::Plain,hover:true,catalog_id:Some("card-lift".into()),description:Some("Rest, enter, hold, exit, and rest. The card rises while the area that responds to your pointer stays put. Press Stillness to bring it back to rest.".into()),stage:StableCardStage{title:"Fixed stage".into(),detail:"Lift and shadow".into()}.render(),play_label:Some("Play / Stillness".into())})
         @for (title,stage,play) in composed{(AnimationSpecimen{title:title.into(),kind:MotionKind::Plain,hover:false,catalog_id:None,description:None,stage:stage.render(),play_label:Some(play.into())})}
       }}.render()})
-      (AnimationBand{id:"lifecycle".into(),title:"Band C — Lifecycle states".into(),description:"Rest, enter, hold, exit, and rest.".into(),content:MotionLifecycleStage{phase:MotionPhase::Rest,jewel_label:"Sample".into(),play_label:"Run lifecycle".into()}.render()})
-      (AnimationBand{id:"accessibility".into(),title:"Band D — Accessibility".into(),description:"Compare ordinary motion with the reduced-motion result.".into(),content:ReducedMotionGroup{normal_title:"Normal".into(),normal_stage:MotionStage{label:"Move".into()}.render(),normal_play_label:"Play".into(),reduced_title:"Reduced motion".into(),reduced_stage:MotionStage{label:"Settle".into()}.render(),reduced_play_label:"Play".into()}.render()})
+      (AnimationBand{id:"lifecycle".into(),title:"Stages of a movement".into(),description:"Rest, enter, hold, exit, and rest.".into(),content:MotionLifecycleStage{phase:MotionPhase::Rest,jewel_label:"Sample".into(),play_label:"Run lifecycle".into()}.render()})
+      (AnimationBand{id:"accessibility".into(),title:"Reduced motion".into(),description:"Compare ordinary motion with the reduced-motion result.".into(),content:ReducedMotionGroup{normal_title:"Normal".into(),normal_stage:MotionStage{label:"Move".into()}.render(),normal_play_label:"Play".into(),reduced_title:"Reduced motion".into(),reduced_stage:MotionStage{label:"Settle".into()}.render(),reduced_play_label:"Play".into()}.render()})
     }};
-    let lists=room("lists",false,html! {
-        (Exhibit { name:"Listing row".into(), admin:true, piece:crate::listing::ListingRows {
-            label:"Files in torrents".into(), seats:vec![], rows:vec![
-                crate::listing::ListingRow { kind:crate::listing::ListingKind::Folder, name:"Show S01".into(), count:None, checked:false, cursor:false, input_name:None, input_value:None, seats:Default::default() },
-                crate::listing::ListingRow { kind:crate::listing::ListingKind::File, name:"movie.mkv".into(), count:Some(2), checked:true, cursor:true, input_name:None, input_value:None, seats:Default::default() },
-                crate::listing::ListingRow { kind:crate::listing::ListingKind::File, name:"notes.txt".into(), count:None, checked:false, cursor:false, input_name:None, input_value:None, seats:Default::default() },
-            ],
-        }.render(), words:vec![
-            "A listing row is one entry in a folder: a box you tick to gather it, its name, and LINKED with a number when the file already has other names on the same disk. A folder's name ends with a slash. The rows shown here are for looking at; on the Linker tab, ticking a box gathers that entry.".into(),
-            "The arrow at the left marks the row the keyboard is on. Move it with j and k, or the up and down arrow keys.".into(),
-            "You will meet it in Admin Mode on the Linker tab.".into(),
-        ] })
-        (Exhibit { name:"Path line".into(), admin:true, piece:html! {
-            (crate::listing::PathLine {
-                label: "Where you are".into(),
-                trail: [("nas", false), ("torrents", false), ("complete", true)].into_iter()
-                    .map(|(text, current)| crate::listing::Crumb { text: text.into(), current, ..Default::default() }).collect(),
-                pocket: ["/mnt/nas/torrents/complete/Show S01", "/mnt/nas/torrents/complete/movie.mkv"].into_iter()
-                    .map(|path| crate::listing::PocketItem { path: path.into(), ..Default::default() }).collect(),
-                seats: crate::listing::PathLineSeats {
-                    pocket_summary: vec![DataSeat::new("data-explain-part", Some("pocket".into()))
-                        .expect("static pocket summary seat name")],
-                    ..Default::default()
-                },
-            })
-            (crate::listing::PathLine { label:"Where you are".into(), trail:vec![crate::listing::Crumb{text:"nas".into(),current:true,seats:vec![]}], pocket:vec![], seats:Default::default() })
-        }, words:vec![
-            "A path line says where you stand, and holds the pocket. The one shown here is for looking at; on the Linker tab, pressing a folder in it goes back there.".into(),
-            "The pocket holds what you have gathered, from any folder. Open it to see each item; × takes one out, and Empty pocket takes them all out. Press d to drop links to everything in the pocket into the folder you are standing in. A link is the same file under a second name, so a dropped file takes no extra space. Its × is the icon button from the Buttons & switches room.".into(),
-            "You will meet it in Admin Mode on the Linker tab.".into(),
-        ] })
-    });
-    let scale_strip = room("scale-strip",false,html! {
-        (Exhibit {
-            name:"Scale strip".into(), admin:false,
-            piece:crate::composite::ScaleStrip {
-                label:"Sample whole".into(), first:1, last:254,
-                bands:[
-                    ("gateway", "Gateway", 1, 1, crate::composite::ScaleTone::Primary, None, "One unit"),
-                    ("reserved", "Reserved", 2, 27, crate::composite::ScaleTone::Accent, Some("10%"), "26 units"),
-                    ("pool", "Lease pool", 28, 250, crate::composite::ScaleTone::Success, Some("88%"), "223 units"),
-                    ("spare", "Spare", 251, 254, crate::composite::ScaleTone::Muted, None, "4 units"),
-                ].into_iter().map(|(id,name,first,last,tone,inside,caption)| crate::composite::ScaleBand {
-                    id:id.into(), name:name.into(), first, last, tone:Some(tone),
-                    inside:inside.map(Into::into), caption:Some(caption.into()), ..Default::default()
-                }).collect(),
-                marks:[5,12,40].into_iter().map(|unit| crate::composite::ScaleMark { unit, label:format!("Mark {unit}") }).collect(),
-                ..Default::default()
-            }.render(),
-            words:vec!["A whole drawn to scale, with bands and marks.".into()],
+    let health = room("health", false, html! {
+        (SubpanelHeader {
+            kicker: "Live check".into(), title: "Health Status".into(),
+            description: "Checks this HomeServer and each installed tab to confirm their health doors answer OK.".into(),
+            trailing: html! {},
         })
+        (HealthBoard { check_label: "Check again".into(), idle_caption: "Not checked yet".into() })
     });
-    let explain_cards=room("explain-cards",false,html! {
-        button type="button" data-explain-cards-open="explain-cards-demo" { "Explain" }
-        div class="ui-exhibit__variants" {
-            button type="button" data-explain-part="sample-button" { "Save" }
-            label data-explain-part="sample-switch" { input type="checkbox"; "Automatic health checks" }
-            span data-explain-part="sample-spinner" { (LoadingSpinner { size:Size::Medium, label:Some("Loading".into()), inline:true, hidden:false, hx:Default::default(), seats:Vec::new() }) }
-            div data-explain-part="sample-toast" { (VisibleToast { kind:ToastKind::Success, message:"Settings saved".into() }.render_inert()) }
-        }
-        (crate::composite::ExplainCards { name:"explain-cards-demo".into(), cards:vec![
-            crate::explain_card!("sample-button", "Button", "A button is for one action, and its label names that action.", Limit, "The ones shown here are for looking at: pressing them does nothing."),
-            crate::explain_card!("sample-switch", "Switch", "A switch shows whether one thing is on or off.", Limit, "The ones shown here flip and change nothing else."),
-            crate::explain_card!("sample-spinner", "Loading spinner", "A spinner is a small turning ring.", Does, "It means the site is fetching or doing something and is not finished yet."),
-            crate::explain_card!("sample-toast", "Toast", "A toast is a short message that appears near the top of the page after something happens.", Does, "It stays a few seconds, longer while the pointer rests on it, and then goes away.")
-        ] })
-    });
-    let tabs=TabStrip{label:"Test sections".into(),depth:TabDepth::Panel,categories:false,tabs:[("how-it-works","How it works"),("tiles","Tiles"),("buttons-switches","Buttons & switches"),("messages","Messages"),("lists","Lists"),("details","Details"),("animations","Motion"),("showcase","Component Showcase"),("config","Configuration"),("health","Health Status"),("scale-strip","Scale strip"),("explain-cards","Explain cards")].into_iter().enumerate().map(|(i,(id,label))|TabChoice{id:id.into(),label:label.into(),active:i==0}).collect()};
-    let tablet=Tablet{scope:"test".into(),tabs,panels:html!{(guide)(tiles)(buttons_switches)(messages)(lists)(details)(animations)(showcase)(config)(health)(scale_strip)(explain_cards)}};
-    Fragment::new("test",html!{(tablet)}).render()
+    let rooms = [
+        ("How it works", guide),
+        ("Tiles & lists", tiles),
+        ("Buttons & switches", buttons_switches),
+        ("Messages", messages),
+        ("Details", details),
+        ("Dialogs & modals", dialogs),
+        ("Motion", animations),
+        ("Spare pieces", room("spare-pieces", false, spare_pieces())),
+        ("Health Status", health),
+    ];
+    let tabs = TabStrip {
+        label: "Test rooms".into(), depth: TabDepth::Panel, categories: false,
+        tabs: rooms.iter().map(|(label, panel)| TabChoice {
+            id: panel.id.clone(), label: (*label).into(), active: panel.active,
+        }).collect(),
+    };
+    let tablet = Tablet { scope: "test".into(), tabs, panels: html! {
+        @for (_, panel) in rooms { (panel) }
+    } };
+    Fragment::new("test", html! { (tablet) }).render()
 }

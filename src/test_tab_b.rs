@@ -2,6 +2,7 @@
 //!
 //! This module returns category contents only: it deliberately does not add
 //! the surrounding ShowcaseCategory section or its h3 heading.
+use crate::composite::Exhibit;
 use crate::{
     html, FolderPicker, Markup, Render, ScheduleModal,
     composite::{
@@ -268,11 +269,11 @@ fn slot_fault() -> Markup {
     .render()
 }
 
-fn row_info_tile() -> Markup {
+pub(super) fn row_info_tile() -> Markup {
     flow([Paragraph{text:"A flexible row information tile component for displaying structured data with icons, badges, metadata, and actions.".into()}.render(), grid([showcase::row_info_tile()])])
 }
 
-fn dropdowns() -> Markup {
+pub(super) fn dropdowns() -> Markup {
     flow([
         Paragraph{text:"Dropdown menus that open on press, providing a list of selectable options.".into()}.render(),
         grid([showcase::select()]),
@@ -280,7 +281,7 @@ fn dropdowns() -> Markup {
     ])
 }
 
-fn slider_category() -> Markup {
+pub(super) fn slider_category() -> Markup {
     let readout=|n: &str| SliderValue{label:"Value:".into(),value:n.into()}.render();
     flow([Paragraph{text:"Range slider component for selecting numeric values within a min/max range.".into()}.render(),grid([
         item("Basic Slider", html!{(slider(0,100,50,None,false,false))(readout("50"))}),
@@ -327,7 +328,7 @@ fn slider_category() -> Markup {
     ])])
 }
 
-fn field_help_category() -> Markup {
+pub(super) fn field_help_category() -> Markup {
     let seat_of = |name: &str| {
         vec![crate::fragment::DataSeat::new(name, None).expect("valid specimen seat")]
     };
@@ -487,7 +488,7 @@ fn field_help_category() -> Markup {
     ])
 }
 
-fn textbox() -> Markup {
+pub(super) fn textbox() -> Markup {
     flow([Paragraph{text:"Reliable text display component for logs, code, terminal output, and other text content.".into()}.render(),grid([
         item(
             "Log Variant",
@@ -556,7 +557,7 @@ fn textbox() -> Markup {
     ])])
 }
 
-fn upload_components() -> Markup {
+pub(super) fn upload_components() -> Markup {
     let file=html!{
         (FileInput{label:"Select files".into(),button:"Choose Files".into(),display:"No files selected".into(),input_label:"Select test files".into(),display_label:"Selected test files".into(),multiple:true,delegated:true,input_seats:vec![crate::fragment::DataSeat::new("data-example-file-input",None).expect("valid specimen seat")],button_seats:vec![crate::fragment::DataSeat::new("data-example-file-button",None).expect("valid specimen seat")],display_seats:vec![crate::fragment::DataSeat::new("data-example-file-display",None).expect("valid specimen seat")],..FileInput::default()})
         (FileSelectionReadout{message:"No files selected".into(),submit_label:"Use selected files".into()})
@@ -573,7 +574,7 @@ fn upload_components() -> Markup {
     }
 }
 
-fn progress_bar() -> Markup {
+pub(super) fn progress_bar() -> Markup {
     let basic = ProgressGroup{kind:ProgressGroupKind::Basic,title:"Basic determinate".into(),content:
         grid([
             progress(ProgressKind::Medium, "Starting", Some("8%"), "Starting progress", Some(8), None, true, true),
@@ -608,7 +609,7 @@ fn progress_bar() -> Markup {
     html!{(Paragraph{text:"General library primitives and their Upload domain-pack reflection. Progress reports job completion; capacity examples use meter semantics.".into()})(basic)(sizes)(capacities)(indeterminate)(Text{kind:TextKind::Heading4,content:html!{"Upload domain-pack states"}})(progress_uploads())}
 }
 
-fn skeleton_slot() -> Markup {
+pub(super) fn skeleton_slot() -> Markup {
     let intro = Paragraph { text: "Skeleton is the request-free first frame. Each slot moves from pending to ready, or reports a fault with retry while waiting for its own view data to load.".into() };
     html!{(intro)(ScaffoldGrid{guest:"test".into(),version:"1".into(),content:html!{
         (ShowcaseArticle{title:"Skeleton — pending".into(),content:skeleton_pending()})
@@ -617,7 +618,7 @@ fn skeleton_slot() -> Markup {
     }})(Text{kind:TextKind::Heading4,content:html!{"Slot states"}})(ScaffoldGrid{guest:"test".into(),version:"1".into(),content:html!{(slot_pending())(slot_ready())(slot_fault())}})}
 }
 
-fn table() -> Markup {
+pub(super) fn table() -> Markup {
     let stack_list = Table {
         headers: ["Service", "Status", "Note"].map(str::to_owned).to_vec(),
         rows: vec![
@@ -662,7 +663,7 @@ fn table() -> Markup {
     }
 }
 
-fn collapsible() -> Markup {
+pub(super) fn collapsible() -> Markup {
     grid([showcase::collapsible()])
 }
 
@@ -708,14 +709,18 @@ fn services_status_specimen() -> Markup {
     };
     let mut dialog = Dialog::new(id.clone(), "Services Status", DialogSize::Large, grid());
     dialog.actions = Some(Button::dismiss("Close").render());
-    item("Services Status modal", html! {
+    dialog_exhibit("Services Status modal", "Open the window to see which sample services are running. A service with a link opens in a new tab.", html! {
         (Button { tone: Some(ButtonTone::Secondary), crown_dialog_open: Some(id), ..Button::new("Open Services Status") })
         (grid())
         (dialog)
     })
 }
 
-fn modals() -> Markup {
+fn dialog_exhibit(name: &str, words: &str, piece: Markup) -> Markup {
+    Exhibit { name: name.into(), admin: false, piece, words: vec![words.into()] }.render()
+}
+
+pub(super) fn dialog_exhibits() -> Markup {
     let [small, medium, large, full, form, stacked_parent_id, stacked_confirm_id] = [
         "test-small-modal",
         "ux-modal-demo-title-dialog", // `showcase::modal()` uses `ux-modal-demo-title`.
@@ -837,6 +842,16 @@ fn modals() -> Markup {
         Button::dismiss("Confirm"),
     ));
     let actions = ActionRow::new(Button::dismiss("Cancel"), Button::new("Confirm"));
+    let sizes = html! {
+        (controls)
+        (specimen(small, "Small modal", DialogSize::Small))
+        (showcase::modal())
+        (readout)
+        (specimen(full, "Fullscreen modal", DialogSize::Full))
+        (form_dialog)
+        (stacked_parent)
+        (stacked_confirm)
+    };
     let folders = FolderPicker {
         value: Some("/mnt/nas/vid-cap".into()),
         allow_new_folder: true,
@@ -885,35 +900,10 @@ fn modals() -> Markup {
         (schedule)
     };
     html! {
-        (controls)
-        (specimen(small, "Small modal", DialogSize::Small))
-        (showcase::modal())
-        (readout)
-        (specimen(full, "Fullscreen modal", DialogSize::Full))
-        (form_dialog)
-        (stacked_parent)
-        (stacked_confirm)
+        (dialog_exhibit("Dialog sizes & stacked confirmation", "Open windows in different sizes, try the sample form, or open a second window to confirm a choice. Nothing is sent or saved.", sizes))
         (services_status_specimen())
-        (item("Action row", actions.render()))
-        (item("Folder picker modal", folders.render()))
-        (item("Schedule modal", schedule_specimen))
+        (dialog_exhibit("Folder picker modal", "Browse the sample folders and choose a destination. This does not change your real folders.", folders.render()))
+        (dialog_exhibit("Schedule modal", "Change how often the job would run. The choice fills the sample field but does not schedule a job.", schedule_specimen))
+        (dialog_exhibit("Action row", "A dialog footer puts Cancel and Confirm together. These buttons show the layout without changing anything.", actions.render()))
     }
-}
-
-/// Return the content for one category-B showcase row.
-pub fn section(id: &str) -> Option<Markup> {
-    Some(match id {
-        "row-info-tile" => row_info_tile(),
-        "dropdowns" => dropdowns(),
-        "slider" => slider_category(),
-        "field-help" => field_help_category(),
-        "textbox" => textbox(),
-        "upload-components" => upload_components(),
-        "progress-bar" => progress_bar(),
-        "skeleton-slot" => skeleton_slot(),
-        "table" => table(),
-        "collapsible" => collapsible(),
-        "modals" => modals(),
-        _ => return None,
-    })
 }

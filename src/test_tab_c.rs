@@ -52,7 +52,7 @@ fn system_tiles() -> StatTiles {
     }
 }
 
-fn stat_tiles() -> Markup {
+pub(super) fn stat_tiles() -> Markup {
     let states = StatTiles {
         label: "Tile states".into(),
         tiles: vec![
@@ -161,7 +161,7 @@ fn stat_tiles() -> Markup {
     ])
 }
 
-fn status_tiles() -> Markup {
+pub(super) fn status_tiles() -> Markup {
     StatusTiles {
         label: "Sample statuses".into(),
         wide: true,
@@ -192,7 +192,7 @@ fn status_tiles() -> Markup {
     .render()
 }
 
-fn device_tiles() -> Markup {
+pub(super) fn device_tiles() -> Markup {
     DeviceTiles {
         label: "Sample devices".into(),
         tiles: vec![
@@ -206,7 +206,7 @@ fn device_tiles() -> Markup {
     }.render()
 }
 
-fn utility_rows() -> Markup {
+pub(super) fn utility_rows() -> Markup {
     let button = |text: &str, tone| Button {
         text: text.into(), tone: Some(tone), size: Some(Size::Small), button_type: true,
         ..Button::default()
@@ -244,7 +244,7 @@ fn utility_rows() -> Markup {
     }.render()
 }
 
-fn segmented() -> Markup {
+pub(super) fn segmented() -> Markup {
     let groups: &[(&str, &[&str])] = &[
         ("Two", &["Near", "Far"]),
         ("Three", &["Small", "Medium", "Large"]),
@@ -267,7 +267,7 @@ fn segmented() -> Markup {
     grid(items)
 }
 
-fn choice() -> Markup {
+pub(super) fn choice() -> Markup {
     grid([item("Sample update schedule", Choice {
         name: "test-update-schedule".into(),
         label: "Sample update schedule".into(),
@@ -304,7 +304,7 @@ fn choice() -> Markup {
     }.render())])
 }
 
-fn switches() -> Markup {
+pub(super) fn switches() -> Markup {
     let switch = |label: &str, description: Option<&str>, checked: bool, disabled: bool| {
         Switch {
             label: label.into(),
@@ -322,7 +322,7 @@ fn switches() -> Markup {
     ])
 }
 
-fn empty_states() -> Markup {
+pub(super) fn empty_states() -> Markup {
     grid([
         item(
             "With a next step",
@@ -360,12 +360,12 @@ fn empty_states() -> Markup {
     ])
 }
 
-fn sub_tabs() -> Markup {
+pub(super) fn sub_tabs(depth: u8) -> Markup {
     let text = |line: &str| Paragraph { text: line.into() }.render();
     let inner = SubTabs {
         scope: "sub-tabs-specimen-nested".into(),
-        label: "Depth 2 — nested sub-views".into(),
-        depth: 2,
+        label: "Nested sub-views".into(),
+        depth: depth + 1,
         selected: None,
         tabs: vec![
             SubTab { id: "brain".into(), label: "Brain".into(), content: text("A nested group switches only its own views."), ..SubTab::default() },
@@ -375,8 +375,8 @@ fn sub_tabs() -> Markup {
     };
     let outer = SubTabs {
         scope: "sub-tabs-specimen".into(),
-        label: "Depth 1 — admin sub-views".into(),
-        depth: 1,
+        label: "Admin sub-views".into(),
+        depth,
         selected: None,
         tabs: vec![
             SubTab { id: "system".into(), label: "System".into(), content: system_tiles().render(), ..SubTab::default() },
@@ -390,7 +390,7 @@ fn sub_tabs() -> Markup {
     let trailing = SubTabs {
         scope: "sub-tabs-specimen-trailing".into(),
         label: "Device sub-views".into(),
-        depth: 1,
+        depth,
         tabs: ["Devices", "Groups", "History"].into_iter().map(|label| SubTab {
             id: label.to_lowercase(), label: label.into(), content: text(label), ..SubTab::default()
         }).collect(),
@@ -400,7 +400,7 @@ fn sub_tabs() -> Markup {
     grid([item("In-place sub-views", outer.render()), item("Shared control", trailing.render())])
 }
 
-fn setting_rows() -> Markup {
+pub(super) fn setting_rows() -> Markup {
     let row = |label: &str, status: &str, state: SettingState| SettingRow {
         label: label.into(),
         status: Some(status.into()),
@@ -429,7 +429,7 @@ fn setting_rows() -> Markup {
     ])
 }
 
-fn secret_tiles() -> Markup {
+pub(super) fn secret_tiles() -> Markup {
     let marker = |name: &str| vec![DataSeat::new(name, None).expect("valid seat")];
     let tile = |label: &str, action: &str| SecretTile {
         label: label.into(),
@@ -486,7 +486,7 @@ fn secret_tiles() -> Markup {
     .render()
 }
 
-fn update_cards() -> Markup {
+pub(super) fn update_cards() -> Markup {
     let waiting = UpdateCard {
         id: "sample-service-config".into(), path: "Sample service settings".into(),
         sentence: Some("Your file differs from the default.".into()),
@@ -614,7 +614,7 @@ fn update_cards() -> Markup {
     ])
 }
 
-fn usage_bars() -> Markup {
+pub(super) fn usage_bars() -> Markup {
     let bar = |tag: &str, name: &str, reading: &str, value: u32, detail: Option<&str>, state, action| UsageBar {
         tag: tag.into(), name: name.into(), reading: reading.into(), value, max: 16,
         detail: detail.map(Into::into), state, action, ..UsageBar::default()
@@ -628,7 +628,7 @@ fn usage_bars() -> Markup {
     grid([item("GPU · 16 GiB", gpu.render())])
 }
 
-fn block_gauge() -> Markup {
+pub(super) fn block_gauge() -> Markup {
     use BlockGaugeState::{Free, Ghost, Held, Over};
     use ScaleTone::{Accent, Muted, Success, Warning};
 
@@ -680,7 +680,7 @@ fn block_gauge() -> Markup {
     ])
 }
 
-fn line_chart() -> Markup {
+pub(super) fn line_chart() -> Markup {
     let populated = LineChart {
         title: "Power · 60s".into(),
         subtitle: Some("Last 60s".into()),
@@ -695,26 +695,4 @@ fn line_chart() -> Markup {
         ..LineChart::default()
     };
     grid([item("Power · 60s", populated.render()), item("Waiting for samples", waiting.render())])
-}
-
-/// The content of one category C showcase section, by id.
-pub fn section(id: &str) -> Option<Markup> {
-    Some(match id {
-        "line-chart" => line_chart(),
-        "stat-tiles" => stat_tiles(),
-        "status-tiles" => status_tiles(),
-        "device-tiles" => device_tiles(),
-        "utility-rows" => utility_rows(),
-        "segmented" => segmented(),
-        "choice" => choice(),
-        "switches" => switches(),
-        "empty-states" => empty_states(),
-        "sub-tabs" => sub_tabs(),
-        "setting-rows" => setting_rows(),
-        "secret-tiles" => secret_tiles(),
-        "update-cards" => update_cards(),
-        "usage-bars" => usage_bars(),
-        "block-gauge" => block_gauge(),
-        _ => return None,
-    })
 }
