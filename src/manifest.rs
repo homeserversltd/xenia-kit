@@ -1,4 +1,5 @@
 //! Startup-only public-seat loading. The raw envelope remains authoritative.
+use crate::staff::StaffClient;
 use serde_json::Value;
 use std::{path::Path, sync::Arc, time::Duration};
 
@@ -48,43 +49,17 @@ pub struct Schemas {
 }
 impl Schemas {
     pub async fn load() -> Result<Self> {
-        match std::env::var("XENIA_SCHEMA_BASE") {
-            Ok(base) => Self::load_from(&base).await,
-            Err(std::env::VarError::NotPresent) => {
-                let socket = std::env::var_os("CADUCEUS_STAFF_SOCKET")
-                    .unwrap_or_else(|| "/run/caduceus/staff.sock".into());
-                let client = reqwest::Client::builder()
-                    .unix_socket(std::path::PathBuf::from(socket))
-                    .timeout(Duration::from_secs(10))
-                    .build()?;
-                Self::load_using(&client, "http://caduceus.local").await
-            }
-            Err(e) => Err(e.into()),
-        }
+        let client = StaffClient::from_env_or_local("XENIA_SCHEMA_BASE", Duration::from_secs(10))?;
+        Self::load_using(&client).await
     }
     pub async fn load_from(base: &str) -> Result<Self> {
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(10))
-            .redirect(reqwest::redirect::Policy::none())
-            .build()?;
-        Self::load_using(&client, base).await
+        let client = StaffClient::from_url(base, Duration::from_secs(10))?;
+        Self::load_using(&client).await
     }
-    async fn load_using(client: &reqwest::Client, base: &str) -> Result<Self> {
-        let base = reqwest::Url::parse(base)?;
-        if !matches!(base.scheme(), "http" | "https")
-            || !base.username().is_empty()
-            || base.password().is_some()
-            || base.query().is_some()
-            || base.fragment().is_some()
-        {
-            return Err(
-                "schema base must be an HTTP origin without credentials, query or fragment".into(),
-            );
-        }
-        async fn fetch(client: &reqwest::Client, base: &reqwest::Url, id: &str) -> Result<Seat> {
-            let url = base.join(&format!("/api/v1/schema/{id}"))?;
+    async fn load_using(client: &StaffClient) -> Result<Self> {
+        async fn fetch(client: &StaffClient, id: &str) -> Result<Seat> {
             let raw: Value = client
-                .get(url)
+                .get(&format!("/api/v1/schema/{id}"))?
                 .send()
                 .await?
                 .error_for_status()?
@@ -105,9 +80,9 @@ impl Schemas {
             })
         }
         let (manifest, health, events) = tokio::try_join!(
-            fetch(client, &base, "appliance.xenia.v1"),
-            fetch(client, &base, "xenia.health.v1"),
-            fetch(client, &base, "xenia.events.v1")
+            fetch(client, "appliance.xenia.v1"),
+            fetch(client, "xenia.health.v1"),
+            fetch(client, "xenia.events.v1")
         )?;
         Ok(Self {
             manifest,

@@ -35,6 +35,8 @@ pub mod schedule_modal;
 pub mod showcase;
 #[cfg(feature = "markup")]
 pub mod specimen;
+#[cfg(feature = "builders")]
+pub mod staff;
 #[cfg(feature = "markup")]
 pub mod status;
 pub mod style;
@@ -62,6 +64,8 @@ pub use manifest::{Manifest, Schemas, Style, StyleMode};
 pub use maud::{html, Markup, Render};
 #[cfg(feature = "markup")]
 pub use schedule_modal::ScheduleModal;
+#[cfg(feature = "builders")]
+pub use staff::{StaffClient, DEFAULT_STAFF_ORIGIN, DEFAULT_STAFF_SOCKET};
 #[cfg(feature = "markup")]
 pub use ux::{Form, SelectOption};
 #[cfg(feature = "markup")]
