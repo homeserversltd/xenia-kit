@@ -7,7 +7,9 @@ macro_rules! author_face {
             pub const ALL: &'static [Self]=&[$(Self::$variant),+];
             pub const fn name(self)->&'static str {match self {$(Self::$variant=>$name),+}}
             pub fn from_name(name:&str)->Option<Self>{match name {$($name=>Some(Self::$variant)),+, _=>None}}
-            pub fn variable(self)->String {format!("var(--{})",self.name())}
+            pub const fn variable(self) -> &'static str {
+                match self {$(Self::$variant => concat!("var(--", $name, ")")),+}
+            }
         }
     }
 }

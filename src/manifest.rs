@@ -1,15 +1,24 @@
 //! Startup-only public-seat loading. The raw envelope remains authoritative.
 use crate::staff::StaffClient;
+use regex::Regex;
 use serde_json::Value;
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{
+    collections::HashMap,
+    path::Path,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
+
+type PatternCache = Mutex<HashMap<String, Regex>>;
 
 #[derive(Clone, Debug)]
 pub struct Seat {
     id: String,
     raw: Arc<Value>,
+    patterns: Arc<PatternCache>,
 }
 impl Seat {
     pub fn id(&self) -> &str {
@@ -27,14 +36,14 @@ impl Seat {
             )
             .into());
         }
-        validate_node(raw, &self.raw, "$")?;
+        validate_node(raw, &self.raw, "$", &self.patterns)?;
         if let Some(form) = form {
             let rule = self
                 .raw
                 .get("forms")
                 .and_then(|v| v.get(form))
                 .ok_or_else(|| format!("seat desync: {} has no form {form}", self.id))?;
-            validate_node(raw, rule, "$")?;
+            validate_node(raw, rule, "$", &self.patterns)?;
         }
         Ok(())
     }
@@ -77,6 +86,7 @@ impl Schemas {
             Ok(Seat {
                 id: id.into(),
                 raw: Arc::new(raw),
+                patterns: Arc::default(),
             })
         }
         let (manifest, health, events) = tokio::try_join!(
@@ -104,7 +114,17 @@ fn type_matches(value: &Value, kind: &str) -> bool {
         _ => false,
     }
 }
-fn validate_node(value: &Value, rule: &Value, path: &str) -> Result<()> {
+fn compiled_pattern(patterns: &PatternCache, pattern: &str) -> Result<Regex> {
+    let mut patterns = patterns.lock().map_err(|_| "seat pattern cache poisoned")?;
+    if let Some(regex) = patterns.get(pattern) {
+        return Ok(regex.clone());
+    }
+    let regex = Regex::new(pattern)?;
+    patterns.insert(pattern.to_owned(), regex.clone());
+    Ok(regex)
+}
+
+fn validate_node(value: &Value, rule: &Value, path: &str, patterns: &PatternCache) -> Result<()> {
     if let Some(types) = rule.get("type") {
         let good = match types {
             Value::String(t) => type_matches(value, t),
@@ -130,7 +150,7 @@ fn validate_node(value: &Value, rule: &Value, path: &str) -> Result<()> {
     }
     if let Some(text) = value.as_str() {
         if let Some(pattern) = rule.get("pattern").and_then(Value::as_str) {
-            if !regex::Regex::new(pattern)?.is_match(text) {
+            if !compiled_pattern(patterns, pattern)?.is_match(text) {
                 return Err(format!("{path}: seat pattern constraint").into());
             }
         }
@@ -166,14 +186,14 @@ fn validate_node(value: &Value, rule: &Value, path: &str) -> Result<()> {
         if let Some(fields) = rule.get("fields").and_then(Value::as_object) {
             for (name, child) in object {
                 if let Some(child_rule) = fields.get(name) {
-                    validate_node(child, child_rule, &format!("{path}.{name}"))?;
+                    validate_node(child, child_rule, &format!("{path}.{name}"), patterns)?;
                 }
             }
         }
     }
     if let (Some(items), Some(item_rule)) = (value.as_array(), rule.get("items")) {
         for (i, item) in items.iter().enumerate() {
-            validate_node(item, item_rule, &format!("{path}[{i}]"))?;
+            validate_node(item, item_rule, &format!("{path}[{i}]"), patterns)?;
         }
     }
     Ok(())

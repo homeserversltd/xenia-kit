@@ -82,15 +82,17 @@ impl Hx {
         if !attrs.is_empty() {
             let at = if let Some(tag) = tag {
                 let marker = format!("<{tag}");
-                markup.0.find(&marker).and_then(|start| {
-                    markup.0[start..]
-                        .find('>')
-                        .map(|relative_end| start + relative_end)
-                })
+                let start = markup.0.match_indices(&marker).find_map(|(start, _)| {
+                    let boundary = markup.0.as_bytes().get(start + marker.len())?;
+                    (boundary.is_ascii_whitespace() || matches!(*boundary, b'>' | b'/'))
+                        .then_some(start)
+                });
+                start.and_then(|start| markup.0[start..].find('>').map(|end| start + end))
             } else {
                 markup.0.find('>')
             };
             if let Some(at) = at {
+                let at = if markup.0[..at].ends_with('/') { at - 1 } else { at };
                 markup.0.insert_str(at, &attrs);
             }
         }

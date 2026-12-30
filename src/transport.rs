@@ -47,13 +47,17 @@ impl Transport {
             }
             let path = dir.join("listen");
             let temporary = dir.join(format!(".listen-{}", uuid::Uuid::new_v4()));
-            use std::io::Write;
-            let mut file = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)?;
-            file.write_all(format!("http://{bound}\n").as_bytes())?;
-            file.sync_all()?;
+            let write_path = temporary.clone();
+            tokio::task::spawn_blocking(move || -> std::io::Result<()> {
+                use std::io::Write;
+                let mut file = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(write_path)?;
+                file.write_all(format!("http://{bound}\n").as_bytes())?;
+                file.sync_all()
+            })
+            .await??;
             if let Err(e) = tokio::fs::rename(&temporary, &path).await {
                 let _ = tokio::fs::remove_file(&temporary).await;
                 return Err(e.into());

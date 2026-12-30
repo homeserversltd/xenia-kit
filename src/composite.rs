@@ -541,9 +541,9 @@ pub struct StepItem {
     pub state: StepState,
 }
 
-/// Optional delegated attribute name on the ordered list (for example `data-steps`).
+/// Optional delegated attribute on the ordered list (for example `data-steps`).
 #[derive(Clone, Default)]
-pub struct StepStripSeats { pub root: Option<&'static str> }
+pub struct StepStripSeats { pub root: Option<DataSeat> }
 
 /// Compact, live-updatable ordered progress.
 #[derive(Clone, Default)]
@@ -551,7 +551,6 @@ pub struct StepStrip { pub items: Vec<StepItem>, pub seats: StepStripSeats }
 
 impl Render for StepStrip {
     fn render(&self) -> Markup {
-        let seats: Vec<DataSeat> = self.seats.root.map(|name| DataSeat::new(name, None).expect("StepStrip root must be a valid delegated data-* attribute")).into_iter().collect();
         seat(html! {
             ol class="ui-step-strip" role="list" {
                 @for item in &self.items {
@@ -561,7 +560,7 @@ impl Render for StepStrip {
                     }
                 }
             }
-        }, &seats)
+        }, self.seats.root.as_slice())
     }
 }
 

@@ -8,6 +8,9 @@ description = "Typed markup, styles, and HTTP building blocks for Sovereign 3 an
 readme = "README.md"
 repository = "https://github.com/HOMESERVERSLTD/xenia-kit"
 
+[lints.rust]
+unsafe_code = "forbid"
+
 [features]
 default = ["builders"]
 markup = ["dep:maud", "dep:xenia-kit-explain-macros"]
