@@ -787,6 +787,4 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 }
 
 .portal-form :has(> [data-portal-kind-dot]) { display: flex; flex-wrap: wrap; align-items: baseline; }
-.portal-form [data-portal-kind-dot], .portal-form [data-portal-kind-dot] [data-explain-disclosure] { display: contents; }
-.portal-form [data-portal-kind-dot] [data-explain-panel] { position: static; display: block; flex: 0 0 100%; width: auto; max-width: none; margin: 0 0 .5rem; }
-.portal-form [data-portal-kind-dot] [data-explain-panel][hidden] { display: none !important; }
+.portal-form [data-portal-kind-dot] { display: contents; }

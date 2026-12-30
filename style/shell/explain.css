@@ -1,26 +1,29 @@
 [data-explain-scope] [data-explain] { display: none; }
 [data-explain-scope][data-explain-on="true"] [data-explain] { display: block; }
 
-[data-explain-hint]::after {
+[data-explain-hint]::after,
+[data-explain-panel] {
   position: absolute;
   left: 0;
-  bottom: 100%;
   z-index: 10;
+  box-sizing: border-box;
   width: max-content;
   max-width: min(20rem, 80vw);
   padding: .5rem .7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius, 6px);
-  background: var(--background);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: 14px;
+  background: linear-gradient(165deg, var(--surface-soft), var(--surface));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+    0 4px 12px color-mix(in srgb, black 20%, transparent);
   color: var(--text);
   font-size: .875rem;
   font-weight: normal;
   line-height: 1.35;
   text-align: left;
   white-space: normal;
-  pointer-events: none;
+  overflow-wrap: anywhere;
 }
+[data-explain-hint]::after { bottom: 100%; pointer-events: none; }
 [data-explain-hint-align="end"]::after { left: auto; right: 0; }
 
 button[data-explain-dot] {
@@ -40,7 +43,7 @@ button[data-explain-dot] {
   cursor: help;
 }
 /* Below the dot so a pane's first row can explain itself without clipping at the top. */
-[data-explain-dot]::after { box-sizing: border-box; top: 100%; bottom: auto; }
+[data-explain-dot]::after { top: 100%; bottom: auto; }
 
 @media (hover: hover) and (pointer: fine) {
   [data-explain-hint] { position: relative; }
@@ -53,28 +56,20 @@ button[data-explain-dot] {
 [data-explain-dot][data-explain-open="true"] { z-index: 10; }
 [data-explain-dot][data-explain-open="true"]::after { content: attr(data-explain-hint); visibility: visible; }
 
-[data-explain-disclosure] { position: relative; }
-[data-explain-panel] {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  z-index: 10;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(20rem, 80vw);
-  padding: .5rem .7rem;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius, 6px);
-  background: var(--background);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
-  color: var(--text);
-  font-size: .875rem;
-  font-weight: normal;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
-}
+[data-explain-disclosure] { position: relative; display: inline-block; }
+[data-explain-panel] { top: 100%; }
 [data-explain-disclosure][data-explain-align="end"] [data-explain-panel] { left: auto; right: 0; }
+
+@media (max-width: 640px) {
+  [data-explain-dot]:not([data-explain-hint-align="end"])::after,
+  [data-explain-disclosure]:not([data-explain-align="end"]) [data-explain-panel] {
+    left: attr(data-explain-shift px, 0px);
+  }
+  [data-explain-dot][data-explain-hint-align="end"]::after,
+  [data-explain-disclosure][data-explain-align="end"] [data-explain-panel] {
+    right: calc(-1 * attr(data-explain-shift px, 0px));
+  }
+}
 [data-explain-panel] [data-explain-pointer] {
   display: block;
   min-height: 44px;

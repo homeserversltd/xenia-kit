@@ -27,6 +27,11 @@
   transition: border-color .24s ease, box-shadow .24s ease;
 }
 
+.ui-bubble-card:has([data-explain-dot]:hover, [data-explain-dot]:focus-visible, [data-explain-dot][data-explain-open="true"], [data-explain-panel]:not([hidden])) {
+  overflow: visible;
+  z-index: 20;
+}
+
 /* Only the light moves; the controls above it keep their geometry. */
 .ui-bubble-card::before {
   content: "";
@@ -34,6 +39,8 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  border-radius: inherit;
+  clip-path: inset(0 round 18px);
   background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%,
     white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
   background-size: 220% 100%;

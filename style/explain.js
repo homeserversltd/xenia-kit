@@ -127,6 +127,44 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       });
       return closed;
     }
+    const narrowExplain = window.matchMedia('(max-width: 640px)');
+    const activeDots = `${explainDotSelector}:is([data-explain-open="true"], :hover, :focus-visible):not([data-explain-dismissed])`;
+    function explainPlace(owner, anchor, width, end) {
+      if (!(width > 0)) return;
+      const gutter = 4;
+      let min = gutter, max = document.documentElement.clientWidth - gutter;
+      const scrollport = anchor.closest('.crown-dialog__body');
+      if (scrollport) {
+        const start = scrollport.getBoundingClientRect().left + scrollport.clientLeft;
+        const innerMin = Math.max(min, start), innerMax = Math.min(max, start + scrollport.clientWidth);
+        if (innerMax - innerMin >= width) { min = innerMin; max = innerMax; }
+      }
+      const rect = anchor.getBoundingClientRect();
+      const left = end ? rect.left + anchor.clientLeft + anchor.clientWidth - width : rect.left + anchor.clientLeft;
+      const shift = String(Math.max(min, Math.min(max - width, left)) - left);
+      if (owner.dataset.explainShift !== shift) owner.dataset.explainShift = shift;
+    }
+    let explainFrame = 0;
+    function explainPlaceSoon() {
+      if (!narrowExplain.matches || explainFrame) return;
+      explainFrame = window.requestAnimationFrame(() => {
+        explainFrame = 0;
+        if (!narrowExplain.matches) return;
+        document.querySelectorAll(activeDots).forEach(dot => {
+          // Portals' plain hints already fill the form group, not the dot.
+          if (getComputedStyle(dot).position === 'static') return;
+          const hint = getComputedStyle(dot, '::after');
+          if (hint.content !== 'none') explainPlace(dot, dot, parseFloat(hint.width), dot.dataset.explainHintAlign === 'end');
+        });
+        document.querySelectorAll('[data-explain-panel]:not([hidden])').forEach(panel => {
+          const wrapper = panel.closest(explainDisclosureSelector);
+          if (wrapper) explainPlace(panel, wrapper, panel.getBoundingClientRect().width, wrapper.dataset.explainAlign === 'end');
+        });
+      });
+    }
+    window.addEventListener('resize', explainPlaceSoon);
+    window.addEventListener('scroll', explainPlaceSoon, true);
+
     let cardsState = null;
     function cardsPosition() {
       if (!cardsState || !cardsState.dialog.open) return;
@@ -224,7 +262,7 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
         if (!panel) return;
         const open = panel.hidden;
         explainCloseDisclosures();
-        if (open) { panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); }
+        if (open) { panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); explainPlaceSoon(); }
         return;
       }
       explainCloseDisclosures(wrapper);
@@ -234,6 +272,7 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
           dot.removeAttribute('data-explain-dismissed');
           dot.dataset.explainOpen = 'true';
           dot.setAttribute('aria-expanded', 'true');
+          explainPlaceSoon();
         }
         return;
       }
@@ -258,6 +297,7 @@ if ('CrownExplain' in window) return; window.CrownExplain = true;
       const dot = event.target instanceof Element ? event.target.closest(explainDotSelector) : null;
       if (dot && !(event.relatedTarget instanceof Node && dot.contains(event.relatedTarget))) {
         dot.removeAttribute('data-explain-dismissed');
+        explainPlaceSoon();
       }
     }
     ['pointerover', 'focusin'].forEach(type => {
