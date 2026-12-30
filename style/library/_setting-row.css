@@ -1,4 +1,4 @@
-/* LIBRARY band: setting rows, TEST-TRANCH-10 (pali:workflow-coronatio-test-tab-indra-ux-bedrock-tablet). */
+/* LIBRARY band: setting rows. */
 .ui-setting-rows { list-style: none; margin: 0; padding: 0; }
 .ui-setting-rows__item + .ui-setting-rows__item {
   margin-top: 8px;

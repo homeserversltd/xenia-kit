@@ -846,7 +846,7 @@ fn modals() -> Markup {
             "/mnt/nas/movies": ["sci-fi", "documentaries"],
             "/mnt/nas/music": ["albums", "live"],
             "/mnt/nas/photos": ["2025", "2026"],
-            "/mnt/nas/backups": ["homeserver", "laptop-02"]
+            "/mnt/nas/backups": ["homeserver", "sample-laptop"]
         }"#.into()),
         ..FolderPicker::new(
             DialogId::new("test-folder-picker").expect("valid specimen dialog id"),

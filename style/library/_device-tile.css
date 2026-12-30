@@ -1,4 +1,4 @@
-/* LIBRARY band: device tiles. The face's label carries the state in words; the dot only agrees. (pali:xenia-kit-device-tile-piece-tablet-20261130) */
+/* LIBRARY band: device tiles. The label states the status; the dot reinforces it. */
 ul.ui-device-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));

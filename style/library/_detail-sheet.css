@@ -1,4 +1,4 @@
-/* LIBRARY band: detail sheet, TEST-TRANCH-19 (pali:workflow-coronatio-test-tab-indra-ux-bedrock-tablet). */
+/* LIBRARY band: detail sheet. */
 .ui-detail-sheet { min-width: 0; color: var(--text); }
 .ui-detail-sheet__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
 .ui-detail-sheet__glyph { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: var(--surface-soft); border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); color: var(--accent); font-size: 20px; }

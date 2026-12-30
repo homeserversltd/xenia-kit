@@ -546,7 +546,7 @@ fn update_cards() -> Markup {
                             UpdateHistoryFailure {
                                 module: Some("update-engine".into()),
                                 summary: Some("Could not download the update engine from any of 2 configured sources.".into()),
-                                detail: Some("#1 https://git.home.arpa/HOMESERVERSLTD/harmonia/releases: TLS certificate error; #2 https://api.github.com/repos/HOMESERVERSLTD/harmonia/releases/latest: HTTP 404 Not Found".into()),
+                                detail: Some("#1 https://git.home.arpa/you/harmonia/releases: TLS certificate error; #2 https://api.github.com/repos/homeserversltd/harmonia/releases/latest: HTTP 404 Not Found".into()),
                                 signal: "engine-artifact-candidates-exhausted count=2".into(),
                                 ..UpdateHistoryFailure::default()
                             },

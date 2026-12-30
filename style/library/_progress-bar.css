@@ -1,7 +1,4 @@
-/* LIBRARY band: og styles/common/ui/_progress-bar.css.
- * pali:agentics-ux-progress-constitution-tablet
- * pali:workflow-coronatio-progress-primitive-binding-tablet
- */
+/* LIBRARY band: progress bars and resource meters. */
 .ui-progress-bar {
   display: flex;
   flex-direction: column;
@@ -108,7 +105,7 @@
   }
 }
 
-/* Quarry-compatible aliases retained for existing general consumers. */
+/* Legacy aliases retained for existing consumers. */
 .memory-bar,
 .process-bar,
 .disk-usage-bar {
