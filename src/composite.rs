@@ -1578,9 +1578,17 @@ pub struct Guide {
 
 impl Render for Guide {
     fn render(&self) -> Markup {
+        use crate::explain::{check_prose, Part};
         html! { div class="ui-guide" {
             @for line in &self.lines {
-                p { @if let Some(lead) = &line.lead { strong { (lead) } } (&line.text) }
+                @let lead = line.lead.as_deref().filter(|lead| check_prose(Part::Title, lead));
+                @let keep_text = check_prose(Part::Body, &line.text);
+                @if lead.is_some() || keep_text {
+                    p {
+                        @if let Some(lead) = lead { strong { (lead) } }
+                        @if keep_text { (&line.text) }
+                    }
+                }
             }
         } }
     }
@@ -1597,11 +1605,14 @@ pub struct Exhibit {
 
 impl Render for Exhibit {
     fn render(&self) -> Markup {
+        use crate::explain::{check_prose, Part};
         html! { div class="ui-exhibit" {
             div class="ui-exhibit__piece" data-admin-mode=[self.admin.then_some("true")] { (self.piece.clone()) }
             div class="ui-exhibit__words" {
-                h4 class="ui-exhibit__name" { (&self.name) }
-                @for paragraph in &self.words { p { (paragraph) } }
+                @if check_prose(Part::Title, &self.name) { h4 class="ui-exhibit__name" { (&self.name) } }
+                @for paragraph in &self.words {
+                    @if check_prose(Part::Body, paragraph) { p { (paragraph) } }
+                }
             }
         } }
     }

@@ -488,13 +488,13 @@ fn secret_tiles() -> Markup {
 
 fn update_cards() -> Markup {
     let waiting = UpdateCard {
-        id: "hermes-config".into(), path: "/etc/hermes/config.yaml".into(),
+        id: "sample-service-config".into(), path: "Sample service settings".into(),
         sentence: Some("Your file differs from the default.".into()),
         diff: Some("--- current\n+++ default\n-old: true\n+new: true\n unchanged".into()),
         ..UpdateCard::default()
     };
-    let missing = UpdateCard { id: "missing".into(), path: "/etc/hermes/other.yaml".into(), ..UpdateCard::default() };
-    let silenced = UpdateCard { id: "silenced".into(), path: "/etc/hermes/silenced.yaml".into(), silenced: true, diff: Some("-old\n+new".into()), ..UpdateCard::default() };
+    let missing = UpdateCard { id: "missing".into(), path: "Secondary service settings".into(), ..UpdateCard::default() };
+    let silenced = UpdateCard { id: "silenced".into(), path: "Kept service settings".into(), silenced: true, diff: Some("-old\n+new".into()), ..UpdateCard::default() };
     let list = |label: &str, cards| UpdateCards { label: label.into(), cards }.render();
     let tones = [
         (UpdateOutcomeTone::Ok, "OK: The update run completed successfully."),
@@ -525,7 +525,7 @@ fn update_cards() -> Markup {
             (Paragraph { text: "Read-only badges show the same outcomes.".into() })
             (outcomes("Static outcome badges", false))
         }),
-        item("Update history & receipt ledger", maud::html! {
+        item("Update history & activity", maud::html! {
             (Paragraph { text: "Recent runs show what finished and what failed. The Copy buttons are for display here.".into() })
             (UpdateHistoryList {
                 ordered: true,
@@ -546,12 +546,12 @@ fn update_cards() -> Markup {
                             UpdateHistoryFailure {
                                 module: Some("update-engine".into()),
                                 summary: Some("Could not download the update engine from any of 2 configured sources.".into()),
-                                detail: Some("#1 https://git.home.arpa/you/harmonia/releases: TLS certificate error; #2 https://api.github.com/repos/homeserversltd/harmonia/releases/latest: HTTP 404 Not Found".into()),
-                                signal: "engine-artifact-candidates-exhausted count=2".into(),
+                                detail: Some("#1 Primary update source: TLS certificate error; #2 Mirror source: HTTP 404 Not Found".into()),
+                                signal: "No update source answered".into(),
                                 ..UpdateHistoryFailure::default()
                             },
                             UpdateHistoryFailure {
-                                signal: "coronatio: command-failed".into(),
+                                signal: "Web interface update did not finish".into(),
                                 ..UpdateHistoryFailure::default()
                             },
                         ],
@@ -560,7 +560,7 @@ fn update_cards() -> Markup {
                 ],
                 ..UpdateHistoryList::default()
             })
-            (Paragraph { text: "The receipt ledger shows what changed for each module.".into() })
+            (Paragraph { text: "The activity list shows what changed for each module.".into() })
             (UpdateHistoryList {
                 items: vec![
                     UpdateReceiptItem {
@@ -596,8 +596,8 @@ fn update_cards() -> Markup {
                 mode: UpdateSafeMode::On,
                 summary: "Safe mode is on in this example. Core update settings are read-only.".into(),
                 bubbles: vec![
-                    bubble("System components", "caduceus", "Updates for the base system.", true, true),
-                    bubble("Update tools", "harmonia", "Updates for the tools that install updates.", true, true),
+                    bubble("System components", "system-core", "Updates for the base system.", true, true),
+                    bubble("Update tools", "updater", "Updates for the tools that install updates.", true, true),
                 ],
                 ..UpdateSafeBreaker::default()
             };
@@ -633,8 +633,8 @@ fn block_gauge() -> Markup {
     use ScaleTone::{Accent, Muted, Success, Warning};
 
     let cell = |tone, state| BlockGaugeCell { tone, state, ..BlockGaugeCell::default() };
-    let hermes = BlockGauge {
-        label: "Hermes GPU memory: 14 of 15 blocks, 93% used".into(),
+    let graphics_card = BlockGauge {
+        label: "Graphics card memory: 14 of 15 blocks, 93% used".into(),
         name: "GPU memory".into(),
         reading: "14 of 15 · 93%".into(),
         cells: [
@@ -647,8 +647,8 @@ fn block_gauge() -> Markup {
         ..BlockGauge::default()
     };
     let sentence = "ornith-1.5-9b-q6-k · BRAIN · needs 2 more blocks";
-    let mut preview = hermes.clone();
-    preview.label = format!("{}; {sentence}", hermes.label);
+    let mut preview = graphics_card.clone();
+    preview.label = format!("{}; {sentence}", graphics_card.label);
     preview.preview = Some(sentence.into());
     for block in &mut preview.cells {
         if block.tone == Some(Accent) {
@@ -673,8 +673,8 @@ fn block_gauge() -> Markup {
         }
     };
     grid([
-        item("Hermes · 15 blocks", hermes.render()),
-        item("Hermes · 11-block BRAIN preview", preview.render()),
+        item("Graphics card · 15 blocks", graphics_card.render()),
+        item("Graphics card · 11-block BRAIN preview", preview.render()),
         item("8-block card", small.render()),
         item("Role marks", marks),
     ])

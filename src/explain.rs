@@ -417,6 +417,25 @@ pub fn lint_text(kind: Kind, part: Part, text: &str) -> Result<(), Violation> {
     lint_parts(kind, None, &[(part, text)])
 }
 
+/// Check authored prose against the word rules without explainer length or punctuation limits.
+pub fn lint_prose(part: Part, text: &str) -> Result<(), Violation> {
+    for rule in &words().rules {
+        if let Some(entry) = rule_match(rule, text) {
+            return Err(Violation::new(Kind::Line, part, rule.name.clone(), entry));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(feature = "markup")]
+pub(crate) fn check_prose(part: Part, text: &str) -> bool {
+    if let Err(violation) = lint_prose(part, text) {
+        report(&violation);
+        return false;
+    }
+    true
+}
+
 /// Check a title and body using the configured tile limits.
 pub fn lint_tile(title: &str, body: &str) -> Result<(), Violation> {
     lint_parts(

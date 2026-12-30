@@ -576,7 +576,7 @@ pub fn test_tab() -> Markup {
         ("checkboxes","Checkboxes","Checkboxes",&["checkbox"]), ("utilities","Utilities","Utility Components",&["plus-button","editable-field"]),
         ("visibility-system","Visibility System","Visibility System",&["visibility-toggle"]), ("calendar-time","Calendar & Time","Calendar & Time Picker",&["calendar","time-picker"]),
         ("lan-ip-calendar","LAN IP Calendar","LAN IP Calendar",&["ip-calendar"]), ("upstream-resolvers","Upstream Resolvers","Upstream Resolvers",&[]),
-        ("row-info-tile","Row Info Tile","Row Info Tile",&["row-info-tile"]), ("dropdowns","Dropdowns","Click-to-Open Dropdowns",&["select"]),
+        ("row-info-tile","Row Info Tile","Row Info Tile",&["row-info-tile"]), ("dropdowns","Dropdowns","Dropdown Menus",&["select"]),
         ("slider","Slider","Slider Component",&["slider"]), ("field-help","Field Help","Field Help Disclosure",&["field-help"]), ("textbox","Text Box","TextBox Component",&["text-box"]),
         ("upload-components","Upload Components","Upload Components",&["breadcrumbs","file-input"]),
         ("progress-bar","Progress Bar","Progress Bar",&["progress-bar"]),
@@ -814,7 +814,7 @@ pub fn test_tab() -> Markup {
             ],
         })
         (Exhibit{name:"Toast".into(),admin:false,piece:toast_specimen(),words:vec![
-            "Try a toast to see how it appears below the top bar. Hover over it or focus it to pause the timer. Click it or press Enter, Space, or Escape while focused to dismiss it.".into(),
+            "Try a toast to see how it appears below the top bar. Hover over it or focus it to pause the timer. Press it, or press Enter, Space, or Escape while focused, to dismiss it.".into(),
             "Press Repeat several times to count the same message without stacking copies. Persistent stays until you dismiss it. Open the dialog to try a toast above it.".into(),
         ]})
         (Exhibit{name:"Loading spinner".into(),admin:false,piece:html!{div class="ui-exhibit__variants" {
@@ -846,9 +846,9 @@ pub fn test_tab() -> Markup {
             "You will meet it in the window the bell opens at the top of the page, on the HomeServer and on HomeSI.".into(),
         ] })
         (Exhibit { name:"Result line".into(), admin:true, piece:html! { div class="ui-exhibit__variants" {
-            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Done), words:"Dropped 2 into /mnt/nas/media/tv · 2 linked · 0 failed".into(), ..Default::default() })
-            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Refused), words:"linker-path-outside-root".into(), button:Some("Retry".into()), ..Default::default() })
-            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Unknown), words:"Outcome unknown (linker-deploy-outcome-unknown) · the folder was read again".into(), ..Default::default() })
+            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Done), words:"Dropped 2 into your shared media library · 2 linked · 0 failed".into(), ..Default::default() })
+            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Refused), words:"Folder is outside the shared media library".into(), button:Some("Retry".into()), ..Default::default() })
+            (crate::review::ResultLine { mark:Some(crate::review::ResultMark::Unknown), words:"Outcome unknown · the folder was read again".into(), ..Default::default() })
         } }, words:vec![
             "A result line says how the last thing you did went. The lines shown here are for looking at. A dot and a word say whether it was done, refused, or ended without a clear answer; the words after them say what happened.".into(),
             "When a folder could not be read, the line says why, and Retry asks for it again. When a change ended without a clear answer, the site reads the folder again at once, so the list shows what is really there.".into(),
@@ -909,7 +909,7 @@ pub fn test_tab() -> Markup {
             actions:Some(sample_button("Eject safely").render()), ..DetailSheet::default()
         }.render(), words:vec![
             "A detail sheet shows one thing in full on a single card, so you can check it and act on it without hunting: its name at the top, how full it is, its facts in small labelled groups, its state, and the things you can do with it. The one shown here is for looking at: its buttons do nothing.".into(),
-            "When the drive's space is known, the bar shows how much of it is used, and the words above it say how much is free. A small dot beside a word is only a hint: the word always says what it means.".into(),
+            "When the drive's space is known, the bar shows how much of it is used, and the words above it say how much is free. A small dot beside a word is only a hint: the word itself names the state.".into(),
             "Open Dangerous actions to see the sample reformat button. It stays separate from Eject safely.".into(),
             "In Admin Mode you will meet it on the Admin tab: press a drive and its details open.".into(),
         ] })
@@ -923,7 +923,7 @@ pub fn test_tab() -> Markup {
                 };
                 let sheet = DetailSheet {
                     name: "".into(),
-                    location: Some(Badge::new("In another room · on hermes").render()),
+                    location: Some(Badge::new("In another room · on office-backup").render()),
                     overview: Some(DriveOverviewCard {
                         health: Some(StatusMark::new(MarkTone::Good, "Healthy")),
                         meta: Some("Last synced: Dec 18, 3:57 AM".into()),
@@ -934,8 +934,8 @@ pub fn test_tab() -> Markup {
                         heading: Some("What you can do".into()),
                         rows: vec![
                             action("Send a fresh copy now", "Copies new and changed files to this drive right now instead of waiting for the next schedule.", "Copy now"),
-                            action("Unplug without losing files", "Finishes saving on hermes so you can safely unplug the USB cable without corrupting files.", "Eject safely"),
-                            action("Stop syncing to this box", "Takes hermes off your backup list. Files already on that drive stay untouched.", "Remove from sync list…"),
+                            action("Unplug without losing files", "Finishes saving on office-backup so you can safely unplug the USB cable without corrupting files.", "Eject safely"),
+                            action("Stop syncing to this box", "Takes office-backup off your backup list. Files already on that drive stay untouched.", "Remove from sync list…"),
                         ],
                         ..ExplainedActionList::default()
                     }),
@@ -1129,15 +1129,15 @@ pub fn test_tab() -> Markup {
     };
     let atoms=[("Fade in / out",MotionAtom::Fade,"Fade"),("Slide up / down",MotionAtom::Slide,"Slide"),("Scale presence",MotionAtom::Scale,"Scale"),("Color crossfade",MotionAtom::Color,"Color"),("Height collapse / expand",MotionAtom::Height,"Height")];
     let composed=[("Toggle slider travel",MotionDetailStage::Toggle,"Play"),("Modal fade + scale",MotionDetailStage::Modal{dialog_label:"Dialog".into()},"Play"),("Toast enter / exit",MotionDetailStage::Toast{message:"Settings saved".into()},"Play"),("Progress stripe",MotionDetailStage::Progress,"Start demo"),("Spinner / indicator",MotionDetailStage::Spinner{accessible_label:"Demo indicator".into()},"Start demo")];
-    let animations=Panel{id:"animations".into(),active:false,kind:PanelKind::Animations,catalog_specimen:Some("indranet-animation-lab".into()),content:html!{
-      (SubpanelHeader{kicker:"IndraNet Animation Lab".into(),title:"Animations".into(),description:"Motion primitives proven here before they reflect through crown panes.".into(),trailing:StillnessControl{label:"Stillness".into()}.render()})
+    let animations=Panel{id:"animations".into(),active:false,kind:PanelKind::Animations,catalog_specimen:Some("animation-lab".into()),content:html!{
+      (SubpanelHeader{kicker:"Motion preview".into(),title:"Animations".into(),description:"Motion primitives proven here before they appear across tabs.".into(),trailing:StillnessControl{label:"Stillness".into()}.render()})
       (AnimationBand{id:"atoms".into(),title:"Band A — Motion Atoms".into(),description:"Small, explicit transitions. Each specimen moves only when played.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{@for (title,atom,label) in atoms{(MotionAtomSpecimen{title:title.into(),atom,jewel_label:label.into(),play_label:"Play".into()})}}}.render()})
       (AnimationBand{id:"composed".into(),title:"Band B — Composed Motion".into(),description:"Reusable reflections raise cards while their stage keeps hit geometry fixed.".into(),content:ViewLayout{kind:ViewLayoutKind::Animation,content:html!{
         (AnimationSpecimen{title:"Button hover / press".into(),kind:MotionKind::Plain,hover:true,catalog_id:None,description:None,stage:MotionDetailStage::Button{label:"Hover me".into()}.render(),play_label:None})
-        (AnimationSpecimen{title:"Stable-stage raise — MOTION-TRANCH-01".into(),kind:MotionKind::Plain,hover:true,catalog_id:Some("MOTION-TRANCH-01".into()),description:Some("REST → ENTER (pointer/focus on stage) → HOLD → EXIT → REST. The pointer-transparent face rises 3px with calm depth/glimmer while the stage hit box and status border identity stay fixed; interruption or Stillness restores REST.".into()),stage:StableCardStage{title:"Fixed stage".into(),detail:"Raise + depth/glimmer".into()}.render(),play_label:Some("Play / Stillness".into())})
+        (AnimationSpecimen{title:"Card lift on hover".into(),kind:MotionKind::Plain,hover:true,catalog_id:Some("card-lift".into()),description:Some("Rest, enter, hold, exit, and rest. The card face rises gently while its hit box and status border stay fixed; interruption or Stillness returns it to rest.".into()),stage:StableCardStage{title:"Fixed stage".into(),detail:"Raise + depth/glimmer".into()}.render(),play_label:Some("Play / Stillness".into())})
         @for (title,stage,play) in composed{(AnimationSpecimen{title:title.into(),kind:MotionKind::Plain,hover:false,catalog_id:None,description:None,stage:stage.render(),play_label:Some(play.into())})}
       }}.render()})
-      (AnimationBand{id:"lifecycle".into(),title:"Band C — Yijing Lifecycle".into(),description:"REST → ENTER → HOLD → EXIT → REST".into(),content:MotionLifecycleStage{phase:MotionPhase::Rest,jewel_label:"Jewel".into(),play_label:"Run lifecycle".into()}.render()})
+      (AnimationBand{id:"lifecycle".into(),title:"Band C — Lifecycle states".into(),description:"Rest, enter, hold, exit, and rest.".into(),content:MotionLifecycleStage{phase:MotionPhase::Rest,jewel_label:"Sample".into(),play_label:"Run lifecycle".into()}.render()})
       (AnimationBand{id:"accessibility".into(),title:"Band D — Accessibility".into(),description:"Compare ordinary motion with the reduced-motion result.".into(),content:ReducedMotionGroup{normal_title:"Normal".into(),normal_stage:MotionStage{label:"Move".into()}.render(),normal_play_label:"Play".into(),reduced_title:"Reduced motion".into(),reduced_stage:MotionStage{label:"Settle".into()}.render(),reduced_play_label:"Play".into()}.render()})
     }};
     let lists=room("lists",false,html! {

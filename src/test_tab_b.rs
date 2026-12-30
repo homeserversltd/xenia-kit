@@ -274,9 +274,9 @@ fn row_info_tile() -> Markup {
 
 fn dropdowns() -> Markup {
     flow([
-        Paragraph{text:"Dropdown components that open on click, providing a list of selectable options.".into()}.render(),
+        Paragraph{text:"Dropdown menus that open on press, providing a list of selectable options.".into()}.render(),
         grid([showcase::select()]),
-        item("Usage Notes", List{ordered:false,entries:vec![html!{"Click anywhere on the dropdown trigger to open the options list"},html!{"Keyboard accessible"}]}.render()),
+        item("Usage Notes", List{ordered:false,entries:vec![html!{"Press anywhere on the dropdown trigger to open the options list"},html!{"Keyboard accessible"}]}.render()),
     ])
 }
 
@@ -609,7 +609,7 @@ fn progress_bar() -> Markup {
 }
 
 fn skeleton_slot() -> Markup {
-    let intro=Text{kind:TextKind::Paragraph,content:html!{"Skeleton is the request-free first frame. Each slot moves from pending to ready, or reports a fault with retry. For a guest pane, put " (Text{kind:TextKind::Code,content:html!{"hx-get=\"/api/tabs/<guest>/...\""}}) " and " (Text{kind:TextKind::Code,content:html!{"hx-trigger=\"load\""}}) " on the slot; the crown defers the read until admission and confines it to that guest's own part path."}};
+    let intro = Paragraph { text: "Skeleton is the request-free first frame. Each slot moves from pending to ready, or reports a fault with retry while waiting for its own view data to load.".into() };
     html!{(intro)(ScaffoldGrid{guest:"test".into(),version:"1".into(),content:html!{
         (ShowcaseArticle{title:"Skeleton — pending".into(),content:skeleton_pending()})
         (ShowcaseArticle{title:"Skeleton — ready".into(),content:skeleton_ready()})
@@ -676,9 +676,9 @@ fn services_status_specimen() -> Markup {
                     ("up", MarkTone::Good, "E-Book manager", "Calibre Web", Some(false), Some("https://calibre.home.arpa")),
                     ("down", MarkTone::Stopped, "Download manager", "Downloads", Some(false), Some("https://downloads.home.arpa")),
                     ("down", MarkTone::Stopped, "BitTorrent client", "Transmission", Some(true), Some("https://transmission.home.arpa")),
-                    ("up", MarkTone::Good, "Hermes Management Dashboard", "hermes", None, None),
-                    ("up", MarkTone::Good, "Web interface", "Noesis", None, None),
-                    ("up", MarkTone::Good, "jan-code-4b-q8_0.gguf", "brain", None, None),
+                    ("up", MarkTone::Good, "Assistant dashboard", "assistant", None, None),
+                    ("up", MarkTone::Good, "Web interface", "home-ai", None, None),
+                    ("up", MarkTone::Good, "Local chat model", "brain", None, None),
                     ("partial", MarkTone::Moving, "Photo library", "Photos", None, None),
                     ("unknown", MarkTone::Idle, "Music library", "Music", None, None),
                 ] {

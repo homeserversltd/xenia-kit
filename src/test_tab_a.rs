@@ -54,7 +54,7 @@ fn tabs(tabs: Vec<Tab>) -> Markup {
 
 fn category_tabs() -> Markup {
     let article=|title:&str, parts:Vec<Markup>| ShowcaseArticle{title:title.into(),content:html!{@for p in parts {(p)}}}.render();
-    let intro=Text{kind:TextKind::Paragraph,content:html!{"The " (Text{kind:TextKind::Code,content:html!{"ui-tab"}}) " component is the one primitive behind the document tab bar, the pane-section tabs above, and the category chips below — depth, icon, visibility column, and star column are all part of the same component, defined once in " (Text{kind:TextKind::Code,content:html!{"_tabs.css"}}) "."}};
+    let intro = Paragraph { text: "One tab control powers the main tab bar, pane sections, and category chips — with shared depth, icon, visibility, and star support.".into() };
     let rows=grid(vec![
         article("Sizes", vec![ShowcaseRow{modal_controls:false,content:html!{
             (tabs(vec![Tab { label: "Small".into(), active: true, size: Some(Size::Small), ..Tab::default() }]))
@@ -73,7 +73,7 @@ fn category_tabs() -> Markup {
             Tab { label: "Profile".into(), icon: Some("👤".into()), ..Tab::default() },
             Tab { label: "Settings".into(), icon: Some("⚙".into()), ..Tab::default() },
         ])]),
-        article("Visibility column", vec![Paragraph{text:"The same eye toggle every live tab bar carries — click to compare.".into()}.render(),tabs(vec![
+        article("Visibility column", vec![Paragraph{text:"The same eye toggle every live tab bar carries — press to compare.".into()}.render(),tabs(vec![
             Tab {
                 label: "Stats".into(), active: true,
                 visibility: Some(VisibilityToggle { visible: true, label: "Hide Stats tab".into(), tab_column: true, ..VisibilityToggle::default() }),
@@ -116,7 +116,7 @@ fn category_tabs() -> Markup {
         "Upload", "Stats", "backBlaze", "DHCP", "Firewall", "Wake on LAN", "Linker", "Test", "testing",
     ].into_iter().enumerate().map(|(index, label)| Tab { label: label.into(), active: index == 0, ..Tab::default() }).collect())};
     html!{(intro)(rows)(Text{kind:TextKind::Heading4,content:html!{"Nested depth"}})
-        (Paragraph{text:"Crown navigation is depth 0. A pane group is depth 1, and a group inside its panel is depth 2. The category strip above shows wrapping chips.".into()})(nested)
+        (Paragraph{text:"Top navigation is depth 0. A pane group is depth 1, and a group inside its panel is depth 2. The category strip above shows wrapping chips.".into()})(nested)
         (Text{kind:TextKind::Heading4,content:html!{"Overflow"}})(Paragraph{text:"The group wraps instead of clipping once a row runs out of width.".into()})(overflow)}
 }
 
@@ -149,7 +149,7 @@ fn category_cards() -> Markup {
         item("Default Card", vec![Card { body: CardBody::Paragraph("This is a default card with some content.".into()), ..Card::default() }.render()]),
         item("Card with Header", vec![Card { body: CardBody::Paragraph("Card body content goes here.".into()), header: Some("Card Header".into()), ..Card::default() }.render()]),
         item("Card with Footer", vec![Card { body: CardBody::Text("Card with footer actions.".into()), footer: vec![action], body_wrapper: true, ..Card::default() }.render()]),
-        item("Clickable Card", vec![Card { body: CardBody::Text("Click this card to interact.".into()), state: Some(CardState::Clickable), ..Card::default() }.render()]),
+        item("Clickable Card", vec![Card { body: CardBody::Text("Press this card to interact.".into()), state: Some(CardState::Clickable), ..Card::default() }.render()]),
         item("Active Card", vec![Card { body: CardBody::Text("This card indicates an active state.".into()), state: Some(CardState::Active), ..Card::default() }.render()]),
         item("Error Card", vec![Card { body: CardBody::Text("This card indicates an error state.".into()), state: Some(CardState::Error), ..Card::default() }.render()]),
     ])
@@ -201,8 +201,8 @@ fn category_utilities() -> Markup {
             crate::ux::PlusButton { disabled: true, ..Default::default() }.render(),
         ]),
         item("Editable Field", vec![
-            EditableField { value: "Click to edit this text".into(), size: Some(EditableSize::Medium), aria_label: Some("Editable example".into()), seats: vec![crate::fragment::DataSeat::new("data-example-editable", None).expect("valid specimen seat")], ..EditableField::default() }.render(),
-            EditableField { value: "Empty field - click to edit".into(), size: Some(EditableSize::Small), placeholder: true, ..EditableField::default() }.render(),
+            EditableField { value: "Select to edit this text".into(), size: Some(EditableSize::Medium), aria_label: Some("Editable example".into()), seats: vec![crate::fragment::DataSeat::new("data-example-editable", None).expect("valid specimen seat")], ..EditableField::default() }.render(),
+            EditableField { value: "Empty field — select to edit".into(), size: Some(EditableSize::Small), placeholder: true, ..EditableField::default() }.render(),
             EditableField { value: "Disabled field".into(), disabled: true, ..EditableField::default() }.render(),
         ]),
         item("Status Dot", vec![
@@ -225,9 +225,9 @@ fn category_visibility_system() -> Markup {
     ],admin_label:"Admin-only tab".into()}.render()};
     let notes=html!{
         (VisibilityNote{kind:VisibilityNoteKind::ElementsChanged,title:"ElementsChanged Pull".into(),content:html!{"One data-free " (Text{kind:TextKind::Code,content:html!{"elements.changed"}}) " poke asks each held pane to refresh only its own session-projected element fragment; the active pane remains unchanged."}})
-        (VisibilityNote{kind:VisibilityNoteKind::LiveMorph,title:"Live-pane DOM morph".into(),content:html!{"Live panes are morphed, never " (Text{kind:TextKind::Code,content:html!{"innerHTML"}}) "-replaced. Matching element facts leave every DOM node untouched; changed facts reconcile by id, then position. VIS-004 records the flicker defect: replacing a live stats pane tears down its chart frame on every tick."}})
+        (VisibilityNote{kind:VisibilityNoteKind::LiveMorph,title:"In-place view updates".into(),content:html!{"Live panes update in place without rebuilding the whole view. Matching elements stay untouched so active charts and controls do not flicker on refresh."}})
     };
-    html!{(Paragraph{text:"Click each eye to compare the visible and hidden presentation.".into()})(CatalogGrid{kind:CatalogKind::Visibility,content:html!{
+    html!{(Paragraph{text:"Press each eye to compare the visible and hidden presentation.".into()})(CatalogGrid{kind:CatalogKind::Visibility,content:html!{
         (size)(tab)
         (VisibilityCard{title:"Element visible".into(),visible:true,control_label:"Hide element specimen".into(),state_label:"Visible".into()})
         (VisibilityCard{title:"Element dimmed hidden".into(),visible:false,control_label:"Show element specimen".into(),state_label:"Dimmed hidden".into()})

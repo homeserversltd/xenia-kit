@@ -160,9 +160,14 @@ pub struct SubpanelHeader {
 }
 impl Render for SubpanelHeader {
     fn render(&self) -> Markup {
+        use crate::explain::{check_prose, Part};
         html! {
             header class="test-subpanel-header" {
-                div { p class="test-kicker" { (&self.kicker) } h3 { (&self.title) } p { (&self.description) } }
+                div {
+                    @if check_prose(Part::About, &self.kicker) { p class="test-kicker" { (&self.kicker) } }
+                    @if check_prose(Part::Title, &self.title) { h3 { (&self.title) } }
+                    @if check_prose(Part::Body, &self.description) { p { (&self.description) } }
+                }
                 (self.trailing.clone())
             }
         }
@@ -533,8 +538,12 @@ pub struct AnimationBand {
 }
 impl Render for AnimationBand {
     fn render(&self) -> Markup {
+        use crate::explain::{check_prose, Part};
         html! { section class="animation-band" data-animation-band=(&self.id) {
-            header { h3 { (&self.title) } p { (&self.description) } }
+            header {
+                @if check_prose(Part::Title, &self.title) { h3 { (&self.title) } }
+                @if check_prose(Part::Body, &self.description) { p { (&self.description) } }
+            }
             (self.content.clone())
         } }
     }
@@ -564,6 +573,7 @@ pub struct AnimationSpecimen {
 }
 impl Render for AnimationSpecimen {
     fn render(&self) -> Markup {
+        use crate::explain::{check_prose, Part};
         let class = match self.kind {
             MotionKind::Plain => "animation-specimen", MotionKind::Fade => "animation-specimen motion-fade",
             MotionKind::Slide => "animation-specimen motion-slide", MotionKind::Scale => "animation-specimen motion-scale",
@@ -574,8 +584,10 @@ impl Render for AnimationSpecimen {
             article class=(class) data-hover-specimen[self.hover]
                 data-animation-catalog-id=[self.catalog_id.as_deref()]
                 data-motion-reduce-preview[matches!(self.kind, MotionKind::ReducedSlide)] {
-                h4 { (&self.title) }
-                @if let Some(description) = &self.description { p { (description) } }
+                @if check_prose(Part::Title, &self.title) { h4 { (&self.title) } }
+                @if let Some(description) = self.description.as_deref().filter(|description| check_prose(Part::Body, description)) {
+                    p { (description) }
+                }
                 (self.stage.clone())
                 @if let Some(label) = &self.play_label { button class="ui-button" data-animation-play { (label) } }
             }
