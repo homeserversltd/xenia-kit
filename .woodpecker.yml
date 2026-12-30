@@ -1,5 +1,7 @@
 when:
-  event: [push, manual]
+  - event: push
+    branch: main
+  - event: manual
 
 steps:
   registry-pen-xenia-kit:
