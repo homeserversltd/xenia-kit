@@ -264,7 +264,7 @@
 }
 
 .modal-buttons button:first-child:hover {
-  background-color: var(--primaryHover);
+  background-color: var(--primary-hover);
   color: var(--background);
   opacity: 0.9;
   transform: translateY(-1px);
@@ -277,7 +277,7 @@
 }
 
 .modal-buttons button:last-child:hover {
-  background-color: var(--primaryHover);
+  background-color: var(--primary-hover);
   color: var(--background);
   transform: translateY(-1px);
 }

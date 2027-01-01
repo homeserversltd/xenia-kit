@@ -731,7 +731,7 @@ fn dialog_exhibit(name: &str, builder: &str, words: &str, piece: Markup) -> Mark
 pub(super) fn dialog_exhibits() -> Markup {
     let [small, medium, large, full, form, stacked_parent_id, stacked_confirm_id] = [
         "test-small-modal",
-        "ux-modal-demo-title-dialog", // `showcase::modal()` uses `ux-modal-demo-title`.
+        "ux-modal-demo-title-dialog", // Also rendered by `showcase::modal()`.
         "test-large-modal",
         "test-full-modal",
         "test-form-modal",

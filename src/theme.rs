@@ -16,12 +16,11 @@ macro_rules! author_face {
 author_face! {
     Background=>"background", BackgroundAlt=>"background-alt", BackgroundAltHover=>"background-alt-hover", Surface=>"surface", SurfaceSoft=>"surface-soft",
     Text=>"text", TextSecondary=>"text-secondary", TextMuted=>"text-muted", Secondary=>"secondary",
-    Primary=>"primary", PrimaryHover=>"primaryHover", Accent=>"accent", AccentSoft=>"accent-soft",
+    Primary=>"primary", PrimaryHover=>"primary-hover", Accent=>"accent", AccentSoft=>"accent-soft",
     Border=>"border", Error=>"error", Warning=>"warning", Success=>"success", Info=>"info",
     StatusUp=>"status-up", StatusDown=>"status-down", StatusPartial=>"status-partial", StatusUnknown=>"status-unknown",
     HiddenTabBackground=>"hiddenTabBackground", HiddenTabText=>"hiddenTabText", Shadow=>"shadow",
     PrimaryRgb=>"primary-rgb", BackgroundRgb=>"background-rgb",
-    LegacyStatusUp=>"statusUp", LegacyStatusDown=>"statusDown", LegacyStatusPartial=>"statusPartial", LegacyStatusUnknown=>"statusUnknown",
     BorderRadius=>"border-radius", FontSizeSm=>"font-size-sm", TransitionFast=>"transition-fast", MonoFont=>"monoFont",
     TabBorder=>"tabBorder", TabContentBackground=>"tabContentBackground", Disabled=>"disabled", BorderColor=>"border-color"
 }

@@ -4,9 +4,8 @@
 
   if ('CrownTheme' in window) return;
 
-  const headerStateKey = 'coronatio.flask-react-header.v1';
+  const headerStateKey = 'coronatio.header.v1';
   const preferredThemeKey = 'preferred-theme';
-  const themeDataKey = 'themeData';
   const themeButton = document.querySelector('[data-theme-button]');
   const savedHeaderState = (() => { try { return JSON.parse(localStorage.getItem(headerStateKey) || '{}'); } catch (_) { return {}; } })();
   const savedPreferredTheme = localStorage.getItem(preferredThemeKey);
@@ -29,7 +28,6 @@
   function saveHeaderState() {
     localStorage.setItem(headerStateKey, JSON.stringify({ theme: headerState.theme }));
     localStorage.setItem(preferredThemeKey, headerState.theme);
-    localStorage.setItem(themeDataKey, JSON.stringify({ name: headerState.theme, values: themeCatalog.themes[headerState.theme] || {} }));
   }
 
   function themeToCss(theme) {
@@ -110,7 +108,6 @@
     if (!themes.length) return;
     const currentIndex = Math.max(0, themes.indexOf(headerState.theme));
     headerState.theme = themes[(currentIndex + 1) % themes.length];
-    saveHeaderState();
     applyTheme();
   }
   themeButton?.addEventListener('click', cycleTheme);

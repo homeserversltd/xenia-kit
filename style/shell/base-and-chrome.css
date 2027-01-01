@@ -52,7 +52,7 @@
       --text-muted: var(--theme-text-tertiary);
       --secondary: var(--theme-secondary);
       --primary: var(--theme-primary);
-      --primaryHover: var(--theme-primaryHover);
+      --primary-hover: var(--theme-primary-hover);
       --accent: var(--theme-accent);
       --accent-soft: var(--theme-accent-soft);
       --border: var(--theme-border);
@@ -60,14 +60,10 @@
       --warning: var(--theme-warning);
       --success: var(--theme-success);
       --info: var(--theme-status-info);
-      --status-up: var(--theme-statusUp);
-      --status-down: var(--theme-statusDown);
-      --status-partial: var(--theme-statusPartial);
-      --status-unknown: var(--theme-statusUnknown);
-      --statusUp: var(--theme-statusUp);
-      --statusDown: var(--theme-statusDown);
-      --statusPartial: var(--theme-statusPartial);
-      --statusUnknown: var(--theme-statusUnknown);
+      --status-up: var(--theme-status-up);
+      --status-down: var(--theme-status-down);
+      --status-partial: var(--theme-status-partial);
+      --status-unknown: var(--theme-status-unknown);
       --hiddenTabBackground: var(--theme-hiddenTabBackground);
       --hiddenTabText: var(--theme-hiddenTabText);
       --shadow: var(--theme-shadow-md);
@@ -160,7 +156,7 @@
     .modal-body:has(> .services-status-modal) { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
     .services-status-modal .service-status-list { list-style: none; margin: 0; padding: 4px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .services-status-modal .service-status-item {
-      --service-tone: var(--statusUnknown);
+      --service-tone: var(--status-unknown);
       box-sizing: border-box; min-width: 0; border-radius: 14px; padding: 0;
       position: relative; isolation: isolate; overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--service-tone) 42%, var(--border));
@@ -172,11 +168,11 @@
         0 4px 12px color-mix(in srgb, var(--text) 9%, transparent);
       transition: border-color .24s ease, box-shadow .24s ease;
     }
-    .services-status-modal .service-status-item.up { --service-tone: var(--statusUp); }
-    .services-status-modal .service-status-item.down { --service-tone: var(--statusDown); }
-    .services-status-modal .service-status-item.down[data-enabled="false"] { --service-tone: var(--statusUnknown); }
-    .services-status-modal .service-status-item.partial { --service-tone: var(--statusPartial); }
-    .services-status-modal .service-status-item.unknown { --service-tone: var(--statusUnknown); }
+    .services-status-modal .service-status-item.up { --service-tone: var(--status-up); }
+    .services-status-modal .service-status-item.down { --service-tone: var(--status-down); }
+    .services-status-modal .service-status-item.down[data-enabled="false"] { --service-tone: var(--status-unknown); }
+    .services-status-modal .service-status-item.partial { --service-tone: var(--status-partial); }
+    .services-status-modal .service-status-item.unknown { --service-tone: var(--status-unknown); }
     .services-status-modal .service-status-item::before {
       content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
       background-image: linear-gradient(115deg, transparent 18%, var(--accent) 36%, white 49%, var(--info) 58%, var(--success) 68%, transparent 84%);
@@ -428,7 +424,7 @@
     .button-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
     /* UXPORT-005: admin system/key/disk declarations moved to packs/admin.css; modal shelf remains here for continuation. */
     .modal-window { background-color: var(--background); border: 1px solid var(--border); border-radius: var(--theme-card-radius); box-shadow: 0 4px 16px rgba(0,0,0,.25); overflow: hidden; flex-direction: column; min-height: 190px; }
-    .modal-titlebar { background-color: var(--primaryHover); border-bottom: 1px solid var(--border); padding: 10px 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-titlebar { background-color: var(--primary-hover); border-bottom: 1px solid var(--border); padding: 10px 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .modal-body-port { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 
     /* Coronatio composable UX library: stock Test composes these primitives. */
@@ -440,7 +436,7 @@
     .ux-interactive, .ux-tab, .ux-button, .ux-card-button, .ux-cardlet, .ux-toggle, .ux-checkbox, .ux-field, .ux-select, .ux-textbox, .ux-badge-button { transition: background-color var(--theme-transition-fast), border-color var(--theme-transition-fast), box-shadow var(--theme-transition-fast), color var(--theme-transition-fast), transform var(--theme-transition-fast), opacity var(--theme-transition-fast), filter var(--theme-transition-fast); }
     .ux-tab { border: var(--theme-border-width) solid var(--border); border-radius: var(--theme-radius-md) var(--theme-radius-md) 0 0; min-height: var(--theme-tab-height); padding: 0 var(--theme-control-padding-x); background: var(--hiddenTabBackground); color: var(--text); cursor: pointer; font-weight: var(--theme-font-weight-medium); box-shadow: inset 0 0 0 1px transparent; }
     .ux-tab:hover { background: var(--theme-surface-2); border-color: var(--theme-outline); transform: translateY(-1px); }
-    .ux-tab[aria-selected="true"], .ux-tab.active { background: var(--primary); border-color: var(--primaryHover); box-shadow: inset 0 -2px 0 var(--accent), var(--theme-elevation-1); }
+    .ux-tab[aria-selected="true"], .ux-tab.active { background: var(--primary); border-color: var(--primary-hover); box-shadow: inset 0 -2px 0 var(--accent), var(--theme-elevation-1); }
     .ux-tab:focus-visible, .ux-button:focus-visible, .ux-card-button:focus-visible, .ux-field:focus-visible, .ux-select:focus-visible, .ux-textbox:focus-visible, .ux-toggle:focus-within, .ux-checkbox:focus-within { outline: var(--theme-focus-width) solid var(--theme-focus-color); outline-offset: var(--theme-focus-offset); box-shadow: var(--theme-highlight-ring); }
     .ux-tab[disabled], .ux-disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
     .ux-tab-strip .ux-tab { display: inline-flex; align-items: center; gap: var(--theme-spacing-xs); }

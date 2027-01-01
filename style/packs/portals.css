@@ -28,10 +28,10 @@
 }
 
 /* The stable outer trigger owns currentness; the moving face never changes it. */
-.portal-card.up { border-color: var(--statusUp); }
-.portal-card.down { border-color: var(--statusDown); }
-.portal-card.partial { border-color: var(--statusPartial); }
-.portal-card.unknown { border-color: var(--statusUnknown); }
+.portal-card.up { border-color: var(--status-up); }
+.portal-card.down { border-color: var(--status-down); }
+.portal-card.partial { border-color: var(--status-partial); }
+.portal-card.unknown { border-color: var(--status-unknown); }
 
 .portal-card-face {
   pointer-events: none;
@@ -50,10 +50,10 @@
 
 .portal-card[data-portal-card] > .portal-card-face { margin: 0; }
 
-.portal-card[data-portal-card].up { --portal-card-status: var(--statusUp); }
-.portal-card[data-portal-card].down { --portal-card-status: var(--statusDown); }
-.portal-card[data-portal-card].partial { --portal-card-status: var(--statusPartial); }
-.portal-card[data-portal-card].unknown { --portal-card-status: var(--statusUnknown); }
+.portal-card[data-portal-card].up { --portal-card-status: var(--status-up); }
+.portal-card[data-portal-card].down { --portal-card-status: var(--status-down); }
+.portal-card[data-portal-card].partial { --portal-card-status: var(--status-partial); }
+.portal-card[data-portal-card].unknown { --portal-card-status: var(--status-unknown); }
 
 .portal-element:is(:hover, :focus-within) > .portal-card > .portal-card-face,
 .portal-card:is(:hover, :focus-within) > .portal-card-face {
@@ -202,7 +202,7 @@
 }
 
 .service-status-modal button:hover {
-  background: var(--primaryHover);
+  background: var(--primary-hover);
 }
 
 .portals-tablet {
@@ -657,7 +657,7 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 }
 
 .delete-portal-button:hover:not(:disabled) {
-  background: var(--primaryHover);
+  background: var(--primary-hover);
   color: var(--error);
   transform: scale(1.1);
   opacity: 1;

@@ -76,13 +76,13 @@
 .ui-progress-bar__fill--default,
 .ui-progress-bar__fill--memory { background: var(--secondary); }
 .ui-progress-bar__fill--swap { background: var(--accent); }
-.ui-progress-bar__fill--process { background: var(--primaryHover); }
+.ui-progress-bar__fill--process { background: var(--primary-hover); }
 .ui-progress-bar__fill--disk { background: var(--primary); }
 
 .ui-progress-bar--indeterminate .ui-progress-bar__fill {
   width: 36%;
   min-width: 72px;
-  background-image: repeating-linear-gradient(45deg, var(--primary), var(--primary) 8px, var(--primaryHover) 8px, var(--primaryHover) 16px);
+  background-image: repeating-linear-gradient(45deg, var(--primary), var(--primary) 8px, var(--primary-hover) 8px, var(--primary-hover) 16px);
   animation: ui-progress-indeterminate 1.1s ease-in-out infinite alternate;
 }
 
@@ -125,7 +125,7 @@
   transition: width .3s ease-out;
 }
 .memory-bar-fill-swap { background: var(--accent); }
-.process-bar-fill { background: var(--primaryHover); }
+.process-bar-fill { background: var(--primary-hover); }
 .process-text-container {
   position: absolute;
   inset: 0;

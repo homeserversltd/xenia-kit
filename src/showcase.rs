@@ -523,6 +523,16 @@ pub fn loading_spinner() -> Markup {
 
 /// Render the modal specimens.
 pub fn modal() -> Markup {
+    let mut medium = Dialog::new(
+        DialogId::new("ux-modal-demo-title-dialog").expect("static dialog id"),
+        "Medium modal",
+        DialogSize::Medium,
+        html! { p { "Regular dialog body." } },
+    ).with_action_row(ActionRow::new(
+        Button { tone: Some(ButtonTone::Secondary), ..Button::dismiss("Cancel") },
+        Button::dismiss("Confirm"),
+    ));
+    medium.close_label = "Close modal".into();
     let id = DialogId::new("ux-dialog-form-rhythm").expect("static dialog id");
     let form = Form::render_dialog("ux-dialog-form-rhythm-form", html! {
             (Select {
@@ -541,16 +551,7 @@ pub fn modal() -> Markup {
             p { "Example only. Nothing is sent or saved." }
     });
     rendered(vec![
-        Modal {
-            title: "Medium modal".into(),
-            title_id: "ux-modal-demo-title".into(),
-            body: "Regular dialog body.".into(),
-            cancel: "Cancel".into(),
-            confirm: "Confirm".into(),
-            close_label: "Close modal".into(),
-            hidden: true,
-            hx: Hx::default(),
-        }.render(),
+        medium.render(),
         Button {
             crown_dialog_open: Some(id.clone()),
             tone: Some(ButtonTone::Secondary),
@@ -1034,25 +1035,6 @@ pub fn tabs() -> Markup {
         star_label: Some("testing tab is starred".into()),
         ..Tab::default()
     }]));
-    for (depth, active, sibling) in [
-        (0, "Depth 0 — crown navigation", "Sibling"),
-        (1, "Depth 1 — pane group", "Sibling"),
-        (2, "Depth 2 — group inside a panel", "Sibling"),
-    ] {
-        parts.push(group(vec![
-            Tab {
-                label: active.into(),
-                active: true,
-                depth: Some(depth),
-                ..Tab::default()
-            },
-            Tab {
-                label: sibling.into(),
-                depth: Some(depth),
-                ..Tab::default()
-            },
-        ]));
-    }
     parts.push(group(
         [
             "Upload",

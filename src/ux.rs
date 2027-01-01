@@ -594,42 +594,22 @@ impl Dialog {
         self.actions = Some(row.render());
         self
     }
-
-    fn render_frame(
-        id: Option<&DialogId>,
-        (title, title_id): (&str, Option<&str>),
-        size: DialogSize,
-        body: &Markup,
-        actions: Option<&Markup>,
-        close_label: &str,
-        seats: &DialogSeats,
-    ) -> Markup {
-        let id = id.map(DialogId::as_str);
-        let body_id = id.map(|id| format!("{id}-body"));
-        crate::fragment::seat(html! {
-            dialog class="crown-dialog" id=[id] data-size=(size.name())
-                aria-labelledby=[title_id] aria-label=[title_id.is_none().then_some(title)] {
-                (crate::fragment::seat(html! { button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(close_label) { "×" } }, &seats.close))
-                (crate::fragment::seat(html! { h2 class="crown-dialog__title" id=[title_id] { (title) } }, &seats.title))
-                (crate::fragment::seat(html! { div class="crown-dialog__body" id=[body_id.as_deref()] { (body) } }, &seats.body))
-                @if let Some(actions) = actions { div class="crown-dialog__actions" { (actions) } }
-            }
-        }, &seats.dialog)
-    }
 }
 
 impl Render for Dialog {
     fn render(&self) -> Markup {
-        let title_id = format!("{}-title", self.id.as_str());
-        Self::render_frame(
-            Some(&self.id),
-            (&self.title, Some(&title_id)),
-            self.size,
-            &self.body,
-            self.actions.as_ref(),
-            &self.close_label,
-            &self.seats,
-        )
+        let id = self.id.as_str();
+        let title_id = format!("{id}-title");
+        let body_id = format!("{id}-body");
+        let seats = &self.seats;
+        crate::fragment::seat(html! {
+            dialog class="crown-dialog" id=(id) data-size=(self.size.name()) aria-labelledby=(title_id) {
+                (crate::fragment::seat(html! { button type="button" class="crown-dialog__close" data-modal-dismiss aria-label=(&self.close_label) { "×" } }, &seats.close))
+                (crate::fragment::seat(html! { h2 class="crown-dialog__title" id=(title_id) { (&self.title) } }, &seats.title))
+                (crate::fragment::seat(html! { div class="crown-dialog__body" id=(body_id) { (&self.body) } }, &seats.body))
+                @if let Some(actions) = &self.actions { div class="crown-dialog__actions" { (actions) } }
+            }
+        }, &seats.dialog)
     }
 }
 
@@ -1478,42 +1458,6 @@ renderer!(EditableTextBox, s, {
     }, &s.seats)
 }, plain);
 
-/// Compatibility builder for text-only dialogs. Prefer `Dialog` for new callers.
-#[derive(Clone, Default)]
-pub struct Modal {
-    pub title: String,
-    /// The heading's id. With a nonempty heading id, the opener can target
-    /// `{title_id}-dialog` if it is a valid `DialogId`.
-    pub title_id: String,
-    pub body: String,
-    pub cancel: String,
-    pub confirm: String,
-    pub close_label: String,
-    /// Retained for source compatibility. The native dialog starts closed; the crown opens it.
-    pub hidden: bool,
-    pub hx: Hx,
-}
-renderer!(Modal, s, {
-    let title_id = (!s.title_id.is_empty()).then_some(s.title_id.as_str());
-    let id = title_id.and_then(|id| DialogId::new(format!("{id}-dialog")).ok());
-    let actions = ActionRow::new(
-        Button {
-            tone: Some(ButtonTone::Secondary),
-            ..Button::dismiss(&s.cancel)
-        },
-        Button::dismiss(&s.confirm),
-    )
-    .render();
-    Dialog::render_frame(
-        id.as_ref(),
-        (&s.title, title_id),
-        DialogSize::Medium,
-        &html! { p { (&s.body) } },
-        Some(&actions),
-        &s.close_label,
-        &DialogSeats::default(),
-    )
-});
 #[derive(Clone, Default)]
 pub struct Tab {
     pub label: String,
@@ -1523,8 +1467,6 @@ pub struct Tab {
     pub hidden: bool,
     pub admin_only: bool,
     pub size: Option<Size>,
-    /// Retained for source compatibility; this field no longer emits markup.
-    pub depth: Option<u8>,
     pub visibility: Option<VisibilityToggle>,
     pub starred: Option<bool>,
     pub star_label: Option<String>,
