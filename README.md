@@ -21,7 +21,7 @@ Build a HomeServer tab in Rust with the same controls, layouts, and themes as th
 | `src/fragment.rs` | Compose your tab's content and return a `Fragment`. |
 | `src/health.rs` | Return the current `Health` response. |
 
-Keep the generated `Cargo.lock`, `.cargo/config.toml`, and `.woodpecker.yml` when working from the scaffold. `Events::router()` provides the optional event stream and lease renewal routes.
+Keep the generated `Cargo.lock`, `.cargo/config.toml`, and `.woodpecker.yml` when working from the scaffold. `Events::router()` provides the optional `GET /events` stream.
 
 ### `cartridge.json`
 
@@ -83,7 +83,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let manifest = Manifest::read("cartridge.json", &schemas).await?;
     let id = manifest.id().ok_or("manifest has no service identity")?;
     let health = xenia_kit::health::Health::new(&schemas, id, true)?;
-    let events = Events::new(&schemas, format!("/api/tabs/{id}/events/renew"))?;
+    let events = Events::new(&schemas)?;
     let transport = Transport::bind(id, manifest.declared_endpoint()).await?;
     let app = Router::new()
         .route("/fragment", get(fragment::get))
