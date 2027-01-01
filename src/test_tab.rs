@@ -709,7 +709,8 @@ fn explain_cards_specimen() -> Markup {
             crate::explain_card!("sample-button", "Button", "A button is for one action, and its label names that action.", Limit, "The ones shown here are for looking at: pressing them does nothing."),
             crate::explain_card!("sample-switch", "Switch", "A switch shows whether one thing is on or off.", Limit, "The ones shown here flip and change nothing else."),
             crate::explain_card!("sample-spinner", "Loading spinner", "A spinner is a small turning ring.", Does, "It means the site is fetching or doing something and is not finished yet."),
-            crate::explain_card!("sample-toast", "Toast", "A toast is a short message that appears near the top of the page after something happens.", Does, "It stays a few seconds, longer while the pointer rests on it, and then goes away.")
+            crate::explain_card!("sample-toast", "Toast", "A toast is a short message that appears near the top of the page after something happens.", Does, "It stays a few seconds, longer while the pointer rests on it, and then goes away."),
+            crate::explain_card!("optional-note", "Optional hidden note", "Some panels hide a card until that feature is present.", Does, "When the feature appears, removing the hidden mark shows this card and numbers it cleanly.").hidden(true),
         ] })
     }
 }

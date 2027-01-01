@@ -237,6 +237,7 @@ pub struct Card {
     pub(crate) title: String,
     parts: Vec<(Part, String)>,
     pointer: Option<OwnedPointer>,
+    hidden: bool,
 }
 
 #[cfg(feature = "markup")]
@@ -245,7 +246,13 @@ impl Card {
     /// `html! {}` and reports a bounded finding to stderr or [`set_sink`].
     /// Prefer [`crate::explain_card!`] for literal copy.
     pub fn new(part: impl Into<String>, title: impl Into<String>, what: impl Into<String>, second: Second<'_>) -> Self {
-        Self { part: part.into(), title: title.into(), parts: vec![(Part::What, what.into()), (second.part(), second.text().to_owned())], pointer: None }
+        Self { part: part.into(), title: title.into(), parts: vec![(Part::What, what.into()), (second.part(), second.text().to_owned())], pointer: None, hidden: false }
+    }
+
+    /// Sets whether the card starts hidden. Cards are visible by default.
+    pub fn hidden(mut self, hidden: bool) -> Self {
+        self.hidden = hidden;
+        self
     }
 
     pub fn and(mut self, second: Second<'_>) -> Self {
@@ -286,7 +293,7 @@ impl Card {
             Some(html! { a data-explain-pointer href=(url) target="_blank" rel="noopener noreferrer" aria-label=(label) { "See more here" } })
         });
         html! {
-            li data-explain-card=(self.part) {
+            li data-explain-card=(self.part) hidden?[self.hidden] {
                 span class="explain-card__number" aria-hidden="true" { (number) }
                 strong { (&self.title) }
                 p { (words) }
