@@ -73,6 +73,7 @@
       --font-size-sm: var(--theme-font-size-sm);
       --transition-fast: var(--theme-transition-fast);
       --monoFont: var(--theme-font-mono);
+      --font-mono: var(--theme-font-mono);
       --tabBorder: var(--theme-border);
       --tabContentBackground: var(--theme-bg-primary);
       --disabled: var(--theme-text-disabled);

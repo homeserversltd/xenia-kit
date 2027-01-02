@@ -613,7 +613,7 @@
 
   /* MAC address adjustments */
   .kea-leases-table td:nth-child(4) {
-    font-family: monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     white-space: normal; /* Allow wrapping */
     overflow: visible; /* Disable truncation */

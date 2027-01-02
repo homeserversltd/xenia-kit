@@ -59,9 +59,9 @@
   line-height: 1.4;
 }
 
-.toast.success { --toast-accent: var(--success); }
-.toast.warning { --toast-accent: var(--warning); }
-.toast.error { --toast-accent: var(--error); }
+.toast.success { --toast-accent: var(--success); color: var(--toast-ink); }
+.toast.warning { --toast-accent: var(--warning); color: var(--toast-ink); }
+.toast.error { --toast-accent: var(--error); color: var(--toast-ink); }
 
 .toast-icon {
   font-size: 16px;
