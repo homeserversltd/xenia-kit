@@ -33,7 +33,20 @@ impl Transport {
         let listener = TcpListener::bind(address).await?;
         let bound = listener.local_addr()?;
         let courtesy = if address.port() == 0 {
-            tokio::fs::create_dir_all(root).await?;
+            // A trailing slash or `/.` must not make metadata follow the root link.
+            let root: PathBuf = root.components().collect();
+            match tokio::fs::symlink_metadata(&root).await {
+                Ok(meta) if meta.file_type().is_symlink() => {
+                    return Err("courtesy root must not be a symlink".into());
+                }
+                Ok(meta) if !meta.is_dir() => {
+                    return Err("courtesy root must be a directory".into());
+                }
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e.into()),
+            }
+            tokio::fs::create_dir_all(&root).await?;
             let root = tokio::fs::canonicalize(root).await?;
             let dir = root.join(id);
             match tokio::fs::create_dir(&dir).await {
@@ -50,10 +63,14 @@ impl Transport {
             let write_path = temporary.clone();
             tokio::task::spawn_blocking(move || -> std::io::Result<()> {
                 use std::io::Write;
-                let mut file = std::fs::OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(write_path)?;
+                #[cfg(unix)]
+                use std::os::unix::fs::OpenOptionsExt;
+
+                let mut options = std::fs::OpenOptions::new();
+                options.write(true).create_new(true);
+                #[cfg(unix)]
+                options.mode(0o644);
+                let mut file = options.open(write_path)?;
                 file.write_all(format!("http://{bound}\n").as_bytes())?;
                 file.sync_all()
             })

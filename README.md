@@ -8,8 +8,9 @@ Build a HomeServer tab in Rust with the same controls, layouts, and themes as th
 
 1. On HomeSI, ask Hermes to scaffold a custom tab using Thyrsus: `POST /api/v1/thyrsus/new-tab` on `http://127.0.0.1:8787`. This is a same-device request and needs no PIN. The scaffold writes `Cargo.toml` with the exact `xenia-kit` `rev` from the local offline seed. Keep that revision and its matching lockfile and Cargo source configuration; don't replace it with the online branch example below.
 2. Open the returned project path. Show Hermes the pieces you want from the HomeServer Test tab, and have it read [CATALOG.md](CATALOG.md) before browsing Rust source. Use the quiet builder path under each specimen title to find the component; compose your own views rather than copying the specimen markup.
-3. Review changes before they reach `main`. Use `POST /api/v1/thyrsus/propose` to open a proposal, then `POST /api/v1/thyrsus/admit` to merge once you have approved it (or given standing permission). Both run on HomeSI only and need no PIN. In this workflow, PIN attendance is for setting vault secrets, not proposing or merging code.
-4. A push or merge to `main` at `git.home.arpa/owner/cartridge-<id>` triggers a Woodpecker Release build once CI is set up. `new-tab` pushes the initial scaffold and attempts automatic CI activation and token setup through the HomeServer. Check `ci_activated` and `initial_build_triggered` separately; if automation didn't complete, follow the returned `ci_reason` and `next` instructions. After manual activation, push a new change to `main` or merge an approved proposal to start a build. Wait for the Release before adding the tab in your HomeServer's Admin Mode.
+3. Review changes before they reach `main`. Use `POST /api/v1/thyrsus/propose` to open a proposal, then `POST /api/v1/thyrsus/admit` to merge once you have approved it (or given standing permission). Like `new-tab`, these are same-device Thyrsus requests on HomeSI and need no PIN. Merging code is not the same as admitting a cartridge.
+4. A push or merge to `main` at `git.home.arpa/owner/cartridge-<id>` triggers a Woodpecker Release build once CI is set up. `new-tab` pushes the initial scaffold and attempts automatic CI activation and token setup through the HomeServer. Check `ci_activated` and `initial_build_triggered` separately; if automation didn't complete, follow the returned `ci_reason` and `next` instructions. After manual activation, push a new change to `main` or merge an approved proposal to start a build.
+5. When the Release is ready, add the tab in your HomeServer's Admin Mode. This is a separate action (`POST /api/v1/xenia/admit`) that requires your Admin PIN (Exousia). The admitted release binary runs as a guest process on HomeServer, not on HomeSI.
 
 ## Five household files
 
@@ -22,6 +23,8 @@ Build a HomeServer tab in Rust with the same controls, layouts, and themes as th
 | `src/health.rs` | Return the current `Health` response. |
 
 Keep the generated `Cargo.lock`, `.cargo/config.toml`, and `.woodpecker.yml` when working from the scaffold. `Events::router()` provides the optional `GET /events` stream.
+
+Keep the cartridge inside the guest boundary: no guest JavaScript, no systemd unit, no sudoers entries, and no Harmonia module. HomeServer manages the admitted process; the cartridge supplies the release binary and its manifest, not host configuration.
 
 ### `cartridge.json`
 
@@ -48,6 +51,8 @@ This example shows the manifest shape, not a finished release. Replace the zero 
 ```
 
 A tab inherits the host's styles. A declared `style` extension, when needed, names a repository-relative sheet such as `static/pack.css`; don't add a stylesheet link or script to a guest fragment. Use the typed builders for widgets rather than copying host classes.
+
+`"capabilities": []` means the cartridge requests no host capabilities. Leave it empty unless the cartridge needs to request a declared host capability.
 
 ### Standalone Online `Cargo.toml` Example
 
@@ -122,9 +127,18 @@ pub async fn get(State(health): State<Health>) -> impl IntoResponse {
 
 ## Local Preview on HomeSI
 
-Set `XENIA_SCHEMA_BASE=http://home.arpa:3014` when running the tab on HomeSI to read schemas from your HomeServer. Use an HTTP(S) origin without a path. `Schemas::load()` fetches the manifest, health, and events schemas before the tab binds; it can't start from a cached copy. Without the override it uses the local staff socket.
+Set `XENIA_SCHEMA_BASE=http://home.arpa:3014` when running the tab on HomeSI to read schemas from your HomeServer. Use an HTTP(S) origin without a path. `Schemas::load()` fetches the manifest, health, and events schemas before the tab binds; it can't start from a cached copy. With `XENIA_SCHEMA_BASE` unset or empty, it uses the local staff Unix socket (`/run/caduceus/staff.sock` by default). Use `CADUCEUS_STAFF_SOCKET` to override that local socket path, not to set an HTTP origin.
 
-For preview, set `transport.declared` in `cartridge.json` to a literal loopback address with a nonzero port, such as `127.0.0.1:3031`. `manifest.declared_endpoint()` supplies it to `Transport::bind`; then visit `http://127.0.0.1:3031/fragment` from HomeSI. For a free port instead, use `Transport::bind_under(id, None, Path::new("/tmp/my-tab"))` and read `transport.address`. Its optional `listen` file is written under the scratch root, not the installed tab directory. A direct fragment preview checks markup; use the Test tab or the HomeServer tab view to see host styling and interactions.
+For preview, set `transport.declared` in `cartridge.json` to a literal loopback address with a nonzero port, such as `127.0.0.1:3031`. `manifest.declared_endpoint()` supplies it to `Transport::bind`; then visit `http://127.0.0.1:3031/fragment` from HomeSI.
+
+For a free port instead, create a private, user-owned scratch directory:
+
+```sh
+XENIA_PREVIEW_ROOT=$(mktemp -d "${XDG_RUNTIME_DIR:-$HOME}/xenia-preview.XXXXXX")
+export XENIA_PREVIEW_ROOT
+```
+
+Read `XENIA_PREVIEW_ROOT` into a `PathBuf` named `scratch_root`, pass it to `Transport::bind_under(id, None, &scratch_root)`, and read `transport.address`. The courtesy file is `<scratch_root>/<id>/listen`, not the installed `/var/lib/xenia/<id>/listen` that HomeServer uses for discovery. Do not point `bind_under` at a shared `/tmp` path. A direct fragment preview checks markup; use the Test tab or the HomeServer tab view to see host styling and interactions.
 
 ## Writing UI Copy (`explain_*!` Macros & Copy Rules)
 
