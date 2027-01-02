@@ -259,6 +259,10 @@ pub const SHARED: &[Sheet] = &[
         css: include_str!("../style/library/_block-gauge.css"),
     },
     Sheet {
+        path: "library/_segmented-bar.css",
+        css: include_str!("../style/library/_segmented-bar.css"),
+    },
+    Sheet {
         path: "library/_scale-strip.css",
         css: include_str!("../style/library/_scale-strip.css"),
     },

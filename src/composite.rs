@@ -2943,6 +2943,115 @@ impl Render for BlockGauge {
     }
 }
 
+/// The presentation state of one continuous segment.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum SegmentedBarState {
+    #[default]
+    Held,
+    System,
+    Ghost,
+    Over,
+    Free,
+}
+
+impl SegmentedBarState {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Held => "held",
+            Self::System => "system",
+            Self::Ghost => "ghost",
+            Self::Over => "over",
+            Self::Free => "free",
+        }
+    }
+}
+
+/// One segment and its legend entry. The caller supplies the scale and display order.
+#[derive(Clone, Default)]
+pub struct SegmentedBarSegment {
+    pub id: String,
+    pub label: String,
+    pub reading: Option<String>,
+    /// Percentage points of capacity (e.g. `12.5`), clamped to 0–100 for drawing.
+    /// A single `Over` segment marks excess at the track's end without rescaling capacity.
+    pub pct: f64,
+    pub tone: Option<ScaleTone>,
+    pub state: SegmentedBarState,
+    pub source_tag: Option<String>,
+    /// Hide both the track segment and its legend entry, but keep them mounted.
+    pub hidden: bool,
+    /// Delegated attributes on the track segment, for example to update `--seg-pct`.
+    pub seats: Vec<DataSeat>,
+}
+
+/// Delegated attributes for a continuous bar and its parts.
+#[derive(Clone, Default)]
+pub struct SegmentedBarSeats {
+    pub bar: Vec<DataSeat>,
+    pub reading: Vec<DataSeat>,
+    pub track: Vec<DataSeat>,
+    pub legend: Vec<DataSeat>,
+    pub preview: Vec<DataSeat>,
+}
+
+/// A continuous, labelled capacity bar with a legend and optional preview caption.
+#[derive(Clone, Default)]
+pub struct SegmentedBar {
+    /// The accessible name, including the reading, breakdown and any current preview.
+    pub label: String,
+    pub name: String,
+    pub reading: String,
+    pub preview: Option<String>,
+    pub segments: Vec<SegmentedBarSegment>,
+    pub seats: SegmentedBarSeats,
+}
+
+impl Render for SegmentedBar {
+    fn render(&self) -> Markup {
+        let bar = html! {
+            div class="ui-segmented-bar" role="img" aria-label=(&self.label) {
+                div class="ui-segmented-bar__head" {
+                    span class="ui-segmented-bar__name" { (&self.name) }
+                    (seat(html! { span class="ui-segmented-bar__reading" { (&self.reading) } }, &self.seats.reading))
+                }
+                (seat(html! {
+                    div class="ui-segmented-bar__track" aria-hidden="true" {
+                        @for seg in &self.segments {
+                            @let pct = if seg.pct.is_finite() { seg.pct.clamp(0.0, 100.0) } else { 0.0 };
+                            (seat(html! {
+                                span class="ui-segmented-bar__seg" data-seg-id=(&seg.id)
+                                    data-tone=[seg.tone.map(ScaleTone::as_str)] data-state=(seg.state.as_str())
+                                    style=(format!("--seg-pct:{pct}%")) hidden[seg.hidden] {}
+                            }, &seg.seats))
+                        }
+                    }
+                }, &self.seats.track))
+                (seat(html! {
+                    div class="ui-segmented-bar__legend" {
+                        @for seg in &self.segments {
+                            span class="ui-segmented-bar__entry" data-legend-seg-id=(&seg.id) hidden[seg.hidden] {
+                                span class="ui-segmented-bar__swatch" data-tone=[seg.tone.map(ScaleTone::as_str)]
+                                    data-state=(seg.state.as_str()) aria-hidden="true" {}
+                                span { (&seg.label) }
+                                @if let Some(reading) = &seg.reading {
+                                    span class="ui-segmented-bar__segment-reading" { (reading) }
+                                }
+                                @if let Some(tag) = &seg.source_tag {
+                                    span class="ui-segmented-bar__source" data-source=(tag) { (tag) }
+                                }
+                            }
+                        }
+                    }
+                }, &self.seats.legend))
+                (seat(html! {
+                    div class="ui-segmented-bar__preview" data-preview=(self.preview.as_deref().unwrap_or("")) {}
+                }, &self.seats.preview))
+            }
+        };
+        seat(bar, &self.seats.bar)
+    }
+}
+
 /// The scale strip's legend swatch, always paired with a role word.
 #[derive(Clone)]
 pub struct RoleMark {

@@ -715,6 +715,49 @@ fn explain_cards_specimen() -> Markup {
     }
 }
 
+fn segmented_bar_specimen() -> Markup {
+    use crate::composite::{SegmentedBar, SegmentedBarSegment, SegmentedBarState::*};
+    use crate::composite::ScaleTone::{Accent, Info, Success, Warning};
+
+    let segment = |id: &str, label: &str, gb: f64, tone, state, source_tag: Option<&str>| {
+        SegmentedBarSegment {
+            id: id.into(),
+            label: label.into(),
+            reading: Some(format!("{gb:.1} GB")),
+            pct: gb * 100.0 / 16.0,
+            tone,
+            state,
+            source_tag: source_tag.map(Into::into),
+            ..Default::default()
+        }
+    };
+    let held = [
+        segment("chat", "Chat", 7.8, Some(Accent), Held, Some("live")),
+        segment("voice", "Voice", 3.1, Some(Info), Held, Some("live")),
+        segment("recall", "Recall", 0.3, Some(Success), Held, Some("live")),
+        segment("system", "System", 1.0, None, System, Some("reserved")),
+    ];
+    let current = SegmentedBar {
+        label: "Graphics memory: 12.2 of 16.0 GB. Chat 7.8 GB live, Voice 3.1 GB live, Recall 0.3 GB live, System 1.0 GB reserved, Free 3.8 GB.".into(),
+        name: "Graphics memory".into(),
+        reading: "12.2 / 16.0 GB".into(),
+        segments: held.iter().cloned().chain([segment("free", "Free", 3.8, None, Free, None)]).collect(),
+        ..Default::default()
+    };
+    let preview = SegmentedBar {
+        label: "Graphics memory preview: 16.8 of 16.0 GB. Chat 7.8 GB live, Voice 3.1 GB live, Recall 0.3 GB live, System 1.0 GB reserved. The estimated 4.6 GB candidate leaves 0.8 GB over capacity.".into(),
+        name: "Graphics memory preview".into(),
+        reading: "16.8 / 16.0 GB".into(),
+        preview: Some("The candidate needs an estimated 4.6 GB; 0.8 GB does not fit.".into()),
+        segments: held.into_iter().chain([
+            segment("candidate", "Candidate", 4.6, Some(Warning), Ghost, Some("est.")),
+            segment("overflow", "Over capacity", 0.8, None, Over, None),
+        ]).collect(),
+        ..Default::default()
+    };
+    html! { (current) (preview) }
+}
+
 /// Render the complete Test tab from typed kit components.
 pub fn test_tab() -> Markup {
     let guide=room("how-it-works",true,Guide{lines:vec![
@@ -1003,6 +1046,12 @@ pub fn test_tab() -> Markup {
                 ..Default::default()
             }.render(),
             words:vec!["A whole drawn to scale, with labelled bands and marks. You will meet it in Admin Mode on the Devices tab when adjusting reserved and pool address ranges.".into()],
+        })
+        (Exhibit {
+            name: "Continuous segmented bar".into(),
+            builder: Some("xenia_kit::composite::SegmentedBar".into()), admin: false,
+            piece: segmented_bar_specimen(),
+            words: vec!["The first bar shows memory in use and free space. The hatched preview shows an estimated allocation; its red end marks the amount that does not fit.".into()],
         })
         (Exhibit {
             name: "Explain cards".into(),
