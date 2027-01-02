@@ -81,6 +81,25 @@
   order: 2;
 }
 
+.stats-pulse-status {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin-block-end: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.stats-pulse-status[data-stats-pulse-status="stale"] {
+  border-color: color-mix(in srgb, var(--warning) 24%, var(--border));
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+}
+
 .stat-title {
   margin: 0;
   color: var(--text);
