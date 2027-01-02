@@ -75,7 +75,7 @@
 
 .ui-empty-state__action { margin-top: 12px; }
 
-:is(dialog.crown-dialog, .modal, .ui-modal, li) .ui-empty-state {
+:is(dialog.crown-dialog, li) .ui-empty-state {
   padding: 18px 14px;
   border: 0;
   border-radius: 12px;
@@ -83,6 +83,6 @@
   box-shadow: none;
 }
 
-:is(dialog.crown-dialog, .modal, .ui-modal, li) .ui-empty-state::before {
+:is(dialog.crown-dialog, li) .ui-empty-state::before {
   display: none;
 }

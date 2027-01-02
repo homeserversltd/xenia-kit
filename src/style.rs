@@ -329,10 +329,7 @@ pub const EXPLAIN_SCRIPT: &str = concat!(
     "\n",
     include_str!("../style/slider.js"),
 );
-/// Shared CSP-safe fill synchronization for `ux::Slider` and `composite::RangeField`.
-pub const SLIDER_SCRIPT: &str = include_str!("../style/slider.js");
-/// Shared CSP-safe line and area chart renderer.
-pub const LINE_CHART_SCRIPT: &str = include_str!("../style/line-chart.js");
+
 pub const CHOICE_SCRIPT: &str = include_str!("../style/choice.js");
 pub const FOLDER_PICKER_SCRIPT: &str = include_str!("../style/folder-picker.js");
 pub const SCHEDULE_MODAL_SCRIPT: &str = include_str!("../style/schedule-modal.js");
@@ -341,12 +338,6 @@ pub const TABLE_SORT_SCRIPT: &str = include_str!("../style/table-sort.js");
 pub const MODAL_DISMISS_SCRIPT: &str = include_str!("../style/modal-dismiss.js");
 /// Shared notification engine for the document's `ux::ToastStack`.
 pub const TOAST_SCRIPT: &str = include_str!("../style/toast.js");
-/// Delegated navigation for drilldowns seated with `data-ui-drilldown`.
-/// The first direct view is the overview; `window.CrownDrilldown.reset(root)`
-/// returns to it and clears that root's history.
-pub const DRILLDOWN_SCRIPT: &str = include_str!("../style/drilldown.js");
-/// Verification and write-only input cleanup for Your Keys.
-pub const KEYS_MODAL_SCRIPT: &str = include_str!("../style/keys-modal.js");
 
 pub const CORONATIO_FAVICON_SVG: &str = include_str!("../style/favicon/coronatio.svg");
 pub const CORONATIO_FAVICON_ICO: &[u8] = include_bytes!("../style/favicon/coronatio.ico");

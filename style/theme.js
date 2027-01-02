@@ -5,14 +5,12 @@
   if ('CrownTheme' in window) return;
 
   const headerStateKey = 'coronatio.header.v1';
-  const preferredThemeKey = 'preferred-theme';
   const themeButton = document.querySelector('[data-theme-button]');
   const savedHeaderState = (() => { try { return JSON.parse(localStorage.getItem(headerStateKey) || '{}'); } catch (_) { return {}; } })();
-  const savedPreferredTheme = localStorage.getItem(preferredThemeKey);
   let themeCatalog;
   let themes = [];
   let appliedTheme = null;
-  const headerState = { theme: savedPreferredTheme || savedHeaderState?.theme };
+  const headerState = { theme: savedHeaderState?.theme };
 
   window.CrownTheme = {
     current: () => appliedTheme,
@@ -27,7 +25,6 @@
 
   function saveHeaderState() {
     localStorage.setItem(headerStateKey, JSON.stringify({ theme: headerState.theme }));
-    localStorage.setItem(preferredThemeKey, headerState.theme);
   }
 
   function themeToCss(theme) {
@@ -126,19 +123,11 @@
     return null;
   }
 
-  async function loadThemeCatalog() {
+  function loadThemeCatalog() {
     try {
-      let catalog = readEmbeddedThemeCatalog();
-      if (!catalog) {
-        const response = await fetch('/api/themes');
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        catalog = await response.json();
-      }
-      if (!catalog.themes || Object.keys(catalog.themes).length === 0) throw new Error('empty theme catalog');
-      themeCatalog = catalog;
-      themes = Object.keys(catalog.themes);
-      if (!themes.includes(themeCatalog.default)) throw new Error('invalid default theme');
-      headerState.theme = headerState.theme || themeCatalog.default;
+      themeCatalog = readEmbeddedThemeCatalog();
+      if (!themeCatalog) throw new Error('invalid or missing embedded theme catalog');
+      themes = Object.keys(themeCatalog.themes);
       applyTheme();
     } catch (error) {
       themes = [];

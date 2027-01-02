@@ -1,5 +1,5 @@
 .toast-container {
-  --toast-top: calc(var(--header-height, 56px) + 12px);
+  --toast-top: 68px;
   position: fixed;
   inset: var(--toast-top) 16px auto auto;
   z-index: 2100; /* Fallback for documents that do not use the popover host. */
@@ -31,10 +31,10 @@
 }
 
 .toast {
-  --toast-surface: var(--surface-elevated, var(--surface-card, var(--surface-soft, Canvas)));
-  --toast-ink: var(--text-primary, var(--text, CanvasText));
-  --toast-border: var(--border-subtle, var(--border, ButtonBorder));
-  --toast-accent: var(--status-info, var(--info, var(--accent, Highlight)));
+  --toast-surface: var(--surface-soft);
+  --toast-ink: var(--text);
+  --toast-border: var(--border);
+  --toast-accent: var(--info);
   position: relative;
   display: flex;
   align-items: center;
@@ -48,10 +48,10 @@
   background: linear-gradient(170deg,
     color-mix(in srgb, var(--toast-accent) 16%, var(--toast-surface)),
     var(--toast-surface) 60%,
-    color-mix(in srgb, var(--toast-surface) 82%, var(--background, Canvas)));
+    color-mix(in srgb, var(--toast-surface) 82%, var(--background)));
   color: var(--toast-ink);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--toast-ink) 18%, transparent),
-    var(--shadow, 0 4px 12px color-mix(in srgb, CanvasText 16%, transparent));
+    var(--shadow);
   min-width: 0;
   max-width: 100%;
   flex-shrink: 0;
@@ -59,9 +59,9 @@
   line-height: 1.4;
 }
 
-.toast.success { --toast-accent: var(--status-success, var(--success, Highlight)); }
-.toast.warning { --toast-accent: var(--status-warning, var(--warning, Highlight)); }
-.toast.error { --toast-accent: var(--status-error, var(--error, Highlight)); }
+.toast.success { --toast-accent: var(--success); }
+.toast.warning { --toast-accent: var(--warning); }
+.toast.error { --toast-accent: var(--error); }
 
 .toast-icon {
   font-size: 16px;

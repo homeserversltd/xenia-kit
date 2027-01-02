@@ -90,7 +90,7 @@
 
 .ui-update-module-bubble__repo {
   box-sizing: border-box;
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--monoFont);
   font-size: 0.72rem;
   line-height: 1.3;
   padding: 2px 8px;

@@ -1,31 +1,4 @@
 /* LIBRARY band: og src/components/Modal/Modal.css */
-/* Remove all the data-floating-* selectors and modal-overlay class */
-/* Target the actual structure shown in the HTML */
-
-/* Target the floating portal container */
-[data-floating-ui-portal] {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none; /* Allow clicks to pass through when no modal is active */
-}
-
-/* Target the modal overlay */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
-  pointer-events: auto; /* Re-enable pointer events only for the actual modal */
-  /* Add support for zoom changes */
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-}
-
 /* Target the actual modal */
 .modal {
   --modal-header-height: 48px;  /* Height of title + padding */
@@ -299,12 +272,6 @@
     --modal-footer-height: auto; /* Adjust based on stacked buttons */
   }
 
-  .modal-overlay {
-    padding: 8px; /* Add some padding around the modal on smallest screens */
-    padding-top: 20px; /* Increased top padding for better placement */
-    align-items: flex-start; /* Align modal to the top */
-  }
-
   .modal-content {
     /* Adjust max-height considering stacked buttons and smaller padding */
     max-height: calc(95vh - var(--modal-header-height) - 60px - (12px * 2)); /* Approx 60px for one button if others hidden, or more for stacked */
@@ -322,13 +289,6 @@
   .modal-buttons button {
     width: 100%;
     padding: 12px;
-  }
-}
-
-/* Add keyboard-aware styles */
-@supports (padding: max(0px)) {
-  .modal-overlay {
-    padding-bottom: max(env(keyboard-inset-height, 0px), 8px);
   }
 }
 
@@ -357,11 +317,7 @@
 }
 
 
-/* Coronatio compatibility aliases migrated from library/_visibility-toggle.css. */
-.ui-modal-backdrop { position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.55); z-index:2600; padding:1rem; } .ui-modal-backdrop.open { display:grid; } .ui-modal { width:min(640px,100%); max-height:calc(100vh - 2rem); overflow:auto; background:var(--background); border:1px solid var(--border); border-radius:var(--border-radius,8px); padding:1.5rem; box-shadow:0 16px 40px rgba(0,0,0,.45); } .ui-modal.small { width:min(360px,100%); } .ui-modal.fullscreen { width:95vw; height:90vh; } .ui-modal-actions { display:flex; justify-content:flex-end; gap:.75rem; margin-top:1rem; }
-
-/* Crown declaration adapters: the og stack supplies chrome; these bind declared catalog sizes and hidden state. */
-.modal-overlay[aria-hidden="true"] { display: none; }
+.ui-modal { width:min(640px,100%); max-height:calc(100vh - 2rem); overflow:auto; background:var(--background); border:1px solid var(--border); border-radius:var(--border-radius,8px); padding:1.5rem; box-shadow:0 16px 40px rgba(0,0,0,.45); } .ui-modal.small { width:min(360px,100%); } .ui-modal.fullscreen { width:95vw; height:90vh; } .ui-modal-actions { display:flex; justify-content:flex-end; gap:.75rem; margin-top:1rem; }
 .modal.small { max-width: min(360px, 95vw); }
 .modal.medium { max-width: min(600px, 95vw); }
 .modal.fullscreen { width: 95vw; max-width: 95vw; height: 90vh; }

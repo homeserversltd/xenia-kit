@@ -86,7 +86,7 @@ pub struct VisibilityNote { pub kind: VisibilityNoteKind, pub title: String, pub
 impl Render for VisibilityNote {
     fn render(&self) -> Markup { match self.kind {
         VisibilityNoteKind::ElementsChanged=>html!{article class="showcase-item" data-catalog-specimen="elements-changed-pull" data-composable="elements-changed-pull" data-pulse-topic="elements.changed" {h4{(&self.title)} p{(self.content.clone())}}},
-        VisibilityNoteKind::LiveMorph=>html!{article class="showcase-item" data-catalog-specimen="live-pane-dom-morph" data-vis-scar="VIS-004" {h4{(&self.title)} p{(self.content.clone())}}},
+        VisibilityNoteKind::LiveMorph=>html!{article class="showcase-item" data-catalog-specimen="live-pane-dom-morph" {h4{(&self.title)} p{(self.content.clone())}}},
     }}
 }
 

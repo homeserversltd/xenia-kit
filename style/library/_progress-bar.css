@@ -92,6 +92,10 @@
 .ui-progress-bar--error .ui-progress-bar__fill { background: var(--status-down); }
 .ui-progress-bar--cancelled .ui-progress-bar__fill { background: var(--disabled); }
 
+[data-upload-status="uploading"] .ui-progress-bar__fill { background: var(--accent); }
+[data-upload-status="completed"] .ui-progress-bar__fill { background: var(--success); }
+[data-upload-status="error"] .ui-progress-bar__fill { background: var(--error); }
+
 @keyframes ui-progress-indeterminate {
   from { transform: translateX(-100%); }
   to { transform: translateX(280%); }
@@ -103,35 +107,4 @@
     animation: none;
     transform: none;
   }
-}
-
-/* Legacy aliases retained for existing consumers. */
-.memory-bar,
-.process-bar,
-.disk-usage-bar {
-  position: relative;
-  width: 100%;
-  height: 24px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--hiddenTabBackground);
-}
-.memory-bar-fill,
-.process-bar-fill,
-.disk-usage-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--secondary);
-  transition: width .3s ease-out;
-}
-.memory-bar-fill-swap { background: var(--accent); }
-.process-bar-fill { background: var(--primary-hover); }
-.process-text-container {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8px;
 }

@@ -3,6 +3,7 @@
 //! These builders emit markup only. Styling comes from the host's existing
 //! classes, while controls remain inert for the host to wire through its own
 //! delegated interaction layer.
+use crate::ux::{ProgressBar, ProgressKind};
 use crate::{html, Markup, Render};
 
 /// One path segment in the directory location shown above a tree.
@@ -374,27 +375,30 @@ impl Render for UploadProgress {
         let percent = self.percent.value();
         let progress_text = format!("{percent}%");
         html! {
-            article class=(format!("upload-progress {}", self.status.class())) {
+            article data-upload-status=(self.status.class()) {
                 div class="upload-header" {
                     i class=(format!("fas {} status-icon", self.status.icon())) aria-hidden="true" {}
                     span class="filename" { (&self.filename) }
                 }
                 div class="progress-section" {
-                    div class="progress-bar-container" role="progressbar"
-                        aria-label=(self.status.progress_label()) aria-valuemin="0"
-                        aria-valuemax="100" aria-valuenow=(percent) {
-                        div class="progress-bar" style=(format!("width:{percent}%")) {
-                            span class="progress-text" { (&progress_text) }
-                        }
-                    }
+                    (ProgressBar {
+                        kind: ProgressKind::Small,
+                        label: self.status.label().into(),
+                        right: None,
+                        aria_label: format!("{}: {}", self.status.progress_label(), self.filename),
+                        value: Some(percent),
+                        fill_text: Some(progress_text),
+                        styled_labels: true,
+                        default_fill: true,
+                        hx: Default::default(),
+                        seats: Vec::new(),
+                    })
                     div class="upload-stats" {
                         span class="size" {
                             (&self.transferred) " / " (&self.total)
                         }
                         @if let Some(speed) = &self.speed {
                             span class="speed" { (speed) }
-                        } @else {
-                            span { (self.status.label()) }
                         }
                     }
                     @if let Some(error) = &self.error {

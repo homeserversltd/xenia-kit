@@ -7,19 +7,17 @@
     .modules-table, .log-frame { width: 100%; border-collapse: collapse; background-color: var(--primary); border-radius: 6px; overflow: hidden; }
     .modules-table th, .modules-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: .85rem; }
     .log-frame { min-height: 76px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--secondary); }
-    @media (max-width: 768px) { .admin-modal-shelf { grid-template-columns: 1fr; } }
     button, .action-link { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .7rem; background: var(--primary); color: var(--text); font-weight: 700; cursor: pointer; text-decoration: none; }
     button.secondary, .action-link.secondary { background: transparent; color: var(--text); }
     .warning { color: var(--warning); }
     .error { color: var(--error); }
     .success { color: var(--success); }
-    /* UXPORT-001: upload pane declarations live only in the document-1 LIBRARY band after declaration-diff receipts. */
     [data-admin-mode="false"] [data-admin-only]:not([data-admin-only="false"]) { display: none !important; }
     /* No buffer element may ever sit between the tab bar and active pane content; admin reveal never touches .pane display. */
 
     .pane[data-admin-only]:not(.active) { display: none !important; }
     /* Admin Mode shows on every pop-up window: the theme's accent as its edge, with a soft ring. */
-    :root:has(.app[data-admin-mode="true"]) :is(.modal, .modal-window, .ui-modal, .portal-modal-content, dialog, [role="dialog"]) {
+    :root:has(.app[data-admin-mode="true"]) :is(dialog, [role="dialog"]) {
       border-color: var(--accent);
       outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
       outline-offset: 0;

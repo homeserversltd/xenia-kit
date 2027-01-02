@@ -1,9 +1,4 @@
-/* UXPORT-004 LIBRARY band: og src/tablets/portals portals domain pack.
-   Og sources: src/tablets/portals/index.tsx; components/{PortalCard,AddPortalCard,AddPortalModal,ServiceStatusModal}.tsx; PortalCard.css.
-   Declaration-diff receipts: pane-root=ABSORB(tab-local PortalCard.css .portals-tablet); grid=ABSORB(tab-local .portals-grid; current .portal-grid helper differed/name drift); portal-card=ABSORB(tab-local .portal-card and og status border accents; generic .card removed from portal card stack); admin-mode=REBIND(data-admin-mode on .app replaces dead .admin-mode class selectors); card-interior=ABSORB(portal-card-header/icon/name/description/meta); admin-controls=ABSORB(og .admin-controls replaces Rust-only .portal-admin-controls); add-portal-card=ABSORB(og caboose card); portal-modal-form=ABSORB(og modal/form selectors; AddPortalModal rendered native input/select/button, not shared ui-input/ui-select/ui-button); service-status-modal=ABSORB(og ServiceStatusModal shell/pre/copy-button); visibility-toggle=DEFERRED-to-VIS(current eye/visibility state machine left untouched).
-   Holding-pen drain: portals selectors moved out of shell/base-and-chrome.css and ux/shell/document-2-css.css; shell/document-2-css.css keeps only non-portals mobile substrate.
-   Og inline-style fold: PortalElement root style position:relative represented by .portal-element position:relative; visibility toggle inline top/right/z-index intentionally deferred with VIS; current toggle markup/classes stay untouched.
-   Native hover ownership: the stable trigger owns hit geometry and status; its pointer-transparent face only changes surface state. */
+/* Native hover ownership: the stable trigger owns hit geometry and status. */
 
 :root {
   --portal-card-hover-background: color-mix(in srgb, var(--background) 94%, var(--text));
@@ -210,25 +205,6 @@
   width: 100%;
 }
 
-/* Portal Modal specific styles - renamed to avoid conflicts */
-.portal-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-
-.portal-modal-overlay[hidden] {
-  display: none;
-}
-
 .portal-modal-content {
   padding: 0 0.5rem;
   background: var(--background);
@@ -243,10 +219,6 @@
 
 /* Responsive design for portal modal */
 @media (max-width: 768px) {
-  .portal-modal-overlay {
-    padding: 10px;
-  }
-  
   .portal-modal-content {
     max-width: 95vw;
     width: 100%;
@@ -254,12 +226,6 @@
 }
 
 @media (max-width: 480px) {
-  .portal-modal-overlay {
-    padding: 5px;
-    align-items: flex-start;
-    padding-top: 20px;
-  }
-  
   .portal-modal-content {
     max-width: 100%;
     max-height: 95vh;
@@ -586,14 +552,6 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
   line-height: 1;
 }
 
-/* Service Status Modal Overrides */
-[data-floating-ui-portal] .modal:has(.service-status-modal) {
-  max-width: 95vw !important;
-  width: 95vw !important;
-  max-height: 90vh !important;
-  height: 90vh !important;
-}
-
 /* Hide scrollbar on modal-content when it's a parent of our service status modal */
 .modal-content:has(.service-status-modal) {
   scrollbar-width: none !important;
@@ -749,21 +707,14 @@ dialog.crown-dialog .crown-dialog__actions.form-actions { margin-top: 0; padding
 }
 
 
-/* UXPORT-004: relative positioning from the PortalElement root. */
 .portal-element { position: relative; }
 
 
-/* UXPORT-004 verbatim sizing receipts preserved for existing walls: width: 120px; height: 120px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; */
-/* UXPORT-004 VIS-deferred current admin-mode behavior retained while declarations move into portals pack. */
 [data-admin-mode="false"] [data-portal-element][data-visible="false"] { display: none !important; }
 [data-admin-mode="true"] [data-portal-element][data-visible="false"] { display: block; opacity: .7; }
 
 
-/* UXPORT-004 loading/empty/error shells use og portal-card vocabulary without generic card helper. */
 .portal-loading, .portal-empty, .portal-error { align-items: center; text-align: center; justify-content: center; }
-
-/* UXPORT-004 delegated chrome label for endpoints/workflows present as og shells but not recomposed in this tranche. */
-[data-portal-create-not-wired="true"], [data-portal-modal-not-wired="true"] { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
   .portal-card-face { transition-duration: .001ms !important; }

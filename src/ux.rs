@@ -366,7 +366,6 @@ pub struct Button {
     pub button_type: bool,
     /// ID of the associated form, including when the button sits outside it.
     pub form: Option<String>,
-    pub modal_open: Option<String>,
     /// Use at most one of the crown, schedule, and folder-picker openers per button.
     pub crown_dialog_open: Option<DialogId>,
     pub schedule_modal_open: Option<DialogId>,
@@ -404,7 +403,7 @@ renderer!(Button, s, {
             aria-busy=[s.loading.then_some("true")] aria-label=[s.aria_label.as_deref()]
             aria-pressed=[s.aria_pressed.map(|pressed| if pressed { "true" } else { "false" })]
             aria-haspopup=[dialog.map(|_| "dialog")] aria-controls=[dialog]
-            disabled[s.disabled] data-ux-modal-open=[s.modal_open.as_deref()]
+            disabled[s.disabled]
             data-crown-dialog-open=[crown] data-schedule-modal-open=[schedule] data-folder-picker-open=[folder]
             data-modal-dismiss[s.modal_dismiss] data-modal-confirm[s.modal_confirm] data-interaction-result=[s.interaction_result.as_deref()] {
             @if let Some(icon)=&s.left_icon {span class="ui-button__icon ui-button__icon--left" {(icon)}}

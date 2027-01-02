@@ -1959,7 +1959,6 @@ impl Render for SecretTile {
         });
         let action = Button {
             button_type: false,
-            modal_open: None,
             crown_dialog_open: None,
             modal_dismiss: false,
             ..self.action.clone()

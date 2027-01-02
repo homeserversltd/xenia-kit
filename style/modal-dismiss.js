@@ -1,10 +1,6 @@
 (() => {
   if ('CrownModalDismiss' in window) return;
 
-  const modalSelector = [
-    'dialog', '.modal-backdrop', '.ui-modal-backdrop', '.ux-modal-backdrop',
-    '.modal-overlay', '.portal-modal-overlay', '.backup-overlay', '.manager-modal-backdrop',
-  ].join(', ');
   const valueSelector = 'input, textarea';
   const controlSelector = `${valueSelector}, [contenteditable]`;
   const nonTextTypes = new Set([
@@ -12,13 +8,6 @@
   ]);
   const baselines = new WeakMap();
   const lifecycle = new WeakMap();
-  const present = value => value !== null;
-  const dialogSignals = {open: present};
-  const overlaySignals = {
-    hidden: present,
-    'aria-hidden': value => value === 'true',
-    class: value => /(?:^|[\t\n\f\r ])open(?:$|[\t\n\f\r ])/.test(value ?? ''),
-  };
 
   function isTextControl(control) {
     if (!(control instanceof Element)) return false;
@@ -36,17 +25,14 @@
     baselines.delete(modal);
   }
 
-  function watchLifecycle(modal, signals) {
+  function watchLifecycle(modal) {
     function onRecords(records) {
       // Compare every old state, so even a close and reopen in one turn retires the baseline.
-      if (records.some(({attributeName, oldValue}) => {
-        const state = signals[attributeName];
-        return state(oldValue) !== state(modal.getAttribute(attributeName));
-      })) reset(modal);
+      if (records.some(({oldValue}) => (oldValue !== null) !== modal.open)) reset(modal);
     }
 
     const observer = new MutationObserver(onRecords);
-    observer.observe(modal, {attributeFilter: Object.keys(signals), attributeOldValue: true});
+    observer.observe(modal, {attributeFilter: ['open'], attributeOldValue: true});
     lifecycle.set(modal, {observer, onRecords});
   }
 
@@ -61,18 +47,15 @@
     if (!(event.target instanceof Element)) return;
     const control = event.target.closest(controlSelector);
     if (!isTextControl(control)) return;
-    const modal = event.target.closest(modalSelector);
+    const modal = event.target.closest('dialog');
     if (!modal?.contains(control)) return;
 
     let values = currentBaselines(modal);
     if (!values) {
-      const native = modal.matches('dialog');
-      const open = native ? modal.open : !modal.hidden &&
-        modal.getAttribute('aria-hidden') !== 'true' && window.getComputedStyle(modal).display !== 'none';
-      if (!open) return;
+      if (!modal.open) return;
       values = new Map();
       baselines.set(modal, values);
-      watchLifecycle(modal, native ? dialogSignals : overlaySignals);
+      watchLifecycle(modal);
     }
     if (values.has(control)) return;
     const baseline = event.type === 'focusin' ? textOf(control)

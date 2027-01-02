@@ -1,6 +1,5 @@
 //! Literal constructors use the same lint implementation as runtime rendering.
-#![allow(dead_code)]
-#[path = "../../src/explain.rs"]
+#[path = "../../src/explain_lint.rs"]
 mod explain;
 
 use proc_macro::TokenStream;
